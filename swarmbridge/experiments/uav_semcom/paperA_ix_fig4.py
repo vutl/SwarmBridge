@@ -1,5 +1,4 @@
-"""PREVIEW of a candidate Figure 4 for Paper A (not part of the frozen artifacts; not in the manuscript).
-POST-HOC and descriptive: computed from the stored per-episode rows of the registered X1 ablation block
+"""Figure 4 of Paper A (fig_ix_delivery). POST-HOC and descriptive: computed from the stored per-episode rows of the registered X1 ablation block
 (runs/uav_semcom/paperA_ix/eval/x1_abl.json, seeds 30100-30199). No simulation, no training, no new data.
 
   (a) delivery outcomes per arm (H*, nominal, band only, guarded, calibrated): shares of the 52K images per episode
@@ -9,8 +8,9 @@ POST-HOC and descriptive: computed from the stored per-episode rows of the regis
                - uncaptured (-1 each) - energy (0.02 / kJ) - mission time (residual; checked against 0.3 K T)
       bars: mean difference, paired 95% t CI over the 100 seeds.
 
-Outputs: paper/paperA/figs/fig_ix_delivery_preview.{pdf,png}; runs/uav_semcom/paperA_ix/paper/ix_fig4_preview.json
-Usage: python paperA_ix_fig4_preview.py"""
+Outputs: paper/paperA/figs/fig_ix_delivery.{pdf,png}; runs/uav_semcom/paperA_ix/paper/ix_fig4.json
+Typography: LaTeX / Latin Modern, as paperA_ix_figures.py.
+Usage: python paperA_ix_fig4.py"""
 import json
 
 import matplotlib
@@ -25,7 +25,7 @@ from fd_posthoc import decompose  # noqa: E402
 
 K = 5
 EVAL = F.IX / "eval" / "x1_abl.json"
-ARMS = [("", "Heuristic $H$*"), ("+mpcnc", "Nominal MPC"), ("+mpcngb", "Band-only MPC"), ("+mpcng", "Guarded MPC"),
+ARMS = [("", "Heuristic $H^*$"), ("+mpcnc", "Nominal MPC"), ("+mpcngb", "Band-only MPC"), ("+mpcng", "Guarded MPC"),
         ("+mpc", "Calibrated MPC")]
 OUTCOMES = [("ok", "Compliant", "#2a9d8f"), ("qv", "Below quality floor", "#e9b44c"), ("late", "Late", "#8e7cc3"),
             ("drop", "Dropped", "#c8553d"), ("unc", "Not captured", "#9a9a9a")]
@@ -71,22 +71,22 @@ def main():
                 continue
             ax.barh(i, v, left=left, height=0.66, color=col, edgecolor="white", linewidth=0.6)
             if v >= 8:
-                ax.text(left + v / 2, i, f"{v:.1f}", ha="center", va="center", fontsize=6.6,
+                ax.text(left + v / 2, i, f"{v:.1f}", ha="center", va="center", fontsize=7.6,
                         color="white" if k in ("ok", "drop") else F.INK)
             left += v
     ax.set_yticks(range(len(ARMS)))
-    ax.set_yticklabels([lab for _, lab in ARMS], fontsize=7.2)
+    ax.set_yticklabels([lab for _, lab in ARMS], fontsize=8.2)
     ax.set_ylim(len(ARMS) - 0.5, -0.5)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Share of images (%)", fontsize=7.4, labelpad=1.5)
+    ax.set_xlabel(r"Share of images (\%)", fontsize=8.4, labelpad=1.5)
     ax.tick_params(axis="y", length=0)
-    ax.tick_params(axis="x", labelsize=7)
+    ax.tick_params(axis="x", labelsize=8)
     ax.grid(axis="y", visible=False)
     used = [o for o in OUTCOMES if any(N["outcomes"][a or "H"][o[0]] > 0 for a, _ in ARMS)]
     hs = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in used]
     ax.legend(hs, [l for _, l, _ in used], loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=len(used),
-              fontsize=6.6, handlelength=1.0, handletextpad=0.35, columnspacing=0.9, borderpad=0.1)
-    ax.text(-0.36, 1.13, "(a)", transform=ax.transAxes, fontsize=7.6, fontweight="bold", va="bottom")
+              fontsize=7.8, handlelength=1.0, handletextpad=0.35, columnspacing=0.9, borderpad=0.1)
+    ax.text(-0.36, 1.13, r"\textbf{(a)}", transform=ax.transAxes, fontsize=8.4, va="bottom")
     # (b) return decomposition guarded - nominal
     ax = axes[1]
     xs = np.arange(len(COMP))
@@ -94,23 +94,21 @@ def main():
         m, lo, hi = N["decomp"][k]
         ax.bar(x, m, 0.62, color="#4d4d4d" if k == "ret" else "#0072bd", zorder=2)
         ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], fmt="none", ecolor="black", elinewidth=0.8, capsize=2, zorder=3)
-        ax.text(x, (hi if m >= 0 else lo) + (0.8 if m >= 0 else -0.8), f"{m:+.1f}".replace("-", "−"), ha="center",
-                va="bottom" if m >= 0 else "top", fontsize=6.6)
+        ax.text(x, (hi if m >= 0 else lo) + (0.8 if m >= 0 else -0.8), f"${m:+.1f}$", ha="center",
+                va="bottom" if m >= 0 else "top", fontsize=7.6)
     ax.axhline(0, color="black", lw=0.6)
     ax.set_xticks(xs)
-    ax.set_xticklabels([l for _, l in COMP], fontsize=6.8, linespacing=1.0)
+    ax.set_xticklabels([l for _, l in COMP], fontsize=7.8, linespacing=1.0)
     ax.tick_params(axis="x", length=0, pad=2)
-    ax.tick_params(axis="y", labelsize=7)
+    ax.tick_params(axis="y", labelsize=8)
     ax.grid(axis="x", visible=False)
     lo_all = min(N["decomp"][k][1] for k, _ in COMP)
     hi_all = max(N["decomp"][k][2] for k, _ in COMP)
     ax.set_ylim(min(lo_all - 6, -2), hi_all + 6)
-    ax.set_ylabel("$\\Delta$ return,\nguarded $-$ nominal", fontsize=7.2, linespacing=1.0)
-    ax.text(-0.36, 1.02, "(b)", transform=ax.transAxes, fontsize=7.6, fontweight="bold", va="bottom")
-    fig.savefig(F.PAPER / "figs" / "fig_ix_delivery_preview.pdf", bbox_inches="tight", pad_inches=0.01)
-    fig.savefig(F.PAPER / "figs" / "fig_ix_delivery_preview.png", bbox_inches="tight", dpi=250)
-    plt.close(fig)
-    (F.OUTD / "ix_fig4_preview.json").write_text(json.dumps(N, indent=1))
+    ax.set_ylabel("$\\Delta$ return,\nguarded $-$ nominal", fontsize=8.2, linespacing=1.0)
+    ax.text(-0.36, 1.02, r"\textbf{(b)}", transform=ax.transAxes, fontsize=8.4, va="bottom")
+    F.save(fig, F.PAPER / "figs", "fig_ix_delivery")
+    (F.OUTD / "ix_fig4.json").write_text(json.dumps(N, indent=1))
     for k, v in N["outcomes"].items():
         print(k, {kk: round(100 * vv, 2) for kk, vv in v.items()})
     for k, v in N["decomp"].items():

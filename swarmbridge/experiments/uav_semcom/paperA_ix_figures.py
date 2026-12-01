@@ -18,13 +18,15 @@ outputs runs/uav_semcom/paperA_ix/analysis/*.json and the stage-A training recor
 Usage: python paperA_ix_figures.py [FIGDIR]   (default paper/paperA/figs; the table goes to paper/paperA)"""
 import csv
 import json
+import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.font_manager as fm  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
@@ -34,17 +36,28 @@ AN = IX / "analysis"
 OUTD = IX / "paper"
 PAPER = REPO / "paper" / "paperA"
 
-for f in ("/mnt/c/Windows/Fonts/arial.ttf", "/mnt/c/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf"):
-    try:
-        fm.fontManager.addfont(f)
-    except Exception:
-        pass
+# Typography matches the manuscript (LaTeX lmodern): all text is set by LaTeX (usetex) in Latin Modern, so the PDFs
+# embed the same Type 1 LM fonts as the paper. matplotlib's usetex check requires cm-super (type1ec.sty), which is only
+# needed for Computer Modern in T1; lmodern provides the T1 Type 1 fonts, so an empty placeholder satisfies the check.
+_TEXD = tempfile.mkdtemp(prefix="mpl_lm_")
+Path(_TEXD, "type1ec.sty").write_text("% placeholder: lmodern supplies the T1 Type 1 fonts\n")
+os.environ["TEXINPUTS"] = _TEXD + os.pathsep + os.environ.get("TEXINPUTS", "")
 plt.rcParams.update({
-    "font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"], "font.size": 7,
+    "text.usetex": True, "font.family": "serif", "font.size": 8,
+    "text.latex.preamble": r"\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}",
     "axes.linewidth": 0.7, "axes.edgecolor": "black", "axes.grid": True, "grid.color": "#dddddd",
     "grid.linewidth": 0.5, "axes.axisbelow": True, "xtick.direction": "in", "ytick.direction": "in",
-    "xtick.major.size": 2.5, "ytick.major.size": 2.5, "legend.frameon": False, "legend.fontsize": 6.2,
-    "pdf.fonttype": 42, "mathtext.default": "regular"})
+    "xtick.major.size": 2.5, "ytick.major.size": 2.5, "legend.frameon": False, "legend.fontsize": 7,
+    "pdf.fonttype": 42})
+
+
+def save(fig, figdir, stem):
+    """Vector PDF (embedded Type 1 LM fonts) + PNG preview rasterised from that PDF with pdftoppm (matplotlib's
+    usetex PNG path would need dvipng)."""
+    pdf = Path(figdir) / f"{stem}.pdf"
+    fig.savefig(pdf, bbox_inches="tight", pad_inches=0.01)
+    plt.close(fig)
+    subprocess.run(["pdftoppm", "-r", "250", "-png", "-singlefile", str(pdf), str(Path(figdir) / stem)], check=True)
 INK, MUTED = "#1a1a1a", "#666666"
 COND = {"x1": dict(block="x1_abl", color="#0072bd", marker="o", label="VisDrone X1"),
         "x2f": dict(block="x2f_abl", color="#d95319", marker="s", label="UAVDT frozen"),
@@ -96,23 +109,21 @@ def fig_ablation(figdir, nums):
         ax.set_ylim(len(rows) - 0.5, -0.5)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
-        ax.text(0.015, 0.04 if tag == "(a)" else 0.06, tag, transform=ax.transAxes, ha="left", va="bottom",
-                fontsize=7, fontweight="bold")
-    axes[1].set_xlabel(r"$\Delta$ return per episode (paired 95% CI)")
+        ax.text(0.015, 0.04 if tag == "(a)" else 0.06, rf"\textbf{{{tag}}}", transform=ax.transAxes, ha="left",
+                va="bottom", fontsize=7.6)
+    axes[1].set_xlabel(r"$\Delta$ return per episode (paired 95\% CI)")
     axes[1].set_xlim(-21, 29)
     hs = [Line2D([], [], marker=st["marker"], color=st["color"], lw=0.8, ms=3.6) for st in COND.values()]
     hs += [Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=3.6)]
     axes[0].legend(hs, [st["label"] for st in COND.values()] + ["not Holm-rejected"], loc="lower center",
                    bbox_to_anchor=(0.42, 1.0), ncol=4, fontsize=5.7, handletextpad=0.25, columnspacing=0.8,
                    handlelength=1.4, borderpad=0.2)
-    fig.savefig(figdir / "fig_ix_ablation_h.pdf", bbox_inches="tight", pad_inches=0.01)
-    fig.savefig(figdir / "fig_ix_ablation_h.png", bbox_inches="tight", dpi=250)
-    plt.close(fig)
+    save(fig, figdir, "fig_ix_ablation_h")
 
 
-VLAB = {"N1": "Nominal\n$-$ H*", "A2": "Band only\n$-$ nominal", "N2": "Guarded\n$-$ H*",
-        "N3": "Calibrated\n$-$ guarded", "A1": "Gate only\n$-$ nominal", "A4": "$H{=}4$\n$-$ $H{=}1$",
-        "A4b": "$H{=}4$\n$-$ $H{=}0$"}
+VLAB = {"N1": "Nominal\n$-$ $H^*$", "A2": "Band only\n$-$ nominal", "N2": "Guarded\n$-$ $H^*$",
+        "N3": "Calibrated\n$-$ guarded", "A1": "Gate only\n$-$ nominal", "A4": "$H=4$\n$-$ $H=1$",
+        "A4b": "$H=4$\n$-$ $H=0$"}
 
 
 def fig_ablation_v(figdir, nums):
@@ -130,31 +141,29 @@ def fig_ablation_v(figdir, nums):
                             capsize=2.0)
         ax.axhline(0, color="black", lw=0.6)
         ax.set_xticks(range(len(rows)))
-        ax.set_xticklabels([VLAB[k] for k, _ in rows], fontsize=7.4, linespacing=1.0)
+        ax.set_xticklabels([VLAB[k] for k, _ in rows], fontsize=8.2, linespacing=1.0)
         ax.set_xlim(-0.55, len(rows) - 0.45)
         ax.set_ylim(*ylim)
         ax.grid(axis="x", visible=False)
         ax.tick_params(axis="x", length=0, pad=2.0)
-        ax.tick_params(axis="y", labelsize=7.2)
-        ax.set_ylabel(r"$\Delta$ return", fontsize=7.6)
-        ax.text(0.015, 0.965, tag, transform=ax.transAxes, ha="left", va="top", fontsize=7.6, fontweight="bold")
+        ax.tick_params(axis="y", labelsize=8)
+        ax.set_ylabel(r"$\Delta$ return", fontsize=8.4)
+        ax.text(0.015, 0.965, rf"\textbf{{{tag}}}", transform=ax.transAxes, ha="left", va="top", fontsize=8.4)
     hs = [Line2D([], [], marker=st["marker"], color=st["color"], lw=1.0, ms=4.8) for st in COND.values()]
     hs += [Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=4.8)]
     axes[0].legend(hs, [st["label"] for st in COND.values()] + ["not Holm-rejected"], loc="lower center",
-                   bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.0, handletextpad=0.3, columnspacing=1.2,
+                   bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.8, handletextpad=0.3, columnspacing=1.2,
                    handlelength=1.5, borderpad=0.15, labelspacing=0.2)
-    fig.savefig(figdir / "fig_ix_ablation.pdf", bbox_inches="tight", pad_inches=0.01)
-    fig.savefig(figdir / "fig_ix_ablation.png", bbox_inches="tight", dpi=250)
-    plt.close(fig)
+    save(fig, figdir, "fig_ix_ablation")
 
 
 # ------------------------------------------------------------------ Fig. 3
 # one colour + marker per contrast (Okabe-Ito colour-blind-safe colours, shape as redundant encoding), shared legend;
 # no text labels or leader lines inside the axes. Hollow marker: return test not Holm-rejected.
-TSTYLE = {"N1": ("#0072B2", "o", "Nominal $-$ H*"), "A2": ("#D55E00", "s", "Band only $-$ nominal"),
-          "N2": ("#009E73", "^", "Guarded $-$ H*"), "N3": ("#CC79A7", "D", "Calibrated $-$ guarded"),
-          "A1": ("#E69F00", "v", "Gate only $-$ nominal"), "A4": ("#56B4E9", "P", "$H{=}4$ $-$ $H{=}1$"),
-          "A4b": ("#000000", "X", "$H{=}4$ $-$ $H{=}0$")}
+TSTYLE = {"N1": ("#0072B2", "o", "Nominal $-$ $H^*$"), "A2": ("#D55E00", "s", "Band only $-$ nominal"),
+          "N2": ("#009E73", "^", "Guarded $-$ $H^*$"), "N3": ("#CC79A7", "D", "Calibrated $-$ guarded"),
+          "A1": ("#E69F00", "v", "Gate only $-$ nominal"), "A4": ("#56B4E9", "P", "$H=4$ $-$ $H=1$"),
+          "A4b": ("#000000", "X", "$H=4$ $-$ $H=0$")}
 
 
 def fig_tradeoff(figdir, nums):
@@ -177,22 +186,20 @@ def fig_tradeoff(figdir, nums):
                         fmt=mk, color=col, mfc=col if rej else "white", mec=col, mew=1.0, ms=5.0, lw=0.8,
                         capsize=1.6, elinewidth=0.8, zorder=3)
         ax.set_xlim(-7, 28.5)
-        ax.tick_params(labelsize=7.2)
-        ax.text(0.02, 0.965, st["label"], transform=ax.transAxes, ha="left", va="top", fontsize=7.4,
-                fontweight="bold", color=INK)
+        ax.tick_params(labelsize=8)
+        ax.text(0.02, 0.965, rf"\textbf{{{st['label']}}}", transform=ax.transAxes, ha="left", va="top",
+                fontsize=8.4, color=INK)
     axes[0].set_ylim(-11.5, 25)
-    axes[0].set_ylabel(r"$\Delta$ vehicle recall (pp)", fontsize=7.6)
-    fig.supxlabel(r"$\Delta$ return per episode", fontsize=7.6, y=-0.01)
+    axes[0].set_ylabel(r"$\Delta$ vehicle recall (pp)", fontsize=8.4)
+    fig.supxlabel(r"$\Delta$ return per episode", fontsize=8.4, y=-0.01)
     for ax, tag in zip(axes, ("(a)", "(b)")):
-        ax.text(0.985, 0.965, tag, transform=ax.transAxes, ha="right", va="top", fontsize=7.6, fontweight="bold")
+        ax.text(0.985, 0.965, rf"\textbf{{{tag}}}", transform=ax.transAxes, ha="right", va="top", fontsize=8.4)
     hs = [Line2D([], [], marker=TSTYLE[k][1], color=TSTYLE[k][0], mec=TSTYLE[k][0], lw=0.8, ms=5.0) for k in TRADE]
     hs.append(Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=5.0))
     fig.legend(hs, [TSTYLE[k][2] for k in TRADE] + ["not Holm-rejected (hollow)"], loc="lower center",
-               bbox_to_anchor=(0.5, 0.9), ncol=4, fontsize=7.0, handletextpad=0.35, columnspacing=1.4,
+               bbox_to_anchor=(0.5, 0.9), ncol=4, fontsize=7.8, handletextpad=0.3, columnspacing=0.9,
                handlelength=1.6, borderpad=0.1, labelspacing=0.3, frameon=False)
-    fig.savefig(figdir / "fig_ix_tradeoff.pdf", bbox_inches="tight", pad_inches=0.01)
-    fig.savefig(figdir / "fig_ix_tradeoff.png", bbox_inches="tight", dpi=250)
-    plt.close(fig)
+    save(fig, figdir, "fig_ix_tradeoff")
 
 
 # ------------------------------------------------------------------ Table 1
