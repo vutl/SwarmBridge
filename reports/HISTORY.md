@@ -329,6 +329,18 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
   - the user's local Fig. 1 edit (uncommitted, with photos) is not synced;
   - VisDrone test-challenge permission before publication.
 
+**1/12: Fig. 3 readability pass and Fig. 4 added.**
+- Fig. 3: no in-axes labels.
+- Fig. 4 = `fig_ix_delivery`, post-hoc from the X1 ablation rows.
+- Figs. 2–4 use LaTeX / Latin Modern (Type 1).
+- Overleaf build: 6 pages.
+
+**1/12: supplementary built** (cdda0a20).
+- `paper/paperA/submission/Supplementary_Material.pdf`: 11 pages, Figs. S1–S3, Tables S1–S13.
+- `Supplementary_Data.zip`: 56 files, byte-verified, no images, weights or internal notes; protocol summary
+  rewritten without internal references.
+- Generator `paperA_supp.py`: the dedicated repo reproduces every table byte-identically.
+
 ### 4.0a Paper A extended full-data evaluation: 23–25/11, COMPLETE (awaiting review)
 
 `phases/2026-11-23_paperA-fulldata/` (README + consolidated report); results in `runs/uav_semcom/paperA_fd/`.
