@@ -110,7 +110,7 @@ def fig_ablation(figdir, nums):
     plt.close(fig)
 
 
-VLAB = {"N1": "Nominal\n$-$ $H^*$", "A2": "Band only\n$-$ nominal", "N2": "Guarded\n$-$ $H^*$",
+VLAB = {"N1": "Nominal\n$-$ H*", "A2": "Band only\n$-$ nominal", "N2": "Guarded\n$-$ H*",
         "N3": "Calibrated\n$-$ guarded", "A1": "Gate only\n$-$ nominal", "A4": "$H{=}4$\n$-$ $H{=}1$",
         "A4b": "$H{=}4$\n$-$ $H{=}0$"}
 
@@ -118,79 +118,78 @@ VLAB = {"N1": "Nominal\n$-$ $H^*$", "A2": "Band only\n$-$ nominal", "N2": "Guard
 def fig_ablation_v(figdir, nums):
     """Fig. 2 (main): vertical grouped error bars; same estimates, CIs, colours, markers and fill rule as the
     horizontal version (fig_ix_ablation_h)."""
-    fig, axes = plt.subplots(2, 1, figsize=(3.45, 3.05), gridspec_kw=dict(hspace=0.62))
-    off = {"x1": -0.24, "x2f": 0.0, "x2r": 0.24}
+    fig, axes = plt.subplots(2, 1, figsize=(3.45, 3.0), gridspec_kw=dict(hspace=0.4, height_ratios=[1.0, 0.92]))
+    off = {"x1": -0.25, "x2f": 0.0, "x2r": 0.25}
     for ax, rows, tag, ylim in ((axes[0], PANEL_A, "(a)", (-21, 25)), (axes[1], PANEL_B, "(b)", (-9, 30))):
         for i, (k, _) in enumerate(rows):
             for cnd, st in COND.items():
                 c = con(st["block"], k)
                 rej = bool(c["holm_rejected"])
                 ax.errorbar(i + off[cnd], c["d"], yerr=[[c["d"] - c["lo"]], [c["hi"] - c["d"]]], fmt=st["marker"],
-                            color=st["color"], mfc=st["color"] if rej else "white", mew=0.9, ms=4.2, lw=0.9,
-                            capsize=1.8)
+                            color=st["color"], mfc=st["color"] if rej else "white", mew=1.0, ms=4.8, lw=1.0,
+                            capsize=2.0)
         ax.axhline(0, color="black", lw=0.6)
         ax.set_xticks(range(len(rows)))
-        ax.set_xticklabels([VLAB[k] for k, _ in rows], fontsize=6.8, linespacing=1.05)
+        ax.set_xticklabels([VLAB[k] for k, _ in rows], fontsize=7.4, linespacing=1.0)
         ax.set_xlim(-0.55, len(rows) - 0.45)
         ax.set_ylim(*ylim)
         ax.grid(axis="x", visible=False)
-        ax.tick_params(axis="x", length=0, pad=2.5)
-        ax.tick_params(axis="y", labelsize=6.8)
-        ax.set_ylabel(r"$\Delta$ return", fontsize=7)
-        ax.text(0.015, 0.965, tag, transform=ax.transAxes, ha="left", va="top", fontsize=7.2, fontweight="bold")
-    hs = [Line2D([], [], marker=st["marker"], color=st["color"], lw=0.9, ms=4.2) for st in COND.values()]
-    hs += [Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=4.2)]
+        ax.tick_params(axis="x", length=0, pad=2.0)
+        ax.tick_params(axis="y", labelsize=7.2)
+        ax.set_ylabel(r"$\Delta$ return", fontsize=7.6)
+        ax.text(0.015, 0.965, tag, transform=ax.transAxes, ha="left", va="top", fontsize=7.6, fontweight="bold")
+    hs = [Line2D([], [], marker=st["marker"], color=st["color"], lw=1.0, ms=4.8) for st in COND.values()]
+    hs += [Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=4.8)]
     axes[0].legend(hs, [st["label"] for st in COND.values()] + ["not Holm-rejected"], loc="lower center",
-                   bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=6.5, handletextpad=0.3, columnspacing=1.2,
-                   handlelength=1.5, borderpad=0.2, labelspacing=0.25)
+                   bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7.0, handletextpad=0.3, columnspacing=1.2,
+                   handlelength=1.5, borderpad=0.15, labelspacing=0.2)
     fig.savefig(figdir / "fig_ix_ablation.pdf", bbox_inches="tight", pad_inches=0.01)
     fig.savefig(figdir / "fig_ix_ablation.png", bbox_inches="tight", dpi=250)
     plt.close(fig)
 
 
 # ------------------------------------------------------------------ Fig. 3
-# label anchor (data coordinates, left-aligned) per arm and contrast, set by visual inspection only (no data
-# selection); a leader line is drawn when the label is placed away from its point
-LAB = {"x2f": {"N1": (4.0, 15.6, 0), "N2": (4.0, 3.2, 0), "N3": (-15.0, 4.0, 1), "A4": (-15.0, -4.6, 1),
-               "A1": (-15.0, -8.4, 1), "A4b": (7.0, -2.4, 0), "A2": (13.6, -9.4, 0)},
-       "x2r": {"N1": (1.6, 9.2, 0), "N2": (10.2, 6.6, 0), "A4b": (18.0, -0.9, 0), "A2": (11.2, -4.0, 0),
-               "A4": (0.5, -7.0, 1), "A1": (-15.0, 3.0, 1), "N3": (-15.0, -6.2, 1)}}
-SHORT3 = {"N1": "Nominal $-$ $H^*$", "A2": "Band only $-$ nominal", "N2": "Guarded $-$ $H^*$",
-          "N3": "Calibrated $-$ guarded", "A1": "Gate only $-$ nominal", "A4": "$H{=}4$ $-$ $H{=}1$",
-          "A4b": "$H{=}4$ $-$ $H{=}0$"}
+# one colour + marker per contrast (Okabe-Ito colour-blind-safe colours, shape as redundant encoding), shared legend;
+# no text labels or leader lines inside the axes. Hollow marker: return test not Holm-rejected.
+TSTYLE = {"N1": ("#0072B2", "o", "Nominal $-$ H*"), "A2": ("#D55E00", "s", "Band only $-$ nominal"),
+          "N2": ("#009E73", "^", "Guarded $-$ H*"), "N3": ("#CC79A7", "D", "Calibrated $-$ guarded"),
+          "A1": ("#E69F00", "v", "Gate only $-$ nominal"), "A4": ("#56B4E9", "P", "$H{=}4$ $-$ $H{=}1$"),
+          "A4b": ("#000000", "X", "$H{=}4$ $-$ $H{=}0$")}
 
 
 def fig_tradeoff(figdir, nums):
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.15), sharey=True, gridspec_kw=dict(wspace=0.14))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.35), sharey=True, gridspec_kw=dict(wspace=0.08))
     nums["fig3"] = {"rule": "all Holm-family contrasts of the UAVDT ablation block (A1, A2, A4, A4b, N1, N2, N3)",
                     "x": "paired 95% t CI of the return difference",
                     "y": "sequence-cluster bootstrap 95% CI of the vehicle recall difference (pp)"}
     for ax, cnd in zip(axes, ("x2f", "x2r")):
         st = COND[cnd]
+        ax.axvline(0, color="black", lw=0.6, zorder=1)
+        ax.axhline(0, color="black", lw=0.6, zorder=1)
         for k in TRADE:
+            col, mk, _ = TSTYLE[k]
             c = con(st["block"], k)
             r = c["rec_veh"]["cluster"]
             nums["fig3"][f"{cnd}|{k}"] = dict(ret=[c["d"], c["lo"], c["hi"]], recall_cluster=r,
                                               recall_seed=c["rec_veh"]["seed"], holm_rejected=c["holm_rejected"])
             rej = bool(c["holm_rejected"])
             ax.errorbar(c["d"], r[0], xerr=[[c["d"] - c["lo"]], [c["hi"] - c["d"]]], yerr=[[r[0] - r[1]], [r[2] - r[0]]],
-                        fmt=st["marker"], color=st["color"], mfc=st["color"] if rej else "white", mew=0.8, ms=4.0,
-                        lw=0.7, capsize=1.2, elinewidth=0.6)
-            tx, ty, lead = LAB[cnd][k]
-            ax.annotate(SHORT3[k], (c["d"], r[0]), xytext=(tx, ty), textcoords="data", fontsize=6.2,
-                        ha="left", va="center", color=INK, annotation_clip=False,
-                        arrowprops=dict(arrowstyle="-", lw=0.45, color=MUTED, shrinkA=0, shrinkB=3,
-                                        relpos=(1.0, 0.5) if tx < c["d"] else (0.0, 0.5)) if lead else None)
-        ax.axvline(0, color="black", lw=0.6)
-        ax.axhline(0, color="black", lw=0.6)
-        ax.set_xlim(-16, 29)
-        ax.tick_params(labelsize=6.8)
-        ax.set_title(st["label"], loc="left", fontsize=7, fontweight="bold", color=st["color"], pad=2)
-    axes[0].set_ylim(-11.5, 22)
-    axes[0].set_ylabel(r"$\Delta$ vehicle recall (pp, cluster 95% CI)", fontsize=7)
-    fig.supxlabel(r"$\Delta$ return per episode (paired 95% CI)", fontsize=7, y=-0.02)
+                        fmt=mk, color=col, mfc=col if rej else "white", mec=col, mew=1.0, ms=5.0, lw=0.8,
+                        capsize=1.6, elinewidth=0.8, zorder=3)
+        ax.set_xlim(-7, 28.5)
+        ax.tick_params(labelsize=7.2)
+        ax.text(0.02, 0.965, st["label"], transform=ax.transAxes, ha="left", va="top", fontsize=7.4,
+                fontweight="bold", color=INK)
+    axes[0].set_ylim(-11.5, 25)
+    axes[0].set_ylabel(r"$\Delta$ vehicle recall (pp)", fontsize=7.6)
+    fig.supxlabel(r"$\Delta$ return per episode", fontsize=7.6, y=-0.01)
     for ax, tag in zip(axes, ("(a)", "(b)")):
-        ax.text(0.985, 0.97, tag, transform=ax.transAxes, ha="right", va="top", fontsize=7, fontweight="bold")
+        ax.text(0.985, 0.965, tag, transform=ax.transAxes, ha="right", va="top", fontsize=7.6, fontweight="bold")
+    hs = [Line2D([], [], marker=TSTYLE[k][1], color=TSTYLE[k][0], mec=TSTYLE[k][0], lw=0.8, ms=5.0) for k in TRADE]
+    hs.append(Line2D([], [], marker="o", color=MUTED, mfc="white", lw=0, ms=5.0))
+    fig.legend(hs, [TSTYLE[k][2] for k in TRADE] + ["not Holm-rejected (hollow)"], loc="lower center",
+               bbox_to_anchor=(0.5, 0.9), ncol=4, fontsize=7.0, handletextpad=0.35, columnspacing=1.4,
+               handlelength=1.6, borderpad=0.1, labelspacing=0.3, frameon=False)
     fig.savefig(figdir / "fig_ix_tradeoff.pdf", bbox_inches="tight", pad_inches=0.01)
     fig.savefig(figdir / "fig_ix_tradeoff.png", bbox_inches="tight", dpi=250)
     plt.close(fig)
