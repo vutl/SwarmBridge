@@ -43,6 +43,20 @@ duplicated here.
    detector checkpoint and a GPU for codec and detector profiling. Controller decisions use a wall-clock budget, so
    re-runs of MPC arms are not bit-identical.
 
+## Machine-specific paths
+
+Some stored files contain absolute paths of the original machine:
+- the training records;
+- `fitting/checkpoint_selection.json`;
+- `L2_lock.json`.
+
+They are left unchanged because the lock file hashes them. To reproduce, replace the prefix `/home/uservutl/work/`
+with the `checkpoints/` directory of the code repository. For example:
+- `/home/uservutl/work/paperA_ix/rl/ppoix_s0/ckpt_2000000.zip` → `checkpoints/paperA_ix/rl/ppoix_s0/ckpt_2000000.zip`;
+- `/home/uservutl/work/fd_phase3/...` → `checkpoints/fd_phase3/...`.
+
+The sha256 values in `L2_lock.json` and `checkpoints/SHA256SUMS` identify the files independently of their location.
+
 ## Conventions
 
 - Return differences: paired 95% *t* CIs over 100 environment seeds.

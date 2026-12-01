@@ -273,7 +273,10 @@ def table_hist_ref():
             P2 = HN["phase2"][p]
             if k in P2["ret"]:
                 rej = bool(P2["holm"].get(k, {}).get("rejected"))
-                cells.append(cistr(P2["ret"][k]) + dag(rej))
+                # TD is the registered confirmatory pool; the Holm-adjusted results on F, V and uncapped TD are
+                # supporting and get a separate mark
+                mark = dag(rej) if p == "TD" else ("$^\\ddagger$" if rej else "")
+                cells.append(cistr(P2["ret"][k]) + mark)
             else:
                 cells.append(cistr(P2["posthoc"][k]["ci"]))
         rows.append(f"{lab} & {st} & " + " & ".join(cells) + " \\\\")

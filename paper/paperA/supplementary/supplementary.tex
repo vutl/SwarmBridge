@@ -47,8 +47,8 @@ in episode return; $\Delta R$ is the difference in system-level vehicle detectio
 \textbf{Evidence status.} Every comparison is labelled as follows:
 \textbf{C}, registered and tested with Holm correction within its pre-registered family;
 \textbf{S}, registered supporting contrast, reported with an unadjusted CI;
-\textbf{P}, post-hoc. In all tables, $^\dagger$ marks a Holm-rejected return test, and CIs are unadjusted paired 95\%
-$t$ intervals over 100 environment seeds. For recall, $^*$ means that both the seed CI and the sequence-cluster
+\textbf{P}, post-hoc. In all tables, $^\dagger$ marks a Holm-rejected registered test; $^\ddagger$ (Table~S4 only)
+marks a Holm-rejected supporting test. CIs are unadjusted paired 95\% $t$ intervals over 100 environment seeds. For recall, $^*$ means that both the seed CI and the sequence-cluster
 bootstrap CI exclude zero; $^\circ$ means that only the seed CI does.
 
 \textbf{Data sources.} The \emph{earlier VisDrone evaluation} (pools TD, V and F) was run before the independent
@@ -97,7 +97,8 @@ Retransmission & ARQ without soft combining until the image deadline \\
 \midrule
 \multicolumn{2}{@{}l}{\textit{Images and objective}}\\
 Deadline / quality floor & $D^{\max}\sim U(4,12)$~s; $Q^{\min}\sim U(22,30)$~dB \\
-Utility weights & quality span 15~dB; quality and deadline weights 0.5 each; drop or violation $-1$ \\
+Utility & quality span 15~dB; quality and deadline weights 0.5 each; a delivered image that misses its quality floor
+or deadline receives an additional penalty of $-1$; a dropped image has utility $-1$ \\
 Return weights & energy 0.02 per kJ; mission time $w_T{=}0.3$ per UAV-second \\
 Mode information & predicted from an AVIF-5 probe (per-mode log-linear regression, fitted on training images) \\
 \bottomrule
@@ -182,9 +183,11 @@ seed sets. Section~\ref{sec:repro} describes the development exposure of these p
 
 \begin{table}[H]
 \centering\small
-\caption{Earlier VisDrone evaluation, reference blocks ($\Delta J$ [95\% CI]). Calibrated $-$ \Hs{} and calibrated
-$-$ guarded were Holm-adjusted within each pool (family of 2); TD was the primary pool. The guarded and RobustMPC-style
-rows were analysed post hoc.}
+\caption{Earlier VisDrone evaluation, reference blocks ($\Delta J$ [95\% CI]). The registered confirmatory tests are
+calibrated $-$ \Hs{} and calibrated $-$ guarded on TD (status C refers to TD; $^\dagger$ Holm-rejected). On F, V and
+uncapped TD the same two contrasts were Holm-adjusted as supporting analyses ($^\ddagger$ Holm-rejected); they are not
+confirmatory evidence. Calibrated $-$ RobustMPC-style, with and without band, and calibrated $-$ nominal are registered
+supporting contrasts. The rows marked P were analysed post hoc.}
 \label{tab:hist_ref}
 \resizebox{\textwidth}{!}{\input{tables/hist_ref.tex}}
 \end{table}
@@ -294,14 +297,15 @@ across seeds. The dashed line is the uniform share of the random warm-up phase o
 %=====================================================================================================================
 \section{Return decomposition and weight sensitivity (post hoc)}\label{sec:decomp}
 
-Return can be decomposed exactly from the stored episode aggregates:
+Return components are recovered from the stored episode aggregates, with mission-time cost obtained as a residual:
 \[
 J = \underbrace{\textstyle\sum_{i\in\mathcal{D}} \big(u_i^{q}+u_i^{d}\big)}_{\text{quality + deadline}}
 - N_{\text{viol}} - N_{\text{drop}} - N_{\text{unc}} - 0.02E - T_{\text{cost}},
 \]
-where $\mathcal{D}$ is the set of delivered images and $u^q$, $u^d$ are the quality and deadline terms. Each
-below-floor delivery, drop or uncaptured image costs one unit. The mission-time cost $T_{\text{cost}}$ is obtained as
-the residual and was checked against $0.3\,K\,T_{\text{mission}}$ on every episode. No image was uncaptured, so that
+where $\mathcal{D}$ is the set of delivered images and $u^q$, $u^d$ are the quality and deadline terms. A dropped or
+uncaptured image has utility $-1$; a below-floor delivery receives an additional $-1$ on top of its quality and deadline
+terms. The mission-time cost $T_{\text{cost}}$ is the residual; on every episode it agreed with
+$0.3\,K\,T_{\text{mission}}$ within a numerical tolerance of $0.5 + 1\%$. No image was uncaptured, so that
 term is zero. Table~\ref{tab:decomp} decomposes the guarded $-$ nominal contrast; the X1 decomposition appears in
 Fig.~4 of the main article. In every pool, guarded MPC accepts more below-floor deliveries in exchange for fewer drops,
 higher quality and deadline terms, and shorter missions. On UAVDT-F these components nearly cancel.
@@ -344,14 +348,17 @@ The JA scheduler searches $(M{+}1)^K$ assignments per slot: 243 at the reference
 
 \begin{table}[H]
 \centering\small
-\caption{Controller time per slot and per decision (independent evaluation). Shares over 50~ms are means over
-episodes.}
+\caption{Controller time per slot and per decision for selected configurations of the independent evaluation (MPC
+arms of the three ablation blocks; guarded MPC in each changed setting). Shares over 50~ms are means over episodes.
+All 60 independent MPC arms, including those not listed here, are in \texttt{levels\_all.csv}.}
 \label{tab:cost}
 \resizebox{\textwidth}{!}{\input{tables/cost.tex}}
 \end{table}
 
-With $H\geq1$, sequential execution exceeds 50~ms in roughly half to three quarters of the slots. Only $H{=}0$ fits, and it
-is the weakest planner. Under the parallel assumption, the reference configuration stays within about 40--50~ms. The
+For the configurations in Table~\ref{tab:cost} with $H\geq1$, sequential p99 is 107--225~ms and 47--73\% of slots
+exceed 50~ms. Across all 60 independent MPC arms with $H\geq1$, sequential p99 is 105--227~ms and 47--83\% of slots
+exceed 50~ms; the maximum is nominal MPC at $K{=}7$. Only $H{=}0$ fits (p99 about 16~ms), and it is the weakest
+planner. Under the parallel assumption, the reference configuration stays within about 40--50~ms. The
 $K{=}7$ and $M{=}4$ settings exceed 50~ms in a substantial share of slots even in parallel. In the earlier VisDrone
 timing analysis, the scheduler alone took about 30~ms in these two settings.
 
@@ -375,9 +382,10 @@ The manifests list every frame with its file hash.
 582 frames had been used. F was not used for method development but served for detector checkpoint selection. The
 earlier VisDrone evaluation is therefore internal, not a blind test.
 
-The independent data had never been downloaded before the protocol was approved. A hash audit found no identical or
-near-duplicate frames between X1, UAVDT and the VisDrone pools used earlier. One X1 sequence was excluded as a
-near-duplicate of the development data, and no UAVDT training frame matched a UAVDT test frame.
+The independent data had never been downloaded before the protocol was approved. A file-hash and perceptual-hash
+audit flagged one X1 sequence as a near-duplicate of the development data; it was excluded under the registered rule.
+After this exclusion, no identical or near-duplicate frames remained between X1, UAVDT and the VisDrone pools used
+earlier, and no UAVDT training frame matched a UAVDT test frame.
 
 \textbf{Locking.} The order of the independent evaluation was fixed:
 \begin{enumerate}\itemsep1pt
@@ -387,7 +395,8 @@ near-duplicate of the development data, and no UAVDT training frame matched a UA
 \item A lock file (L2) recorded the hashes of the manifest, the training profile, the CPU estimate, both controller
 states, \Hs{}, the selection file, the nine checkpoints and 22 code files.
 \item The test profiling and evaluation drivers refused to start unless L2 verified.
-\item After the lock, no data, arm, parameter or analysis was changed.
+\item After the lock, no data, arm, parameter or registered analysis was changed. Additional analyses, such as the
+return decompositions of Section~S5 and Fig.~4 of the main article, are explicitly post hoc.
 \end{enumerate}
 UAVDT-F and X1 use the frozen VisDrone artifacts. Their serialised controller state is also hashed in L2.
 
