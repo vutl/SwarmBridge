@@ -1,5 +1,7 @@
 # Candidate research directions (S0, 08/12)
 
+> **Revised 08/12 by `s0-revision-r1.md` (review of 38363a83, R1–R9).** Where the two differ, the revision governs.
+
 Umbrella question (reviewer): *how should multiple intelligent agents learn, maintain and share predictive models of
 their world under constrained and uncertain communication?*
 
@@ -96,6 +98,10 @@ Falsifiable core claim: this valuation changes decisions and improves tracking p
 **Formulation.**
 
 V̄(A_t | b_t, n_t) = E_{τ ~ p(·|n_t, A_t)} [ R(b⁻_{t+τ}) − R(b^{+A_t}_{t+τ}) ] − λ·airtime(A_t)
+
+*Superseded (R4):* a message set has a vector of arrival times τ = (τ_1..τ_J); the receiver belief is updated
+event by event and the value is a cumulative counterfactual risk over a horizon with paired exogenous randomness.
+See `s0-revision-r1.md` §R4.
 
 Here A_t is the joint message set across UAVs, and R is a tracking risk (misses, false positives, ID switches,
 position error).

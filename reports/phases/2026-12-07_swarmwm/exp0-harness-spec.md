@@ -14,14 +14,14 @@ the best causal heuristic.
 - The UAV3D code is reused read-only; SwarmWM code lives in `swarmbridge/experiments/swarmwm/`.
 
 ## Pipeline (reused)
-Per frame (0.2 s):
+Per frame (corrected 08/12: the frame step is irregular, 0.1–1.55 s, median ≈ 0.5 s; use the reconstructed time axis `runs/swarmwm/data_audit/timebase_trainval.json`, see s0-revision-r1.md R6):
 1. Helper UAVs 1–4 run a sender-side CV-Kalman (`proto/kalman.py`) and form KF-PV candidates. The codec is
    `boxcodec` (87 bit per box, 132-bit header).
 2. A scheduler/policy chooses the message content per helper (subset, order).
 3. The uplink returns per-packet completion times.
 4. The receiver (UAV0 / BS) applies the causal ledger rule: it uses the newest arrived packet, max age 3. It forecasts
    each box by its age, fuses with noisy-OR and caps at 500 boxes (`box_proto` kf_nor).
-5. The PubTracker (dt 0.2 s) computes AMOTA; mAP is computed separately.
+5. The PubTracker (dt = reconstructed step per frame pair) computes AMOTA; mAP is computed separately.
 
 ## Uplink (new; Paper A link adaptation reused)
 - Import `env_la.bler`, `env_la.cqi_for` and `env_la.LinkAdapter`, plus the LTE CQI tables from `env.py`. Paper A's
@@ -29,7 +29,7 @@ Per frame (0.2 s):
 - **Geometry:** UAV positions from UAV3D ego poses. The BS position is fixed per scene; its placement rule is set
   before any results. Air-to-ground path loss with Al-Hourani LoS probability and Rician fading uses Paper A's urban
   parameters.
-- **Time:** blocks of `tb` seconds inside the 0.2 s frame (candidate 10 ms). One MCS per block, chosen from a CQI
+- **Time:** blocks of `tb` seconds inside each (irregular) frame step (candidate 10 ms). One MCS per block, chosen from a CQI
   report `d` blocks old with 1 dB error. The BLER is logistic in the worst in-block SINR. OLLA targets 10% BLER.
   ARQ retransmits until the packet deadline.
 - **Contention:** M channels shared by 4 helpers. Co-scheduled helpers on the same channel interfere. The per-block

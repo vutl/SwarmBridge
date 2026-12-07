@@ -1,5 +1,7 @@
 # Experimental protocol v0 (S0, 08/12): draft for review, nothing run
 
+> **Revised 08/12 by `s0-revision-r1.md` (review of 38363a83, R1–R9).** Where the two differ, the revision governs.
+
 The experiments are cheap and come before any expensive training. Each one tests a specific hypothesis. A failure
 rejects only that hypothesis, never a whole direction.
 
@@ -17,7 +19,7 @@ Conventions:
    track-level metrics and supervised targets are available.
 3. **Uplink simulator:**
    - Paper A's link adaptation (`env_la.bler`, `cqi_for`, `LinkAdapter`) on UAV3D geometry;
-   - blocks inside the 0.2 s frame; delayed CQI; OLLA; ARQ to the deadline;
+   - 10 ms blocks inside each frame step (irregular, 0.1–1.55 s; R6); delayed CQI; OLLA; ARQ to the deadline;
    - M channels with co-channel interference;
    - output: a per-packet random completion time.
 4. **Receiver:** causal ledger, Kalman forecast by age, noisy-OR fusion. Scoring: PubTracker AMOTA plus per-frame

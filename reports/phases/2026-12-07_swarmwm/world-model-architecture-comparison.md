@@ -1,5 +1,7 @@
 # World-model architecture comparison (S0, 08/12)
 
+> **Revised 08/12 by `s0-revision-r1.md` (review of 38363a83, R1–R9).** Where the two differ, the revision governs.
+
 Source: method-level reads of 8 models; the full report with claim tags is in the appendix file
 `world-model-architecture-comparison-detail.md`.
 

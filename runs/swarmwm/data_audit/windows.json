@@ -1,0 +1,204 @@
+{
+ "frames_per_scene": {
+  "20": 200
+ },
+ "visibility_tokens": {
+  "<empty>": 663386
+ },
+ "splits": {
+  "train": {
+   "scenes": 140,
+   "instances": 23485,
+   "instances_per_scene": 167.8,
+   "track_len_hist": {
+    "9": 5,
+    "10": 36,
+    "11": 85,
+    "12": 105,
+    "13": 128,
+    "14": 113,
+    "15": 108,
+    "16": 118,
+    "17": 111,
+    "18": 111,
+    "19": 98,
+    "20": 22467
+   },
+   "tracks_with_gaps": 0,
+   "born_after_first_frame": 0,
+   "dead_before_last_frame": 1018,
+   "windows": {
+    "C1_H1": {
+     "scene_windows": 2660,
+     "object_windows": 440956
+    },
+    "C2_H1": {
+     "scene_windows": 2520,
+     "object_windows": 417471
+    },
+    "C2_H5": {
+     "scene_windows": 1960,
+     "object_windows": 323531
+    },
+    "C2_H10": {
+     "scene_windows": 1260,
+     "object_windows": 206152
+    },
+    "C5_H1": {
+     "scene_windows": 2100,
+     "object_windows": 347016
+    },
+    "C5_H2": {
+     "scene_windows": 1960,
+     "object_windows": 323531
+    },
+    "C5_H5": {
+     "scene_windows": 1540,
+     "object_windows": 253076
+    },
+    "C5_H10": {
+     "scene_windows": 840,
+     "object_windows": 136413
+    },
+    "C5_H15": {
+     "scene_windows": 140,
+     "object_windows": 22467
+    },
+    "C4_H16": {
+     "scene_windows": 140,
+     "object_windows": 22467
+    }
+   }
+  },
+  "val": {
+   "scenes": 30,
+   "instances": 4974,
+   "instances_per_scene": 165.8,
+   "track_len_hist": {
+    "9": 1,
+    "10": 9,
+    "11": 24,
+    "12": 21,
+    "13": 28,
+    "14": 22,
+    "15": 24,
+    "16": 21,
+    "17": 16,
+    "18": 22,
+    "19": 17,
+    "20": 4769
+   },
+   "tracks_with_gaps": 0,
+   "born_after_first_frame": 0,
+   "dead_before_last_frame": 205,
+   "windows": {
+    "C1_H1": {
+     "scene_windows": 570,
+     "object_windows": 93380
+    },
+    "C2_H1": {
+     "scene_windows": 540,
+     "object_windows": 88406
+    },
+    "C2_H5": {
+     "scene_windows": 420,
+     "object_windows": 68510
+    },
+    "C2_H10": {
+     "scene_windows": 270,
+     "object_windows": 43651
+    },
+    "C5_H1": {
+     "scene_windows": 450,
+     "object_windows": 73484
+    },
+    "C5_H2": {
+     "scene_windows": 420,
+     "object_windows": 68510
+    },
+    "C5_H5": {
+     "scene_windows": 330,
+     "object_windows": 53588
+    },
+    "C5_H10": {
+     "scene_windows": 180,
+     "object_windows": 28901
+    },
+    "C5_H15": {
+     "scene_windows": 30,
+     "object_windows": 4769
+    },
+    "C4_H16": {
+     "scene_windows": 30,
+     "object_windows": 4769
+    }
+   }
+  },
+  "test": {
+   "scenes": 30,
+   "instances": 5091,
+   "instances_per_scene": 169.7,
+   "track_len_hist": {
+    "4": 1,
+    "5": 1,
+    "9": 3,
+    "10": 8,
+    "11": 23,
+    "12": 21,
+    "13": 27,
+    "14": 28,
+    "15": 23,
+    "16": 28,
+    "17": 21,
+    "18": 22,
+    "19": 19,
+    "20": 4866
+   },
+   "tracks_with_gaps": 0,
+   "born_after_first_frame": 0,
+   "dead_before_last_frame": 225,
+   "windows": {
+    "C1_H1": {
+     "scene_windows": 570,
+     "object_windows": 95500
+    },
+    "C2_H1": {
+     "scene_windows": 540,
+     "object_windows": 90409
+    },
+    "C2_H5": {
+     "scene_windows": 420,
+     "object_windows": 70048
+    },
+    "C2_H10": {
+     "scene_windows": 270,
+     "object_windows": 44617
+    },
+    "C5_H1": {
+     "scene_windows": 450,
+     "object_windows": 75137
+    },
+    "C5_H2": {
+     "scene_windows": 420,
+     "object_windows": 70048
+    },
+    "C5_H5": {
+     "scene_windows": 330,
+     "object_windows": 54781
+    },
+    "C5_H10": {
+     "scene_windows": 180,
+     "object_windows": 29521
+    },
+    "C5_H15": {
+     "scene_windows": 30,
+     "object_windows": 4866
+    },
+    "C4_H16": {
+     "scene_windows": 30,
+     "object_windows": 4866
+    }
+   }
+  }
+ }
+}
