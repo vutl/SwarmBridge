@@ -18,6 +18,7 @@ No experiment has been run for SwarmWM yet.
 | Kalman not tuned | Partly outdated: sensitivity was run (sigma_a × gate). At 2-frame delay the retained mAP gain rises only from 28% to 33%. | same, §1 |
 | "Receiver-aware message selection already tried" | Correct, and the results are specific:<br>• "send only what the receiver lacks" is **wrong for tracking**: it drops AMOTA below ego, because messages mainly confirm tracks;<br>• receiver feedback with its bits charged ≈ helper-redundancy rule;<br>• progressive messages with deadline ≈ channel oracle;<br>• content/order headroom +0.025…0.044 AMOTA over the best heuristic was **not** captured by two simple causal estimators. | `2026-11-18_design-reset/swarmbridge-design-review-2026-11-18.md` §5c |
 | Runtime "129–224 ms" | Superseded: across all 60 independent MPC arms with H ≥ 1, p99 is 105–227 ms and 47–83% of slots exceed 50 ms | `paperA_ix/paper/ix_levels_all.csv` |
+| (not in the proposal) Scheduling on UAV3D was already piloted with a real channel trace | 05/11, mmWave ray-tracing trace (Munich), beam management + per-frame scheduling, real KF-PV packet sizes, 3 dev scenes:<br>• causal greedy beats round-robin by +0.011 AMOTA;<br>• the best causal heuristic is 0.008 below the channel-oracle greedy (0.621 vs 0.629);<br>• the diagnostic planner was worse than greedy, so **no true upper bound** existed;<br>• even sending everything at age 1 frame loses 0.059 AMOTA vs age 0. | `reports/wireless-abc.md` §C v2; `uav3d_comm/proto/c_track2.py` |
 | Reusable modules | `boxcodec.py`, `kalman.py`, `ledger.py`, `budget_proto.py`, `queue_proto.py` (UAV3D) and `env.py`, `env_la.py`, `ja_sched.py`, `a9_mpc.py`, `offpolicy_train.py` (wireless) exist. Also present: `value_curve.py`, `c_track*.py`, `kalman_sens.py` | `swarmbridge/experiments/uav3d_comm/proto/`, `uav_semcom/` |
 
 ## 2. Gate G0 (dataset): blocking constraints
@@ -43,6 +44,27 @@ No experiment has been run for SwarmWM yet.
 
 The claim "first to combine JEPA / world model / cooperative semantic communication" is excluded.
 
+**Full-text read (07/12, `novelty-fulltext.md`):**
+- None of the six papers models a per-message delay distribution. Delays are fixed (Mirror-JEPA, World4V2X), binary
+  outages (LinkDreamer), absent (MirrorComm, finite-rate tracking), or slot-wise Shannon capacity (SchedCP).
+- Already covered, so not claimed:
+  - a sender mirroring the receiver state with residual updates;
+  - world models in cooperative perception;
+  - per-action risk-based choice among hold, predict and refresh (LinkDreamer Eq. 38);
+  - DRL scheduling from CSI plus semantic state (SchedCP);
+  - value of communication per bit for track sharing.
+- Plausibly novel: per-message value at the random arrival time, integrated over a link-adapted delay distribution; a
+  stochastic receiver belief (an exact mirror breaks under random delivery); multi-UAV track messages with channel
+  contention.
+- Mandatory comparisons:
+  - track Change / mirror (send-on-delta);
+  - top-k discrepancy;
+  - per-action risk evaluated at send time;
+  - SchedCP-style DDQN;
+  - an AoI scheduler;
+  - **our own method valued at send time or at the mean delay**, the ablation that tests the novel element.
+- Still to read: WorldGT (2610.29587) and "Update the unseen only" (2607.20967); in progress.
+
 The remaining candidate gap must be checked against the first four papers above. It is:
 - arrival-time-conditioned task value of each message;
 - obtained by counterfactual receiver-belief rollouts;
@@ -60,6 +82,13 @@ The plan advances only when a gate passes. The roadmap (16 weeks) is compressed 
 | S1 | **Exp 0 headroom audit** on UAV3D with the link-adapted channel of Paper A (5 UAVs, few channels, interference). Policies P0–P8 of the proposal, mapped to the existing code. The privileged planner is split into a future-channel oracle and a future-semantic-evidence oracle. Matched airtime. Metrics: AMOTA, mAP. | G1: predictive headroom clearly above P6/P7 (Kalman greedy / MPC) |
 | S2 | Dynamics and belief models: CV, tuned KF, GRU, object Transformer, JEPA-style matched pair. Measures: ADE/FDE, visibility and existence, calibration, downstream tracking. | G2, G3 |
 | S3 | Decision: learned value, world model + MPC, model-based RL vs strong heuristics at equal budget; unseen scenes. | G4, G5 |
+
+**Exp 0 design consequence of the 05/11 pilot.** Scheduling headroom over greedy was small there: 0.008 to the channel
+oracle, with no real upper bound. Exp 0 must therefore:
+- build a true upper reference (exhaustive or beam search over message sets with future knowledge, per oracle type);
+- use the link-adapted channel (contention, ARQ, random delay), where Paper A found conclusions change.
+
+If the gap to greedy stays below about 0.01 AMOTA, G1 fails.
 
 **Exp 0 must re-measure what failed before**, not assume it. The earlier negatives were obtained with:
 - a synthetic channel (independent links, no LA, no interference);
