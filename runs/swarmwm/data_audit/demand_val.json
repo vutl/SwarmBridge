@@ -1,0 +1,86 @@
+{
+ "agent_thr0.1": {
+  "dets_per_uav_frame": {
+   "mean": 57.461666666666666,
+   "p50": 62.0,
+   "p90": 83.0,
+   "max": 83
+  },
+  "kbit_per_uav_frame_detection": 5.6,
+  "kbit_per_uav_frame_detection_p90": 8.1,
+  "kbit_per_uav_frame_track": 6.6,
+  "kbit_per_uav_frame_track_p90": 9.5,
+  "kbit_per_uav_frame_belief_cov": 11.1,
+  "kbit_per_uav_frame_belief_cov_p90": 16.1
+ },
+ "agent_thr0.3": {
+  "dets_per_uav_frame": {
+   "mean": 35.873666666666665,
+   "p50": 35.0,
+   "p90": 57.0,
+   "max": 80
+  },
+  "kbit_per_uav_frame_detection": 3.5,
+  "kbit_per_uav_frame_detection_p90": 5.6,
+  "kbit_per_uav_frame_track": 4.1,
+  "kbit_per_uav_frame_track_p90": 6.5,
+  "kbit_per_uav_frame_belief_cov": 7.0,
+  "kbit_per_uav_frame_belief_cov_p90": 11.1
+ },
+ "agent_thr0.5": {
+  "dets_per_uav_frame": {
+   "mean": 32.53633333333333,
+   "p50": 32.0,
+   "p90": 51.0,
+   "max": 66
+  },
+  "kbit_per_uav_frame_detection": 3.2,
+  "kbit_per_uav_frame_detection_p90": 5.0,
+  "kbit_per_uav_frame_track": 3.7,
+  "kbit_per_uav_frame_track_p90": 5.8,
+  "kbit_per_uav_frame_belief_cov": 6.3,
+  "kbit_per_uav_frame_belief_cov_p90": 9.9
+ },
+ "agentft_thr0.1": {
+  "dets_per_uav_frame": {
+   "mean": 85.759,
+   "p50": 67.0,
+   "p90": 177.0999999999999,
+   "max": 207
+  },
+  "kbit_per_uav_frame_detection": 8.4,
+  "kbit_per_uav_frame_detection_p90": 17.4,
+  "kbit_per_uav_frame_track": 9.8,
+  "kbit_per_uav_frame_track_p90": 20.2,
+  "kbit_per_uav_frame_belief_cov": 16.6,
+  "kbit_per_uav_frame_belief_cov_p90": 34.4
+ },
+ "agentft_thr0.3": {
+  "dets_per_uav_frame": {
+   "mean": 49.468,
+   "p50": 42.0,
+   "p90": 106.0,
+   "max": 170
+  },
+  "kbit_per_uav_frame_detection": 4.8,
+  "kbit_per_uav_frame_detection_p90": 10.4,
+  "kbit_per_uav_frame_track": 5.6,
+  "kbit_per_uav_frame_track_p90": 12.1,
+  "kbit_per_uav_frame_belief_cov": 9.6,
+  "kbit_per_uav_frame_belief_cov_p90": 20.6
+ },
+ "agentft_thr0.5": {
+  "dets_per_uav_frame": {
+   "mean": 35.998666666666665,
+   "p50": 35.0,
+   "p90": 59.0,
+   "max": 76
+  },
+  "kbit_per_uav_frame_detection": 3.5,
+  "kbit_per_uav_frame_detection_p90": 5.8,
+  "kbit_per_uav_frame_track": 4.1,
+  "kbit_per_uav_frame_track_p90": 6.7,
+  "kbit_per_uav_frame_belief_cov": 7.0,
+  "kbit_per_uav_frame_belief_cov_p90": 11.4
+ }
+}

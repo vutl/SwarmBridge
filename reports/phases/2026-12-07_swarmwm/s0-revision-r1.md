@@ -5,32 +5,41 @@ Date: 08/12. Status of each item:
 - **pending**: work is running and the result is not in yet;
 - **design**: a decision, recorded before any run.
 
-Two findings in this revision change earlier assumptions:
+Three findings in this revision change earlier assumptions:
 1. **UAV3D frames are not 0.2 s apart (R6, verified).** The step between annotated frames is irregular: 0.1–1.55 s,
    median about 0.5 s. A scene lasts 3.8–17.5 s (median 10 s), not 4 s. The README "verified facts" table and the
    Exp 0 spec were wrong on this; both are corrected. The 05/11 UAV3D tracking pilots used a fixed tracker step of
    0.2 s (`TRACK_DT=0.2`, protocol v1), so their AMOTA values rest on a wrong time step. All arms were affected
    alike, but those numbers are not reused.
-2. **Object-level messages may not load the uplink (R7, check pending).** Near the BS, the Paper A air-to-ground link
+2. **Object-level messages barely load the uplink (R7, verified).** Near the BS, the Paper A air-to-ground link
    runs at the top CQI. Full object sharing is tens of kbit per UAV per frame, against hundreds of kbit of capacity
-   per frame. A communication-constrained regime must be shown from data, not assumed (as in review #25, Songdo).
+   per frame. **Checked on val detections: at 1 MHz the uplink is ~15–80× underloaded; it binds only at ~20–150 kHz
+   (narrowband C2-class link).**
+3. **R1: H-A3 is mostly covered (FFNet + a sufficiency argument), APBS is NO-GO standalone, B's old gap is closed
+   (Ornee & Sun).** What remains is narrow in every direction; see R1.
 
 ---
 
-## R1. Additional novelty audit — pending
+## R1. Additional novelty audit — done (`novelty-addendum-r1.md`)
 
-The reads are running: MAMBA, Zeng et al. RLC 2025, multiprocess AoI remote estimation, Communicating Plans Not
-Percepts, DMAWM, MACT, MARIE, MABL, Ornee & Sun, multi-user AoII, the multi-UAV active-tracking cognitive-MPC paper,
-and the H-A3 / APBS neighbourhood (latency-compensating V2X perception such as FFNet and CoBEVFlow, packetized
-predictive control, out-of-sequence measurement filtering). The output will be `novelty-addendum-r1.md`.
+Read in full: MAMBA, Zeng et al., Plans-not-Percepts, FFNet. Other entries were read in delegated passes (marked †
+there) and spot-checked against the source text. Abstract only: Sun-Dán-Gross-Cao (TAC 2025, paywalled) and
+DRL-DCMPC (fetch blocked).
 
-Claims narrowed now, before the addendum:
-- **Direction A.** "Learned decentralised world models that communicate" is not open: MAMBA shares latent states
-  between local world models. The remaining candidate is the behaviour and training of such models under
-  **stochastic, delayed, lossy and asynchronous delivery**, at a charged rate.
-- **Direction B.** "Multi-sensor contention with random transmission time" is not open as a scheduling problem
-  (multiprocess remote estimation). What could remain is the multi-object perception belief and its task risk, and
-  even that only as a combination.
+| Item | Verdict |
+|---|---|
+| MAMBA | Each agent broadcasts a discrete latent (160 bit) + previous actions, learned through the world-model loss, over an **ideal synchronous lossless channel**. "Learned latent messages inside a multi-agent world model at execution" is covered. |
+| Zeng et al. RLC 2025 | Sharing at **training time** only (fraction of samples); no delay, loss or execution-time messages. |
+| Plans-not-Percepts | 2 agents, grid world, 24-bit summary of a 3-step imagined plan, ideal channel: "send plans, not percepts" is covered as a principle (toy). |
+| DMAWM, MACT, MARIE, MABL, MATWM | No execution-time communication; DMAWM and MABL treat communication as a defect. |
+| Direction B | **Old gap closed.** Ornee & Sun's Whittle index schedules many Gauss-Markov sources over parallel channels with general random transmission times. Left: decision-dependent, contention-coupled delivery times (payload, MCS / OLLA, ARQ), multi-object beliefs with overlapping views, task-risk value. Narrow-to-thin. H-B2 (full distribution > mean delay) is an expected replication. |
+| H-A3 | **Mostly covered.** FFNet sends current feature + learned derivative usable at any arrival time, trained with sampled delay, byte-counted, beating receiver-side prediction at equal bytes. CDCMA sends predicted futures under random delays (no bit budget). Packetized predictive control gives the rate-vs-horizon trade-off. **Sufficiency:** with a known Markov model, posterior + timestamp is sufficient; sender-side prediction helps only via (a) information the receiver lacks, (b) a better model, or (c) delay-weighted bit allocation under a budget. GO only if a headroom test on UAV3D shows gain from (a)–(c). |
+| APBS | **Covered as a principle; NO-GO standalone.** OOSM (incl. multi-object), Schenato belief sharing under delay/loss, CI / GCI and label-divergence fusion, learned predict-forward with uncertainty inflation. At most a component of B or C. |
+| Direction A | Narrows to: a learned decentralised world model **trained with a lossy, random-delay, rate-limited link in the loop**, beating a MAMBA-style broadcast with the same link injected and Kalman + CI. H-A1 (beliefs beat percepts) is an expected result (Schenato). |
+| Direction C | Closest prior art: DRL-DCMPC (5-UAV viewpoint MPC, CI belief sharing over lossy asynchronous links, event-triggered budget, no learned world model; abstract only). Full text needed before any C claim. |
+
+Eleven mandatory baselines were added to `novelty-audit.md` §4. Still owed: Sun-Dán-Gross-Cao and DRL-DCMPC full texts,
+LRCP, rate-cost / quantised estimation with delay, the Bar-Shalom & Chen OOS track-fusion primaries, the MAMBA appendix.
 
 ## R2. Centralized vs distributed experiments — design
 
@@ -94,7 +103,14 @@ Two data facts reshape them:
      (median ≈ 0).
    - Learned or multimodal prediction can therefore only help at **≥ 1–2 s** and in the tail. At sub-second ages a
      position + velocity message is close to sufficient on GT. With detector noise, velocity from detections is
-     noisier, so the gap must be re-measured on detections (pending, val detections).
+     noisier, so the gap must be re-measured on detections (next: the headroom test on val detections).
+
+**R1 verdicts (above) override the hopes in this section:** H-A3 is mostly covered (FFNet + sufficiency) and APBS
+is a NO-GO as a standalone contribution. H-A3 survives only as the narrow "delay-weighted bit allocation with
+decision-dependent delay" mechanism, and only if the headroom test below shows gain. **Headroom test (next, on val
+detections):** per-UAV Kalman tracks; at equal bits compare (i) posterior + timestamp with receiver-side prediction,
+(ii) sender-side prediction using information the receiver lacks (longer raw history), (iii) delay-weighted bit
+allocation. Under sufficiency, (ii) − (i) ≈ 0 for a correct model.
 
 **APBS (asynchronous predictive belief sharing).**
 - Delayed and out-of-order messages are applied by **re-propagation from the message creation time**. This is exact
@@ -229,7 +245,7 @@ At C=5, H=15 each scene gives exactly **one** window.
 - **G-W2**: downstream tracking or decision benefit at matched bits and compute.
 - Passing only G-W1 is reported as "a better predictor", not as a SemCom result.
 
-## R7. Wireless integration — design + code done; binding-constraint check pending
+## R7. Wireless integration — design, code and binding-constraint check done
 
 **Receiver: a ground BS** (primary).
 - All five UAVs pay the uplink, UAV0 included: no free ego observations.
@@ -262,13 +278,25 @@ At C=5, H=15 each scene gives exactly **one** window.
 Within about 500 m the link sits at the top CQI (≈ 2.8 Mbit/s per 500 kHz channel, ≈ 27.7 kbit per block). Errors
 then come from NLoS and fading only.
 
-**Binding-constraint check (pending, on val detections).**
-- Bits per UAV per frame for detections (≈ 98 bit), tracks (≈ 114 bit) and Kalman beliefs (≈ 194 bit), plus a
-  48-bit header, against capacity per frame step for bandwidth 50 kHz – 1 MHz and BS distance near – 2 km.
-- The constrained regimes are those where demand exceeds capacity. They are reported with their physical
-  justification: shared spectrum, more UAVs, richer messages, or range.
-- If none is plausible, communication constraints on UAV3D object messages are reported as weak, and H-A3 / B move
-  to regimes with longer information ages (intermittent links) or to C0.
+**Binding-constraint check — done on val detections** (`runs/swarmwm/data_audit/demand_val.json`). Detections per UAV per
+frame and bits per UAV per frame (98 / 114 / 194 bit per detection / track / Kalman belief, headers excluded):
+
+| Decoder, score threshold | Detections per UAV per frame (mean, p90) | Detections | Tracks | Beliefs (mean, p90) |
+|---|---|---|---|---|
+| raw, ≥ 0.3 | 36, 57 | 3.5 kbit | 4.1 kbit | 7.0, 11.1 kbit |
+| fine-tuned, ≥ 0.3 | 49, 106 | 4.8 kbit | 5.6 kbit | 9.6, 20.6 kbit |
+| fine-tuned, ≥ 0.1 | 86, 177 | 8.4 kbit | 9.8 kbit | 16.6, 34.4 kbit |
+
+- Five UAVs sharing Kalman beliefs need about 35–85 kbit per frame step (p90 up to ~170 kbit).
+- One 500 kHz channel at the top CQI carries ≈ 1.39 Mbit in the median 0.5 s step (two channels: ≈ 2.8 Mbit); at
+  2 km (≈ CQI 10) about half of that.
+- **At 1 MHz the uplink is about 15–80× underloaded on average, and still ≥ 8× at the p90 demand at 2 km.** The
+  demand is 70–340 kbit/s, so the constraint binds only when the total bandwidth is of order **20–150 kHz**: a narrowband command-and-control-class link (tens of kbit/s, the
+  situation found in review #25 / Songdo), or many more UAVs on a shared channel, or much richer messages (BEV
+  features instead of objects).
+- Consequence: B0 and H-A3 on UAV3D are meaningful only in such a narrowband regime, which must be stated as the
+  scenario (object messages over the C2 link, no payload link). Otherwise the communication constraint is weak and
+  the scheduling question has little headroom by construction. This is reported, not engineered around.
 
 ## R8. C0 in parallel — pending
 
