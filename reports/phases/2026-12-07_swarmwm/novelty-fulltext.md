@@ -444,3 +444,134 @@ The paper must:
 - AoII scheduling with multiple users (Chen–Ephremides refs. [10], [11]).
 
 A multi-sensor paper with multi-slot random delay would remove part (ii)+(iii) of the remaining combination, so these should be checked before submission.
+
+---
+
+# Fourth pass (2026-12-07): world-model / agentic semantic-communication papers and directions A/B/C
+
+**Method.** I read the full text of four papers from arXiv HTML (2605.16547, 2609.33563v3, 2609.39477, 2611.24244). For each I read every section, including the appendices that were present. In a few places, table cells holding numbers were lost in the HTML-to-text conversion; I note this where it matters. For the two Liu/Vucetic papers (2205.11861, 2109.12562) I did a targeted read of the abstract, introduction and system/channel model only, to answer one question: is there a multi-slot random delay?
+
+**Code and simulators** (repositories checked through the GitHub API):
+- GOSC: https://github.com/frezazadeh/gosc-agentic-teams. Public, Python, MIT license, last push 2026-09-30, about 23 MB. The paper says "non-commercial use", which conflicts with the MIT license on the repository.
+- CommDreamer's simulator AeroCity-RT: https://github.com/ppppyq/AeroCity-RT. Public, Python, MIT license, created 2026-11-09, last push 2026-11-18, about 2.4 MB. I did not check whether it includes the CommDreamer training code, or only the simulator.
+- WM-CDT: no code or simulator link in the paper.
+- MA-JEPA: the paper links only to baseline repositories (DMAWM, MAT, pymarl2, on-policy). I found no link to its own code.
+
+## 5m. WM-CDT: "World Model-Enabled Causal Digital Twins for Semantic Communications in Physical AI Systems"
+L. Wang, T. Shui, W. Saad (Virginia Tech), P. Adjakple (InterDigital). arXiv 2605.16547v1, 15 May 2026. https://arxiv.org/abs/2605.16547
+
+- **What is controlled, and the agents.** **One UAV** (the physical AI agent) does navigation with obstacle avoidance in a 200 m x 200 m AirSim environment: start at the centre, goal on a 70 m circle, success within 5 m, failure on collision, horizon T = 200. An **edge server** next to the base station keeps the world model and computes continuous control commands (forward, vertical and angular velocity), which it sends back on the downlink (Sec. III-A, V-B). **Single agent.** The architecture is described as CTDE (agent-side encoder and selector, server-side model and policy), not as multiple agents.
+- **What is sent.** Each slot the UAV extracts N = 32 candidate "semantic tokens" from its RGB image: 64-dimensional embeddings, VQ-quantized to **8 bits each**. The paper describes them as object hypotheses, spatial relations, event cues or uncertainty indicators (Sec. III-A, V-B). A selector picks a subset under a **per-slot bit budget** U_t of 64 to 192 bits per slot. The encoder is trained with an action-conditioned TD latent-prediction objective plus a value head, not by reconstruction (Sec. IV-C).
+- **Per-token counterfactual semantic value (CIV).** CIV_{t,n} is the expected long-horizon discounted return with do(b_{t,n} = 1) minus the return with do(b_{t,n} = 0), with the rest of the subset unchanged (Def. 1, Eq. 5). It is **estimated by imagined rollouts in the server-side RSSM** under the current control policy (Eq. 17, 18), then normalized by bits (CIV-per-bit, Eq. 19) and priced with a Dinkelbach multiplier (Eq. 20).
+  - Selection starts from a top-M proposal from a gate network. A **counterfactual reverse-pruning** step then repeatedly removes the token with the lowest priced marginal CIV until the budget holds and every remaining token has positive priced contribution (Eq. 21 to 23). The gate network is trained to imitate the pruned set (Eq. 24).
+  - **Counterfactual pruning happens only at training time.** At execution, the agent runs one gate forward pass (Sec. IV-F).
+  - Objective: return per bit (Eq. 4), turned into an additive priced reward through Dinkelbach (Thm. 1).
+- **Channel model.** Sionna generates the uplink channel from UAV-receiver geometry: path loss, fading, multipath, noise (Sec. V-A), synchronized with AirSim per slot. The paper gives **no MCS, code-rate, BLER, HARQ or link-adaptation details**. Communication cost is counted as token bits (ℓ(c_t) = 8|B_t|). Robustness is tested by sweeping a **packet error rate** up to 20% (Fig. 7).
+- **On delay.** **No delay model.** One closed-loop round equals one slot. Tokens are received (or lost) within the slot. There is no random or multi-slot delay and no arrival-time valuation. The "long-horizon" value comes from the effect on future control, not from when a token arrives.
+- **Compute** (Tab. II). 8.6 M parameters; 28.4 ms per training step; 6.4 ms per slot online latency, against 5.1 to 6.2 ms for the baselines. Training complexity is O(I(L + H + N²H)) because of the counterfactual pruning (Sec. IV-F). Hardware is not stated in the text.
+- **Baselines and results.** Baselines: AC-RRL (the authors' earlier model-free recurrent actor-critic), MBPO, feed-forward AC, PPO.
+  - Return per kbit is up to 17.3 / 55.4 / 30.7 / 33.7% higher, and success rate up to 9.6 / 26.3 / 16.1 / 18.0% higher (Sec. V-E).
+  - It reaches 1 return per kbit at 79k environment steps, against 126k for MBPO and 144k for AC-RRL (Sec. V-C).
+  - At 20% packet error rate, the return-per-kbit gain is up to 19.6% over AC-RRL.
+  - CIV correlates better with the "true counterfactual return gain" than myopic VoI, saliency or confidence (Fig. 8).
+  - Ablations: the CIV selector beats "w/o CIV" by 12.9% and myopic VoI by 14.9% at H = 10 (Fig. 11).
+  - Most numeric values in Table I (hyperparameters, number of seeds) were lost in the HTML conversion. Results are mainly shown in figures.
+- **Stated limitations.** None explicit. Training-time uplink overhead is the full token set, 256 bits per slot (Sec. IV-F). The adaptive price clipping is called "an implementation heuristic".
+
+## 5n. MA-JEPA: "Joint-Embedding World Models for Multi-Agent Reinforcement Learning"
+B. G. Kaplowitz, O. J. Obahor, C. Schroeder de Witt (Oxford). arXiv 2609.33563v3, 28 Nov 2026 (NeurIPS 2026 PhysUnderstand workshop). https://arxiv.org/abs/2609.33563
+
+- **Setting.** Cooperative Dec-POMDP under CTDE, evaluated on **8 SMAC v1 maps** (StarCraft II), at 100k / 200k / 400k environment steps, 3 seeds, NVIDIA A100 (Sec. 6.1, Tab. 1).
+- **Model.** Each agent keeps an **independent local world model** with shared parameters: an observation encoder, a causal Transformer history h_t, and a categorical stochastic latent z_t. It is trained with **JEPA objectives**: predict the EMA-target observation embedding from the full local state (P_post) and from history alone (P_dyn), with SIGReg against collapse, and **no reconstruction** (Sec. 5.1).
+  - During training only, a **joint predictor** takes all agents' local states and the joint action and predicts each agent's next observation embedding. That prediction is fed through the same local posterior to build imagined actor states. A centralized critic is used (Sec. 5.2).
+  - Theory: a whitened JEPA loss identifies the physical state up to an orthogonal transform in an action-conditioned linear-Gaussian model (Thm. 4.1).
+- **Communication.** **None at execution.** "Only agent-specific information is used during execution" (Sec. 1). Inter-agent information enters only through the training-time joint predictor. There is no wireless model, message choice or bandwidth.
+- **Results.** Matches or beats the best comparator mean win rate on 4 of 8 maps, and beats the best model-free baseline on 7 of 8 (abstract, Sec. 6.2). It is weaker and high-variance on 3s_vs_4z and 3s_vs_5z ("kiting" maps). Baselines: DMAWM, MAPPO, QMIX, MAT.
+- **Stated limitations / future work.** Task-dependent performance and seed variance on kiting maps. Future work: understand what the representations encode, and extend to continuous-control and heterogeneous settings (Sec. 6.2, 7).
+
+## 5o. GOSC: "Resource-Efficient Semantic Communication for Heterogeneous Agentic Teams"
+F. Rezazadeh, H. Chergui, L. Liu, M. Debbah. arXiv 2609.39477v1, 30 Sep 2026. https://arxiv.org/abs/2609.39477
+
+- **Agents and task.** **K = 6 agents (10 in one setting)** on a 32x32 grid search-and-rescue task with V = 8 survivors. Detection has p_d = 0.85 and p_fa = 0.05 per footprint cell, and beliefs are log-odds maps (Sec. III-A, Tab. III). An edge coordinator at the base station fuses received records and **broadcasts the fused common knowledge**. Each agent's belief equals the edge map plus its own undelivered records (Prop. 1). In Sec. V-G the planner core of some agents is replaced by an LLM (Qwen2.5-3B/7B, Llama-3.2-3B).
+- **What is sent.** Typed semantic messages: Confirm (18 bits), Intent (18 bits), and Evidence (a lossless run-length record of detections). A relevance filter passes only records that move the team belief by at least ε expected survivors (Sec. IV-A).
+- **Message value.** Pluggable (Sec. IV-B): (i) a theory-of-mind VoI, the change in teammates' expected utility when modelled as Boltzmann-rational planners on the common knowledge; (ii) belief divergence; (iii) throughput (payload size); (iv) AoI.
+  - Key empirical finding: **precise valuation is not needed**. The ToM value is not significantly better than the throughput or AoI values (Tab. VI). A counterfactual diagnostic shows a single message changed a teammate's next target in only 6 to 12% of 914 decisions (Sec. V-D).
+- **Decisions: what, when, how reliably.** Each slot is a **multiple-choice knapsack**. Per message, the options are rates R with expected value V·P_s(R; γ̄) and cost in channel uses. The decision is value minus price λ times channel uses, solved by Lagrangian bisection (Sec. IV-C). Results:
+  - Thm. 1: send iff V > λ·c*(γ̄), the price of a successful delivery; the chosen rate is non-increasing in V (unequal error protection follows from value).
+  - Thm. 2: the relaxation is exact when the budget is slack, which held in 95% of logged instances.
+- **Wireless model.** Orthogonal W channel uses per agent per 1 s slot. Log-distance path loss with Rayleigh block fading; the transmitter knows only the mean SNR. Outage or finite-blocklength (FBL) error models. A finite rate set, conventional link adaptation (BLER ≤ 10%), and fragmentation of large packets, retransmitted until decoded, with reliable HARQ ACKs. Optional 16 to 64 bit header overhead (Sec. III-C).
+  - **Shared-uplink variant:** all agents compete for B channel uses per slot. The base station broadcasts a **shadow price** μ_t and grants requests by value density (Sec. IV-F).
+  - The downlink broadcast can be lossy or delayed (Sec. V-F3).
+- **On E5.** Value is weighted by the **one-shot success probability** P_s(R). The valuation does not use the multi-slot delivery time created by fragmentation and retransmission. The scheduler is **myopic per slot** (Sec. III-E: "We do not solve (3); each agent uses a myopic value-versus-cost surrogate").
+- **Results.** With frozen operating points on fresh seeds 3000–3099, GOSC reaches the same mission targets as the most frugal of **38 tuned periodic semantic schedules** with **1.2 to 8.5 times fewer uplink channel uses** (Tab. IV), and up to 16.6 times with overheads (abstract). Gains persist with a shared uplink in the rescue task, but in the search task only at the largest shared budget. Periodic reporting is as good or better at 15 to 20 dB. Decision time is 2.0 ms on an Apple M1 (Sec. IV complexity).
+- **Stated limitations.** Advantage holds only under constrained resources; in the search task with a shared uplink it is significant only at the largest budget; LLM completion-time gains depend on the model (abstract, Sec. V-B, V-F).
+
+## 5p. CommDreamer: "Radio-Geometric World Models for Mapless Cellular-Connected UAV Trajectory Planning"
+Y. Ping, T. Liang, T. Zhang (HIT Shenzhen / Peng Cheng Lab). arXiv 2611.24244v1, 18 Nov 2026, cs.RO. https://arxiv.org/abs/2611.24244
+
+- **Setting.** **One cellular-connected UAV** at constant altitude navigates to a goal in procedurally generated 3D cities, using only onboard 3D LiDAR, multicell RSRP/SINR reports (the 6 strongest sectors) and relative kinematics: no prior map or channel knowledge map (Sec. II).
+  - Objective: reach the goal fast while minimizing **downlink SINR outage** time (SINR below γ_min) and control effort, without collisions (P1).
+  - Co-channel interference comes from all non-serving sectors under universal frequency reuse, scaled by load (Sec. II-A).
+- **Model.** A DreamerV3 categorical RSSM fusing a CNN on the spherical LiDAR image with MLPs on symlog-encoded radio and kinematic vectors. The actor-critic is trained in latent imagination with horizon H = 38 (7.6 s). Execution is a 5 Hz policy over a 20 Hz attitude controller (Sec. III).
+- **Simulator.** **AeroCity-RT**: procedural cities, 3GPP UMa tri-sector sites, **Sionna RT** ray tracing (depth 5, 2x10^6 rays per sector). It is released open-source on GitHub; see the repository check above.
+- **Communication.** The UAV **sends no messages**. Communication enters only as link quality (SINR) to be kept high along the trajectory. The paper models no message scheduling, delay, MCS/HARQ or multi-agent behaviour.
+- **Results.** After 150 training episodes over 8 cities, zero-shot on 2 unseen city types: 100% success with zero collisions, route SINR 7.69 dB, effective outage 12.0%. Model-free PPO reaches 0% success; a radio-blind Geometry-only world model has 24.2% effective outage, and reactive LiDAR APF 24.8% (Tab. II, Sec. IV-B). Only 8 missions per test city type.
+- **Stated limitations / future work.** Primal-dual hard safety constraints and 3D altitude manoeuvres (Sec. V).
+
+## 5q. Liu/Vucetic multi-sensor remote-estimation scheduling: any multi-slot random delay?
+Targeted read of the abstract, introduction and system/channel model only.
+- **Pang, Liu, Li, Vucetic, "DRL for Radio Resource Allocation in NOMA-based Remote State Estimation"** (arXiv 2205.11861). N sensors, M channels, NOMA, finite-state **Markov block fading** with CSI at the estimator. The MDP state is (channel state, per-sensor AoI). Each transmission is a single-slot success or failure. **No multi-slot transmission delay, HARQ or queue.**
+- **Pang, Huang, Quevedo, Vucetic, Li, Liu, "DRL for Wireless Scheduling in Distributed Networked Control"** (IEEE Trans. Cybernetics; arXiv 2109.12562). N plants share M < 2N frequencies for both uplink and downlink. Each link has an **i.i.d. packet dropout** with frequency-dependent success probabilities; ACK feedback. **No multi-slot random delay.**
+- **Conclusion.** Neither combines multi-sensor contention with multi-slot random delay. The gap noted in Section 8 (multi-agent contention combined with multi-slot or HARQ delay in the valuation) **remains open in what I read**.
+
+---
+
+## 6d. Fourth-pass overlap: E1–E7 and directions A/B/C
+
+| Paper | E1 multi-UAV→BS | E2 obj/track msgs | E3 link-adapted uplink, random arrival | E4 receiver WM, counterfactual comm actions | E5 value at random arrival | E6 cross-agent scheduling | E7 JEPA |
+|---|---|---|---|---|---|---|---|
+| WM-CDT | **Low/Med**: one UAV → edge/BS uplink | **Medium**: "semantic-entity tokens" (object hypotheses etc.) as learned 8-bit VQ codes, not explicit tracks | **Low/Med**: Sionna channel; no MCS/HARQ/delay; PER sweep | **High**: server-side RSSM + counterfactual do(send/not) per token, long-horizon | **Low**: no delay; value over future return, not arrival time | **Low**: per-token subset for one agent | **Low/Med**: TD latent-prediction encoder, not JEPA |
+| MA-JEPA | **Low** | **None** | **None** (no communication) | **Low**: agent-local WMs + training-time joint predictor; no comm actions | **None** | **None** | **High** (JEPA multi-agent world model) |
+| GOSC | **Medium**: 6–10 agents (UAV-motivated) → BS/edge with common-knowledge broadcast; grid world | **High**: typed semantic records (detections, intents, confirmations) | **Medium/High**: Rayleigh, FBL, link adaptation with BLER target, fragmentation + HARQ retransmissions, shared uplink with price; but value uses one-shot P_s | **Medium**: sender values messages against teammates' known belief (common knowledge, ToM), no learned predictive WM | **Low/Med**: success-probability-weighted value; multi-slot delivery not valued | **High**: shared-uplink price coordination across agents | **None** |
+| CommDreamer | **Low/Med**: one UAV, cellular downlink | **None** | **Medium**: Sionna-RT SINR, co-channel interference; no messages | **Low**: WM predicts SINR/clearance, not receiver belief | **None** | **None** | **None** |
+| Liu/Vucetic (2205.11861, 2109.12562) | Low (sensors/plants) | Low (Kalman estimates) | Medium (fading/NOMA, packet drops; single slot) | Low/Med (AoI-indexed MSE model) | Partly (per-slot success) | **High** (multi-sensor channel/power allocation) | None |
+
+**Against the three candidate directions:**
+
+| Paper | A: comm-aware decentralized multi-agent world models | B: object-centric predictive WM for cooperative semantic perception (UAV3D tracks) | C: joint active sensing + comm + control with model-based RL |
+|---|---|---|---|
+| WM-CDT | Medium: world model + learned comm selection, but **single agent** and centralized server model | Medium: counterfactual semantic-token value, UAV, Sionna; but navigation task, single agent, no tracks or delay | **High**: comm (token selection) + control (UAV navigation) jointly with RSSM imagination; sensing is passive (RGB→tokens), not active |
+| MA-JEPA | **Medium/High** on the world-model side (decentralized local WMs, joint training predictor), **zero** on communication | Low | Low/Med (MBRL for multi-agent control, no comm or sensing choice) |
+| GOSC | **High** on the communication side (multi-agent, decentralized value-priced messages, common-knowledge belief, shared uplink, HARQ/FBL), but **no learned world model** (hand-built log-odds belief + planner/LLM) | Medium: cooperative detection beliefs and typed messages; grid detections, not multi-object tracking | Medium: agents move to search (implicit active sensing) + comm, but planner is hand-designed, not MBRL |
+| CommDreamer | Low | Low | **Medium/High**: MBRL (DreamerV3) jointly for control and link quality (comm-aware trajectory), single UAV, no messages or active sensing for perception |
+| Liu/Vucetic line | Low/Med (multi-sensor comm scheduling by DRL, no world model) | Low | Low |
+
+## 9. Conclusion of the fourth pass: which direction keeps a defensible algorithmic gap?
+
+**A. Communication-aware decentralized multi-agent world models.**
+- The world-model half is crowded. MA-JEPA has JEPA-based decentralized local world models. It cites MAMBA, DMAWM, MATWM, MARIE and MABL; MAMBA uses inter-agent communication inside Dreamer-style world models. I did **not read** MAMBA or DMAWM.
+- The communication half is well covered by GOSC: decentralized value-priced message selection against common knowledge, link adaptation, HARQ and a shared uplink.
+- What remains is a *learned* decentralized world model in which messages are chosen by their predicted value under a *realistic stochastic link*. That is a combination of GOSC-style scheduling with MA-JEPA/MAMBA-style models, which may read as incremental.
+- **Most dangerous prior art among the papers read: GOSC (2609.39477).** It is closest on multi-agent message value, timing and reliability, and its code is public. Its empirical finding that "precise valuation is not needed" directly undercuts a claim that a world model's value estimate is what matters. **Must still read: MAMBA** (Egorov & Shpilman, AAMAS 2022), the likely closest on the world-model side.
+
+**B. Object-centric predictive world model for cooperative semantic perception (the UAV3D track-level plan).**
+- Covered so far:
+  - receiver twin plus counterfactual task-value scoring plus loss-probability weighting on one link (WorldGT);
+  - counterfactual per-token long-horizon value from an RSSM at the base station with a Sionna channel for a UAV (WM-CDT);
+  - multi-agent value-priced semantic messages over a shared uplink with HARQ (GOSC);
+  - arrival-time valuation for Gauss–Markov or Kalman sources (Section 8).
+- Still open in the 21 papers read: a **multi-UAV, object/track-level** receiver belief (multi-object, with data association and view-dependent detection quality), used to value each candidate message **at its multi-slot random arrival time** under a **link-adapted contended uplink**, and driving **cross-UAV** scheduling for a **perception/tracking** objective.
+- This is a defensible *combination*, narrower than "world model for semantic communication". Its algorithmic core is arrival-time-integrated counterfactual valuation on a track-level belief, with multi-agent contention. It must be shown to change decisions compared with WorldGT/GOSC-style scoring that uses delivery probability but ignores arrival time.
+- **Most dangerous prior art: WorldGT (2610.29587)**: ACK-synchronized receiver twin, counterfactual task-impact scores, loss-probability-weighted knapsack with LDPC rates, evaluated on VisDrone UAV video. **WM-CDT** is a close second, as reviewers may see a track-level CIV as an application of it.
+
+**C. Joint active sensing + communication + control with model-based RL.**
+- Covered so far:
+  - joint semantic communication (token selection under a bit budget) and UAV control trained with RSSM imagination plus counterfactual token value, on AirSim-Sionna (WM-CDT);
+  - comm-aware UAV trajectory control with a DreamerV3 world model on Sionna RT, with an open simulator (CommDreamer);
+  - movement plus communication in a team with value-priced messages (GOSC, non-learned planner).
+- What remains is the *active-sensing* component: choosing viewpoints to improve others' perception, jointly with message scheduling, in a *multi-agent* MBRL setting. It is the least developed in what I read, but also the hardest to evaluate convincingly. The MBRL machinery itself (RSSM imagination, Dinkelbach-priced communication) is already published.
+- **Most dangerous prior art: WM-CDT (2605.16547)**, with CommDreamer second for comm-aware UAV control with world models.
+
+**Overall.** **B has the most defensible algorithmic gap**, as a combination; WorldGT and WM-CDT must be cited and beaten. A's gap depends on MAMBA (unread) and is weakened by GOSC's "coarse value suffices" finding. C's gap is mainly the active-sensing and multi-agent extension of WM-CDT; it is the weakest algorithmically.
+
+**Not read:** MAMBA, DMAWM, MATWM, MARIE and MABL (multi-agent world models cited by MA-JEPA); ToM2C (cited by GOSC); and the authors' earlier AC-RRL paper (WM-CDT ref. [20]).
