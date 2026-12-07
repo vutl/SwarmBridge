@@ -78,7 +78,21 @@ The claim "first to combine JEPA / world model / cooperative semantic communicat
 - Remaining delta, narrowed: arrival-time valuation over a multi-slot delay distribution (ARQ, queues,
   delayed-CQI/OLLA, contention), a track-state belief, and multi-UAV uplink contention.
 - Strongest baseline: a WorldGT-style twin with delivery probability but no arrival time.
-- Third pass in progress: TWIST, predictive-state communication under delay, AoII/VoI with random delay.
+- **Third pass (TWIST, PSC, remote estimation / AoII with random delay): arrival-time valuation alone is NOT novel.**
+  - Sun–Polyanskiy–Uysal (IEEE TIT 2020): Wiener source over a random-delay queue.
+  - Chen–Ephremides (IEEE/ACM ToN 2024): AoII with a random-delay PMF.
+  - Huang et al.: Kalman state over multi-slot HARQ delivery.
+  - Chen et al. SE-DRL: N Kalman sensors on M fading channels, with contention; per-slot success only.
+- **Defensible claim, only as a combination:**
+  - perception-level multi-object tracks from several UAVs (birth/death, misses, association, task risk);
+  - a link-adapted uplink with multi-slot random arrival (ARQ, queues, delayed-CQI MCS with OLLA, interference);
+  - multi-UAV contention;
+  - arrival-time valuation driving the scheduling.
+- The paper must cite those antecedents and use their policies as baselines: AoI/AoII threshold, SE-DRL-style
+  AoI × channel scheduler, HARQ-aware MSE per track.
+- It must show that the track state and the link realism change decisions relative to Gauss–Markov abstractions.
+- Unread, and could narrow the gap further: Liu/Vucetic multi-sensor HARQ papers (2205.11861, 2109.12562); Ornee & Sun
+  (OU through queues); multi-user AoII.
 
 The remaining candidate gap must be checked against the first four papers above. It is:
 - arrival-time-conditioned task value of each message;

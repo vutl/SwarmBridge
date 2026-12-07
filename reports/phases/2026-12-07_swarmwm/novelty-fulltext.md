@@ -263,7 +263,7 @@ S. Ren, Z. Lei, Z. Wang, M. Dianati, Y. Wang, S. Chen, W. Zhang. arXiv 2304.1182
 | E6 cross-agent scheduling / selection | **Low**: per-packet selection + UEP on one link | **High**: which K areas the BS broadcasts per slot (Max-Weight), multi-receiver | **Low**: when and what one camera sends | **None** |
 | E7 JEPA | **Low/Med**: world model trained in a frozen-encoder (DINOv2) feature space with variance-normalized MSE; not called JEPA | **None** | **None** (pixel-space WFM, diffusion) | **None** |
 
-## 7. Conclusion (revised after the second pass)
+## 7. Conclusion (revised after the second pass; its E5 claim is qualified by Section 8, third pass)
 
 **Already covered (do not claim):**
 - A sender-side twin or mirror of the receiver's state, synchronized by ACKs or deterministic updates, with verified shared prediction: WorldGT, Mirror-JEPA, MirrorComm.
@@ -325,3 +325,122 @@ Novelty therefore rests on the **arrival-time / delay-distribution element combi
 5. An **AoI / freshness scheduler**.
 6. **VoC-per-bit** reporting relative to no-communication and centralized-oracle references.
 7. Most important, an **ablation of our own method in which value is computed at send time (or with the mean delay) instead of integrated over the arrival-time distribution**. Without it, the claimed novel element cannot be shown to matter.
+
+---
+
+# Third pass (2026-12-07): is E5 already covered?
+
+**Scope and method.** I read the full text of two papers cited by WorldGT, TWIST (its ref. [25]) and Predictive-State Communication (its ref. [13]), from arXiv HTML. I also read five remote-estimation / AoII papers that involve random delay or retransmissions, from arXiv PDFs via pdftotext. I picked them by web search, preferring journal versions.
+
+For **5g, 5h and 5l** I read every section. For **5i, 5j and 5k**, which are long and theory-heavy, I read the introduction, system model, problem formulation, main theorems, numerical sections and conclusion in full, and only skimmed the appendices with proofs.
+
+None of the seven gives a code link.
+
+## 5g. TWIST: "Closed-Loop Token Synchronization for Application-Aware Wireless Digital Twins"
+S. Liu, K. Wang (Brunel). arXiv 2605.27205v1, 26 May 2026. https://arxiv.org/abs/2605.27205
+
+- **Task and state.** A single camera-to-twin link on KITTI frames. Each frame becomes a VQ token grid of 24x24 tokens (codebook K = 1024). Twin-side traffic-state inference: car present, pedestrian/cyclist present, density class (Sec. III, VI-A).
+- **Link.** Group-wise LDPC (rates 1/2 to 5/6), 16-QAM, AWGN or Rayleigh block fading with one realization per frame. The receiver has CSI (Sec. III-C, VI-A).
+- **Decision.** At frame level, choose a low / medium / high synchronization mode (2,048 / 4,096 / 8,192 channel uses). The rule is a threshold on a validation-calibrated linear risk score combining channel quality, erasure ratio, semantic drift and an exogenous priority input (Eq. 25, 26). Within a frame, token groups get unequal protection by gradient-based utility (Eq. 17 to 22). Low-confidence tokens become erasures and are filled in by a completion model (Eq. 9 to 12).
+- **On E5.** **No delay model at all.** Each frame is delivered or erased within its slot. There are no retransmissions and no arrival-time valuation. The paper says its mode controller "is not intended to be an optimal control law" (Sec. IV-D).
+- **Agents and contention.** Single agent, no contention.
+- **Results.** Figures only. TWIST "approaches the high-mode performance" at lower average cost than Static-High (Sec. VI-C).
+- **Stated limitations.** The priority signal is an oracle or exogenous input when derived from labels (Sec. III-F).
+
+## 5h. Predictive-State Communication (PSC): "Innovation Coding and Reconciliation under Delay"
+O. Ercetin, M. Chraiti (Sabanci). arXiv 2602.10542v1, 11 Feb 2026, cs.IT. https://arxiv.org/abs/2602.10542
+
+- **What it is.** A conceptual protocol paper. In its own words: "it does not claim new coding theorems", and its example "is illustrative, not evaluative" (Sec. I, IV).
+- **Mechanism.** Both ends keep a shared predictive state, for example an LLM. The channel carries "innovation" patches. The receiver acts on provisional output during the delay and reconciles it later using anchors and bounded rollback (Sec. II, III).
+- **On E5.** Delay is a single **fixed effective one-way delay L**, which enters only through speculation and starvation cost functions that define a feasible rate band (Eq. 7, 13 to 15). There is **no random delay distribution and no per-message valuation or scheduling**. Patch scheduling under capacity fluctuations is listed as an open problem (Sec. V-B).
+- **Agents and state.** Single link. The state is a token stream; it is not a Kalman or perception state.
+
+## 5i. Sun, Polyanskiy, Uysal: "Sampling of the Wiener Process for Remote Estimation over a Channel with Random Delay"
+IEEE Trans. Inf. Theory 66(2), 2020. arXiv 1707.02531v7. https://arxiv.org/abs/1707.02531
+
+- **State model.** A **scalar Wiener process**.
+- **Delay model.** One sampler sends to one MMSE estimator over a **FIFO queue with i.i.d. random service time Y**, with ACKs fed back at zero delay (Sec. III). The authors motivate the service time as caused by "fading, interference, collisions, retransmissions" (Sec. I).
+- **Decision.** When to sample, under a rate constraint. The optimal policy is a threshold on the instantaneous error |W_t − Ŵ_t|, disabled while the server is busy. **The optimal threshold is set by the distribution of W_Y, the signal variation accumulated over the random service time** (Thm. 1, Eq. 15, 16). So the value of an update is explicitly computed against the **random delivery time** and integrated over the delay distribution. For signal-ignorant sampling the MSE reduces to the average age of information (Thm. 2).
+- **On E5.** **Covered for a scalar Gauss–Markov (Wiener) source with a single link.**
+- **Agents and contention.** Single source; no multi-agent contention.
+- **Stated limitations.** The analysis depends on Wiener-process properties; extending it to more general signal models is an "important future direction" (footnote 1). The follow-up on the Ornstein–Uhlenbeck process is cited as [18]; I did not read it.
+
+## 5j. Chen, Ephremides: "Minimizing Age of Incorrect Information over a Channel with Random Delay"
+IEEE/ACM Trans. Netw. 32(4):2752–2764, 2024. arXiv 2301.06150v3. https://arxiv.org/abs/2301.06150
+
+- **State model.** A **two-state symmetric Markov source**; the receiver uses the last received update as its estimate (Sec. II-A).
+- **Delay model.** A slotted, error-free channel with **i.i.d. random delay T with PMF p_t**. ACK/NACK feedback is instantaneous, so the transmitter knows the receiver's estimate. Two cases are studied: a bounded transmission time, and updates discarded after a timeout (abstract, Sec. II).
+- **Decision.** Transmit or stay idle when the channel is free. The objective is AoII (the age of the receiver's incorrect estimate). The MDP state is (AoII, elapsed transmission time, whether the update in flight differs from the receiver's estimate), and its transitions integrate over p_t. The paper computes the expected AoII of threshold policies exactly and proves the optimal policy is threshold-type with threshold 1 under a verifiable condition (abstract, Sec. III to V).
+- **On E5.** **Covered for a discrete Markov source with a single link.** The value of a transmission is evaluated over the random delivery time.
+- **Agents and contention.** Single pair. The introduction cites base-station scheduling of AoII with multiple users (refs. [10], [11]), but those papers do not model random delay.
+- **Stated limitations.** Not discussed beyond the scope implied by the model.
+
+## 5k. Huang, Liu, Shirvanimoghaddam, Li, Vucetic: "Real-Time Remote Estimation with Hybrid ARQ in Wireless Networked Control"
+arXiv 1903.12472v1 (journal extension of IEEE ICC 2019, "To retransmit or not"). https://arxiv.org/abs/1903.12472
+
+- **State model.** An **LTI process with a Kalman filter at the sensor**. The remote estimator propagates the last received estimate: x̂_k = A^{q_k} x̂^s, with error covariance f^{q_k}(P̄), where q_k is the AoI (Eq. 6 to 9).
+- **Link model.** A static or finite-state Markov fading channel with CSI at both ends. Packet error probability comes from a finite-blocklength approximation, with CC-HARQ or IR-HARQ combining across l attempts (Eq. 4, 5). ACK/NACK is instantaneous.
+- **Decision.** After a NACK, either **retransmit the old measurement** (more reliable thanks to HARQ combining) or **send a new one** (fresher but less reliable). The MDP over (AoI, retransmission count, channel history) minimizes long-term MSE (Sec. III). The result is a switching-type optimal policy and a stability condition (Sec. IV, V).
+- **On E5.** This is the closest to E5 that I found. The value of a message (old versus new) is evaluated through the **expected MSE given how many slots the delivery will take** under HARQ, so it effectively integrates over a **multi-slot delivery-time distribution** shaped by HARQ and fading. It does not model MCS selection, OLLA, queues or interference.
+- **Agents and contention.** Single sensor; no multi-agent contention.
+
+## 5l. Chen, Liu, Quevedo, Khosravirad, Li, Vucetic: "Structure-Enhanced DRL for Optimal Transmission Scheduling"
+arXiv 2212.12704v1 (journal version of ICC 2023 work). https://arxiv.org/abs/2212.12704
+
+- **State model.** **N LTI processes, each with a Kalman filter at its sensor.** The remote MSE is a monotone function of each sensor's AoI (Eq. 1 to 9).
+- **Link and contention.** **M < N channels** with i.i.d. block fading per sensor-channel pair. Quantized channel states are known at the estimator, and each state has a packet-drop probability (Sec. II-B).
+- **Decision.** **Which sensor gets which channel** in each slot, to minimize the discounted sum MSE (Problem 1). The paper proves the optimal policy has threshold structure in AoI and channel state, and solves it with structure-enhanced DQN/DDPG. The reported gains are 10 to 25% lower MSE and 50% less training time than standard DRL (abstract, Sec. VI).
+- **On E5.** The MDP value integrates over **per-slot success probabilities**, so over a geometric-type delivery time. Each transmission still occupies exactly one slot; there is no HARQ combining, queue or multi-slot transmission delay. Value is computed per sensor AoI, not per message at an arrival time.
+- **Agents and contention.** **Multi-agent with channel contention: yes.** This line of work (Liu, Vucetic, Quevedo et al.; also NOMA and distributed variants, arXiv 2205.11861 and 2109.12562, **not read**) covers Kalman-state, multi-sensor, multi-channel fading scheduling.
+
+## (Also checked) Tran, Mahmood, Gidlund: "Learning-Based Sensor Scheduling for Delay-Aware and Stable Remote State Estimation"
+arXiv 2601.21482v1, Jan 2026 (6 pages, read in full). https://arxiv.org/abs/2601.21482
+
+- **Setup.** M = 20 heterogeneous sensors observe a 5-dimensional LTI process, and one sensor per slot gets the shared channel. Delayed measurements are fused by a posterior-fusion approximation of the delayed Kalman update (Sec. III). A PPO scheduler uses a state of log covariance diagonal plus recent (sensor, delay) pairs, with a reward of −normalized trace(P) − normalized energy (Sec. IV-C).
+- **On E5.** The "delay" is the **age of a sensor's latest stochastically generated sample** when it is scheduled. Links are set so that "all scheduled packets are reliably received" (Sec. V-A). There is no channel-induced random delay or retransmission, and value is not integrated over a delay distribution; PPO learns the trade-off implicitly. This is weak evidence for E5.
+
+---
+
+## 6c. Third-pass overlap focused on E5 (plus contention and state model)
+
+| Paper | Value computed at random arrival / integrated over delay distribution? | Multi-agent with contention? | State model | Link realism |
+|---|---|---|---|---|
+| TWIST (2605.27205) | **No**: no delay; in-slot erasure only | No | VQ image tokens → traffic-state classes | LDPC + 16-QAM, block fading |
+| PSC (2602.10542) | **No**: fixed delay L; feasibility band only | No | token stream (LLM) | capacity abstraction |
+| Sun–Polyanskiy–Uysal (TIT 2020) | **Yes**: threshold depends on the signal variation over the i.i.d. random service time | No | scalar Wiener | FIFO queue, i.i.d. service time |
+| Chen–Ephremides (ToN 2024) | **Yes**: MDP transitions integrate the delay PMF p_t (with timeout variant) | No | binary Markov source (AoII) | error-free channel, random delay |
+| Huang et al. HARQ (1903.12472) | **Yes, implicitly**: retransmit/new choice by expected MSE over multi-slot HARQ delivery | No | LTI + Kalman (AoI-indexed covariance) | fading + finite-blocklength HARQ (CC/IR), CSI known |
+| Chen et al. SE-DRL (2212.12704) | **Partly**: per-slot success probability (geometric delivery), no multi-slot transmission | **Yes**: N sensors, M fading channels | N LTI + Kalman | i.i.d. block fading, quantized CSI |
+| Tran et al. (2601.21482) | **No** (delay = sample age; reliable links) | Yes: one channel shared | LTI + Kalman (delayed fusion) | Friis, reliable delivery |
+
+## 8. Conclusion of the third pass: is E5 still novel on its own?
+
+**No.** Element E5 as a principle is already established in the remote-estimation and AoI/AoII literature: value an update by the expected estimation error at its random delivery time, integrated over the delay or service-time distribution.
+- For a **scalar Wiener source over a random-delay queue**: Sun et al., TIT 2020.
+- For a **Markov source under AoII with a random-delay PMF**: Chen and Ephremides, ToN 2024.
+- For a **Kalman/LTI state over multi-slot HARQ delivery on fading channels**: Huang et al.
+- **Multi-sensor Kalman scheduling with channel contention and fading** also exists (Chen et al. SE-DRL and the Liu/Vucetic/Quevedo line). There, the value integrates per-slot success probabilities, but there is no multi-slot or HARQ delay.
+- TWIST and PSC do not cover E5.
+
+In the papers I read, the following has **not been combined**: per-message value at a random arrival time over a **multi-slot delay distribution** (HARQ/ARQ, queues, delayed-CQI MCS with OLLA, co-channel interference) **together with** multi-agent contention **and** a **perception-derived multi-object track state**. Such a state has birth and death, missed detections, data association and view-dependent detection quality, and its value is task risk (for example tracking or detection error), not a single-process MSE or AoI.
+
+The defensible claim is therefore **the combination**:
+- (i) perception-level multi-object tracks from several UAVs;
+- (ii) a realistic link-adapted uplink producing a multi-slot random arrival time;
+- (iii) multi-UAV contention for few channels;
+- (iv) a receiver-belief model that values each candidate message at its arrival-time distribution and drives the scheduling.
+
+Novelty cannot rest on E5 by itself.
+
+The paper must:
+- **cite** Sun et al. (TIT 2020), Chen and Ephremides (ToN 2024), Huang et al. (HARQ), and Chen et al. SE-DRL / the Liu–Vucetic–Quevedo multi-sensor line as the theoretical antecedents of arrival-time valuation;
+- **include baselines from them**: an AoI- or AoII-threshold policy, an SE-DRL-style AoI × channel-state scheduler, and a HARQ-aware MSE policy applied per track;
+- **show** that the perception-level track state and the realistic link layer change decisions relative to these Gauss–Markov abstractions. Otherwise reviewers can reduce the method to known remote-estimation scheduling.
+
+**Caveats.** This was a targeted search, not a systematic review. Not read, but possibly relevant:
+- Ornee and Sun on OU processes through queues (ToN 2021);
+- multi-sensor HARQ or remote-estimation scheduling from the Liu/Vucetic group (for example arXiv 2205.11861 and 2109.12562);
+- Schenato (TAC 2008) on Kalman estimation under random delay and packet drop, which is estimator design rather than scheduling;
+- AoII scheduling with multiple users (Chen–Ephremides refs. [10], [11]).
+
+A multi-sensor paper with multi-slot random delay would remove part (ii)+(iii) of the remaining combination, so these should be checked before submission.

@@ -51,6 +51,9 @@ Per frame (0.2 s):
 | P6 | Kalman belief-aware greedy, valued at send time (WorldGT/LinkDreamer-style: delivery probability, no arrival time) |
 | P6a | same, valued at the **arrival-time distribution** (the novel element; computed analytically with the KF-propagated belief) |
 | P7 | P6a with a short receding horizon (MPC) |
+| R1 | remote-estimation baseline: AoI/AoII-threshold per track (Sun / Chen–Ephremides style) |
+| R2 | SE-DRL-style AoI × channel-state scheduler (Chen et al.; heuristic threshold form first) |
+| R3 | HARQ-aware expected-MSE policy per track (Huang et al. style), Gauss–Markov abstraction of the track |
 | O-ch | P6a with oracle future channel (realised block SINR / ACKs) |
 | O-sem | P6a with oracle future semantic evidence (future GT / detections) |
 | O-both | both oracles; plus beam / exhaustive search over message subsets as the upper reference |
@@ -66,6 +69,8 @@ be ≥ every causal policy on every scene; otherwise its search is too weak.
 ## Gate G1
 G1 passes if both hold, under at least one realistic configuration:
 - the gap between O-both (or O-sem) and the best of P2–P6 is at least 0.01 AMOTA;
-- P6a − P6 > 0 (the arrival-time element matters).
+- P6a − P6 > 0 (the arrival-time element matters);
+- P6a beats R1–R3, i.e. the perception-level track state and link realism change decisions relative to the
+  remote-estimation abstractions (required by the third-pass prior-art result).
 
 Otherwise, report the result and stop before any world-model training.
