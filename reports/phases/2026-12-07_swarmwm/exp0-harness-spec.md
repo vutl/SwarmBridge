@@ -56,7 +56,8 @@ Per frame (0.2 s):
 | R3 | HARQ-aware expected-MSE policy per track (Huang et al. style), Gauss–Markov abstraction of the track |
 | O-ch | P6a with oracle future channel (realised block SINR / ACKs) |
 | O-sem | P6a with oracle future semantic evidence (future GT / detections) |
-| O-both | both oracles; plus beam / exhaustive search over message subsets as the upper reference |
+| P6m | P6 valued at the mean delay (control arm: separates distribution-awareness from delay-awareness) |
+| O-both | both oracles, with beam / exhaustive search over message subsets: a **privileged best-found reference**, not a certified upper bound (certified bounds only where exhaustive enumeration is feasible, reported separately) |
 
 The earlier 05/11 pilot had no true upper bound, because its planner was worse than greedy. O-both must be checked to
 be ≥ every causal policy on every scene; otherwise its search is too weak.
@@ -66,11 +67,11 @@ be ≥ every causal policy on every scene; otherwise its search is too weak.
 - Per-message diagnostics: age at use, drop rate, delay distribution, and the share of value lost to age.
 - Seeds: 3 channel seeds per scene in development; evaluation seeds and scenes are fixed before results.
 
-## Gate G1
+## Gate G1 (engineering gate, not a scientific conclusion)
 G1 passes if both hold, under at least one realistic configuration:
 - the gap between O-both (or O-sem) and the best of P2–P6 is at least 0.01 AMOTA;
-- P6a − P6 > 0 (the arrival-time element matters);
+- P6a − P6 > 0 and P6a − P6m > 0, each with effect size and scene-bootstrap CI excluding 0 (the arrival-distribution element matters);
 - P6a beats R1–R3, i.e. the perception-level track state and link realism change decisions relative to the
   remote-estimation abstractions (required by the third-pass prior-art result).
 
-Otherwise, report the result and stop before any world-model training.
+Otherwise, report the result. Failure rejects only the UAV3D scheduling hypothesis for direction B; it does not close directions A or C (see experimental-protocol-v0.md).
