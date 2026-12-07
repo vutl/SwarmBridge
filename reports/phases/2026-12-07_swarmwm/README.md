@@ -63,7 +63,22 @@ The claim "first to combine JEPA / world model / cooperative semantic communicat
   - SchedCP-style DDQN;
   - an AoI scheduler;
   - **our own method valued at send time or at the mean delay**, the ablation that tests the novel element.
-- Still to read: WorldGT (2610.29587) and "Update the unseen only" (2607.20967); in progress.
+- **Second pass (WorldGT, LocMW, Jiang et al., V2X-INCOP): WorldGT (arXiv 2610.29587) is the closest paper.**
+  - It covers a single link, evaluated on KITTI and VisDrone UAV video.
+  - An ACK-synchronised receiver twin and a shared world model give counterfactual task values (all-refresh vs.
+    prediction only).
+  - Each value is weighted by the codeword failure probability on 5G NR LDPC links under Rayleigh fading, and selection
+    and protection are chosen jointly (Eq. 13).
+  - There is no ARQ, no queue and no multi-frame delay.
+- Covered after the second pass:
+  - receiver twins;
+  - counterfactual task scoring;
+  - loss-probability weighting;
+  - state prediction across a fixed delay (LocMW).
+- Remaining delta, narrowed: arrival-time valuation over a multi-slot delay distribution (ARQ, queues,
+  delayed-CQI/OLLA, contention), a track-state belief, and multi-UAV uplink contention.
+- Strongest baseline: a WorldGT-style twin with delivery probability but no arrival time.
+- Third pass in progress: TWIST, predictive-state communication under delay, AoII/VoI with random delay.
 
 The remaining candidate gap must be checked against the first four papers above. It is:
 - arrival-time-conditioned task value of each message;

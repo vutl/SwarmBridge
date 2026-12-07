@@ -154,6 +154,89 @@ Y. Liu, G. Liu, L. Liang, H. Ye, C. Guo, S. Jin (Southeast Univ. et al.). arXiv 
 
 ---
 
+## Addendum (second pass, 2026-12-07): four further papers, read in full
+
+The coordinator asked for these after the first pass. I read each one the same way as above: arXiv HTML converted locally to text, read in full. None of the four gives a code link; the only GitHub links in the HTML pages belong to the arXiv/LaTeXML page template.
+
+## 5c. WorldGT: "Guess and Send: World-Model-Guided Semantic Packet Transmission for Robust Video Perception"
+Y. Gong, Z. Chu, W. K. Chai, H. M. Pandey, J. Zhang, J. Hou, M. Zhang, Y. Li, P. Xiao (Bournemouth et al.). arXiv 2610.29587v2, 29 Oct 2026, cs.MM. https://arxiv.org/abs/2610.29587, full text at https://arxiv.org/html/2610.29587
+
+**Task, data and agents.** Video perception over **one camera-to-receiver link**. The primary task is semi-supervised video object segmentation, tracking up to K = 10 objects from first-frame masks, scored by J&F. A secondary experiment does detection with a CenterNet-style head (Sec. VI-G). Datasets: KITTI-MOTS (driving) and **VisDrone2019-MOT (UAV video)**. On VisDrone, filled boxes stand in for masks. Evaluation uses 32-frame clips at about 10 fps (Sec. V-A). There is one sender and one receiver; no multi-agent setting.
+
+**What is sent and what is predicted.** The sender transmits DINOv2 ViT-S/14 patch features, reduced by PCA to 128 dimensions and quantized to 3 bits, packed as 2x2-tile packets. It also sends quantized affine motion parameters and a per-tile verification mask, repeated in every codeword (Sec. III-B, IV-D). A shared feature-space world model (affine warp plus a factorized spatio-temporal transformer with residual displacement and gate heads, 4.68 M parameters) predicts the **receiver's feature cache** at the current frame (Sec. IV-B).
+
+The sender keeps an **ACK-synchronized receiver twin**: codeword decoding outcomes are fed back, so the twin reproduces the receiver's cache and task memory (Sec. IV-A). The twin runs **two counterfactual task-head evaluations** per frame: Y^all, with every cell refreshed, and Y^none, with prediction only. The packet score v_p is the summed absolute difference in object probabilities over the cells of packet p (Eq. 4). This is a task-output-level, receiver-relative counterfactual value.
+
+**Wireless model** (Sec. III-C). QPSK with 5G NR LDPC codes: 3,072-bit payload plus CRC, rates {1/3, 1/2, 2/3, 3/4}. AWGN codeword error rates are calibrated by Monte Carlo in Sionna, and Rayleigh block fading is handled by averaging over |h|² (Eq. 2). The channel is simulated at the codeword level as success or erasure. The **sender has no instantaneous CSI** and uses average-SNR error rates. There is **no retransmission within the 100 ms frame** and no ARQ, queue, multi-frame delay or arrival-time model. Delivery is binary per codeword within the frame. There is no interference or multi-user contention.
+
+**Decision mechanism** (Sec. IV-E). Each packet chooses skip or one of the LDPC rates. The objective is a multiple-choice knapsack minimizing Σ_p v_p·ε_j(γ̄) under a per-frame channel-unit budget (Eq. 13), solved by Lagrangian bisection plus greedy upgrades and whole-codeword packing. This is an **expected task-impact loss under erasure probability**: each packet's counterfactual task value is weighted by its delivery-failure probability. It is per frame, myopic, for a single link, with delivery assumed within the frame. Tile verification (Eq. 11) is the same hold-versus-predict test as Mirror-JEPA. When no codeword arrives, deterministic fallback rules keep the twin synchronized (Sec. IV-F).
+
+**Baselines and results.** Baselines: H.264/H.265 + LDPC, DeepJSCC, feature-change, sender-confidence, frame trigger + WM, cyclic, periodic, random, and EEP at 100% budget (Sec. V-B).
+- KITTI, Rayleigh, 4.13% budget: 47.5% J&F at 0 dB, +11.3 pp over H.264 (abstract and Sec. VI-A; H.264 is about 36.2 by subtraction). Feature-change gives 28.2 and sender-confidence 30.3 (Tab. III).
+- World-model ablation: +8.7 pp at −5 dB (Tab. III).
+- VisDrone, Rayleigh, 0 dB, 4.13%: 39.8 against 34.1 for H.264; feature-change 22.4, sender-confidence 23.5 (Sec. VI-B).
+- At high SNR (20 dB) it is within 2.6 to 2.9 pp of the best baseline.
+- Each operating point uses one channel realization per clip (Sec. V-A).
+
+**Code.** Not stated.
+
+**Limitations stated by the authors.** No limitations section. Several things are excluded from the reported forward budget: affine coefficients, packet identifiers and ACK traffic (Sec. IV-D). The profiled components take 93.2 ms per frame, excluding feature extraction, coding and transport (Sec. VI-F). Future work (Sec. VII): adaptive payload precision, hybrid digital-analog transmission, feedback-aware refresh, **longer-horizon packet selection**, and predicting newly visible content.
+
+## 5d. "Update the Unseen Only: Minimizing AoI for Collaborative Perception through Online Learning" (LocMW)
+Y. Ma, Z. Zhao, Z. Fang, H. An, X. Chen, Y. Fang (CityU HK / HKU). arXiv 2607.20967v1, 23 Jul 2026, cs.NI. https://arxiv.org/abs/2607.20967, full text at https://arxiv.org/html/2607.20967
+
+**Task, data and agents.** Infrastructure-assisted cooperative perception on the **downlink**: a base station that senses the whole region broadcasts per-area sensor updates to vehicles (Sec. III-A, Fig. 2). AoI is evaluated on the pNEUMA trajectories (drone-recorded vehicle trajectories, Athens; 543 areas) and on FLUID (201 areas), with 0.1 s slots. Detection mAP is evaluated on V2X-Sim, using 10 scenes, PointPillars, and 400 grids of 1 KB each (Sec. VIII-A). The vehicles are receivers and the base station is the single source.
+
+**What is sent and what is predicted.** The base station broadcasts sensor or feature data for at most K areas per slot (Eq. 2b). The objective is a **local-sensing-aware AoI**: a user's AoI for an area resets to 0 when it sees the area itself, drops to 1 when it receives a base-station update, and otherwise increases by 1 (Sec. III-A, Fig. 3). Demand, meaning the number of users interested in an area but unable to see it, follows an INAR(1) process (Eq. 1). The base station **predicts the current demand and aggregate AoI across a d-slot observation delay** by certainty-equivalent propagation of estimated dynamics (Eq. 30), with ridge-regression estimates of the parameters (Eq. 27 to 29).
+
+**Wireless model.** Users' status reports reach the base station with a **constant delay of d slots** (Sec. III-A). A broadcast is assumed to reach every interested user "by adopting appropriate modulation and coding schemes" (Sec. III-A). Bandwidth is a cap of K areas per slot. The paper models no fading, MCS, BLER, ARQ, random delay or interference. Contention appears only as the K-area cap.
+
+**Decision mechanism.** Max-Weight scheduling: broadcast the K areas with the largest index ρ̂_b·Â_b / (1 − ρ̂_b + ρ̂_b·η̂_b^R) (Eq. 35). The index comes from one-slot Lyapunov drift weighted by the optimal stationary randomized policy (Eq. 16, 34). The value is AoI reduction, not task risk. It uses predicted state across a known fixed delay, not over a delay distribution. Theory: the optimal randomized policy is within 2x of a mean-field lower bound (Thm. 3), and the paper states sublinear cumulative excess AoI for LocMW.
+
+**Baselines and results.** Baselines: LocMW with perfect estimates, Max-Demand, Traditional Max-Weight (not local-sensing-aware), Traditional Max-Demand, the stationary randomized policy, the mean-field lower bound, and No Update (Sec. VIII-A). The abstract reports up to 31.6% lower AoI and up to 16.3% higher mAP against Traditional Max-Demand (Sec. VIII-B, C). The contributions list in Sec. I instead says "up to a 37.5% reduction in AoI and a 6.79% gain in mAP"; the paper is internally inconsistent here, and both figures are reported as printed. Results are shown in figures only, without tables.
+
+**Code.** Not stated.
+
+**Limitations stated by the authors.** No limitations section. The lower bound rests on a mean-field concentration assumption, "asymptotically accurate for large unobserving populations" (Assumption 1, Sec. V).
+
+## 5e. Jiang et al., "Semantic Communications with World Models"
+P. Jiang, J. Guo, C.-K. Wen, S. Jin, J. Zhang. arXiv 2510.24785v1, 27 Oct 2025. https://arxiv.org/abs/2510.24785, full text at https://arxiv.org/html/2510.24785v1. **Caveat:** I read the arXiv v1 preprint. I did not access the IEEE TCOM 2026 published version, which other papers cite as vol. 74, pp. 11613–11627, and it may differ.
+
+**Task, data and agents.** Semantic video transmission from **one moving camera to a base station** (uplink). The main metrics are reconstruction quality (LPIPS, SSIM, DreamSim); mIoU and depth metrics are secondary. Dataset: KITTI frames cropped to 256x128, in 20-frame sets with 0.5 s timeslots (Sec. IV-A, IV-B). A single agent.
+
+**What is sent and what is predicted.** Three options per slot: the full frame (FullTr, a CNN JSCC-style codec, 2 KB per frame); a SAM segmentation mask (PartTr, 0.5 KB), which a conditional diffusion model at the base station uses to repair the predicted frame; or nothing. The base station runs a world foundation model (pretrained CogVideoX), prompted with the camera state as text, to **predict future frames** (Sec. III-B). The base station feeds back a depth map of its next predicted frame (0.1 KB). The camera compares it with the depth of the true frame and triggers a transmission if the error crosses a threshold (Eq. 20, σ = 0.3) (Sec. III-D).
+
+**Wireless model** (Sec. II-A). OFDM with 16-QAM and a configurable SNR. In mobility scenarios: two base stations, COST-231 Hata path loss, SNR computed from distance and handover, plus a "sudden interference" case with LoS blocked (Sec. IV-D). The paper models no per-packet delay, ARQ (HARQ is only discussed as a contrast, Sec. III-A), MCS adaptation or multi-user contention.
+
+**Decision mechanism.** A threshold on depth feedback decides when to transmit (passive). An "active" strategy feeds the predicted SNR sequence, derived from the known trajectory, and an average prediction-degradation curve to an **LLM**, which recommends transmission timeslots before the channel worsens (Sec. III-E, Eq. 21, 22). This is anticipatory timing based on a predicted channel. There is no explicit counterfactual task-value computation and no choice among agents.
+
+**Baselines and results.** Baselines: AV1 + LDPC, H.264/H.265, and a diffusion-model predictor without world knowledge (ablation).
+- Tab. I, with the depth monitor: PartTr at 10 / 5 / 0 dB uses 4 / 5 / 7 KB per 20 frames.
+- Tab. II(a): Active uses 10 KB with LPIPS 0.248; Passive(PartTr) 8 KB, 0.313; Passive(FullTr) 30 KB, 0.221.
+- Tab. III: AV1 + LDPC fails at 0 dB or below.
+- WFM prediction takes 15 GB of GPU memory and 3.6 s (Tab. IV).
+
+**Code.** Not stated.
+
+**Limitations stated by the authors.** The depth monitor is unstable and incompatible with FullTr (Sec. IV-C). The WFM's computational cost is high (Sec. IV-E). Prediction errors accumulate over time (abstract).
+
+## 5f. V2X-INCOP: "Interruption-Aware Cooperative Perception for V2X Communication-Aided Autonomous Driving"
+S. Ren, Z. Lei, Z. Wang, M. Dianati, Y. Wang, S. Chen, W. Zhang. arXiv 2304.11821v2 (rev. 28 Feb 2024); IEEE T-IV 9(4):4698–4714, 2024. https://arxiv.org/abs/2304.11821, full text at https://arxiv.org/html/2304.11821v2
+
+**Task, data and agents.** LiDAR 3D detection with intermediate fusion, PointPillars backbone. Datasets: V2X-Sim (2 to 5 vehicles + 1 RSU), OPV2V (2 to 7 vehicles), and DAIR-V2X-C (1 vehicle + 1 RSU, real) (Sec. V-A).
+
+**What is sent and what is predicted.** Agents send BEV features. The receiver fuses them with a spatial-attention model (SAFF). When messages are missing, a receiver-side multi-scale spatio-temporal model predicts a recovered feature from the fused features of the past k = 3 steps. That feature joins the fusion as a "pseudo cooperation node" (Sec. IV-A, IV-B). Training uses knowledge distillation from an interruption-free teacher plus curriculum learning on the drop rate (Sec. IV-B3, IV-C).
+
+**Wireless model** (Sec. III). An **i.i.d. packet-drop probability p** per link and timestep, with PDR from 0 to 90%. The paper models no delay, MCS, ARQ, interference or contention. Communication delays are explicitly left to future work (Sec. VI).
+
+**Decision mechanism.** None; the method only recovers missing information at the receiver.
+
+**Baselines and results.** Baselines: individual perception, V2VNet, DiscoNet, F-Cooper, V2X-ViT, Where2comm, and a **Kalman-filter output-domain recovery baseline** (tracking with Hungarian association) (Sec. V-C). Averaged over drop rates, the gain over individual perception is up to 13.9% (V2X-Sim), 14.06% (OPV2V) and 12.07% (DAIR-V2X) (Sec. V-C1). Results are shown in figures.
+
+**Code.** Not stated.
+
+**Limitations stated by the authors.** Future work: communication delays and attacks (Sec. VI). Sec. V-G1 argues for recovery in the feature domain over the output domain.
+
 ## 6. Overlap assessment against the candidate gap
 
 | Element | Mirror-JEPA | MirrorComm | LinkDreamer | World4V2X | VoC-tracking | SchedCP |
@@ -168,7 +251,55 @@ Y. Liu, G. Liu, L. Liang, H. Ye, C. Guo, S. Jin (Southeast Univ. et al.). arXiv 
 
 ---
 
-## 7. Conclusion: what remains plausibly novel, what is covered, and what we must compare against
+### 6b. Overlap of the second-pass papers (same E1–E7 definitions)
+
+| Element | WorldGT (2610.29587) | LocMW / AoI (2607.20967) | Jiang et al. WFM-SemCom (2510.24785 v1) | V2X-INCOP (2304.11821) |
+|---|---|---|---|---|
+| E1 multi-UAV, BS receiver | **Low/Med**: single link, but evaluated on VisDrone UAV video and motivated by UAVs; no multi-agent | **Low/Med**: BS-centric, but downlink broadcast to vehicles, not uplink from UAVs; drone data are only trajectory traces | **Low/Med**: single moving camera uplink to a BS; vehicle camera | **Low**: vehicles/RSU, ego receiver |
+| E2 object/track-level messages | **Low**: DINOv2 feature tiles (but the task is multi-object segmentation tracking) | **Low**: per-area sensor/feature broadcast | **Low**: frames / segmentation masks | **Low**: BEV features; uses a KF track-prediction baseline only |
+| E3 link-adapted uplink, random arrival | **Medium**: 5G NR LDPC rate choice, Sionna-calibrated codeword error rates, Rayleigh fading; but no ARQ within frame, no queue or delay distribution, average-SNR only, single link | **Low/Med**: constant d-slot feedback delay; K-area cap; no PHY model | **Low/Med**: OFDM/16-QAM SNR, path loss, handover, blockage; no ARQ, queue or delay | **Low**: i.i.d. packet drop only |
+| E4 receiver-centric world model, counterfactual comm actions | **High**: ACK-synchronized receiver twin + shared world model; counterfactual task outputs (all-refresh vs. none) at the receiver | **Medium**: BS predicts receivers' AoI and demand state across the delay window under its own past actions (scalar state, no perception model) | **Medium**: receiver-side WFM predicts future frames; feedback lets the sender monitor receiver prediction; no explicit counterfactual comparison | **Low/Med**: receiver-side recovery of missing features; no counterfactual actions |
+| E5 value = expected risk reduction at random arrival, integrated over delay | **Medium**: expected task-impact loss = counterfactual task value × codeword failure probability (Eq. 13), i.e. integrated over delivery success; but delivery is within-frame binary, no arrival-time or delay distribution, myopic | **Low/Med**: expected AoI reduction using a state predicted across a known constant delay; not task risk, no delay distribution | **Low/Med**: active timing anticipates future SNR along a known trajectory (by LLM); no expected-value computation | **None** |
+| E6 cross-agent scheduling / selection | **Low**: per-packet selection + UEP on one link | **High**: which K areas the BS broadcasts per slot (Max-Weight), multi-receiver | **Low**: when and what one camera sends | **None** |
+| E7 JEPA | **Low/Med**: world model trained in a frozen-encoder (DINOv2) feature space with variance-normalized MSE; not called JEPA | **None** | **None** (pixel-space WFM, diffusion) | **None** |
+
+## 7. Conclusion (revised after the second pass)
+
+**Already covered (do not claim):**
+- A sender-side twin or mirror of the receiver's state, synchronized by ACKs or deterministic updates, with verified shared prediction: WorldGT, Mirror-JEPA, MirrorComm.
+- **Counterfactual task-output valuation of what to send relative to the receiver's predicted state**: WorldGT Eq. 4, with all-versus-none twin evaluations. LinkDreamer's per-action risk estimate is similar in spirit.
+- **Weighting that value by the probability that the packet is lost**, combined with a joint choice of selection and LDPC protection: WorldGT Eq. 13.
+- World models for cooperative perception or semantic communication at the receiver: LinkDreamer, World4V2X, V2X-INCOP, Jiang et al.
+- Base-station scheduling across several receivers that predicts state across a known constant delay: LocMW.
+- DRL scheduling of which collaborator transmits, from channel state and semantic state: SchedCP.
+- Anticipatory transmission timing from a predicted channel: Jiang et al.
+- Value-of-communication per bit for track sharing: the VoC-tracking paper.
+- UAV video as an evaluation domain for receiver-relative transmission: WorldGT on VisDrone.
+
+**Narrowed but still plausibly novel (within these ten papers):**
+- (a) Valuing a message at its **random arrival time**: the expected reduction in task risk, integrated over a **multi-slot delay distribution** produced by HARQ/ARQ retransmissions, queues, delayed-CQI MCS selection with OLLA, interference and contention. The closest paper, WorldGT, handles only **in-frame erasure probability** with no retransmission and no multi-frame delay. LocMW and Mirror-JEPA use **fixed** delays.
+- (b) A receiver belief over **object or track states** (Kalman-type, with velocity) rather than feature caches, so the risk of a late arrival can be evaluated analytically by propagating the state to the arrival time.
+- (c) **Multi-UAV uplink contention** for a few channels, deciding which UAV sends which track message. SchedCP covers this only with Shannon-rate BEV features to an ego vehicle; LocMW covers BS downlink areas.
+- (d) The combination of (a) to (c) with greedy, MPC or model-based RL scheduling.
+
+The defensible delta is therefore the **delay-distribution-aware (arrival-time) valuation under a realistic link-adapted multi-UAV uplink with track messages**. It is **not** receiver twins, counterfactual task scoring, or loss-probability weighting; WorldGT already does those for a single link.
+
+**Required comparisons (updated):**
+1. A **WorldGT-style policy**: an ACK-synchronized receiver twin, counterfactual send-versus-skip task value, weighted by the per-message delivery probability within the deadline and ignoring arrival time. This is the strongest prior-art baseline. Our gain over it is exactly what the arrival-time element contributes.
+2. A Mirror-JEPA / MirrorComm-style change or discrepancy rule adapted to tracks (send-on-delta).
+3. A LinkDreamer-style per-action risk estimate computed at send time.
+4. SchedCP-style DDQN (channel state + receiver semantic state) and Max-Rate, Round-Robin and Nearest.
+5. LocMW-style Max-Weight and local-sensing-aware AoI scheduling across UAVs.
+6. Reporting of value-of-communication per bit against no-communication and oracle references.
+7. An internal ablation: send-time valuation, mean-delay valuation, and full delay-distribution valuation.
+
+**Remaining unread items worth checking:** the published TCOM version of Jiang et al. (I read only arXiv v1); TWIST and "predictive-state communication under delay", which WorldGT cites as refs [13] and [25] and which may touch on delay-aware innovation; AoII / age-of-incorrect-information and AoCI scheduling, which LocMW cites and which relate to receiver-estimate-error-based scheduling; CooperTrim; and CoST.
+
+---
+
+### Appendix: original first-pass conclusion (superseded by Section 7 above)
+
+#### First-pass conclusion: what remains plausibly novel, what is covered, and what we must compare against
 
 **Already covered (do not claim).**
 - (i) A sender that keeps a mirror or replica of the receiver's state and transmits only what the receiver cannot reconstruct: Mirror-JEPA, MirrorComm, and WorldGT, which Mirror-JEPA cites. This is also classical DPCM and send-on-delta.
