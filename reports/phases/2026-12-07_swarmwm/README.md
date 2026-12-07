@@ -29,6 +29,8 @@ No experiment has been run for SwarmWM yet.
 | Scene length | **20 frames at 0.2 s = 4 s per scene**, also in the full dataset (1,000 scenes × 20 frames, 5 UAVs, CARLA + AirSim). A "long horizon" means at most a few seconds, so world-model horizons are 1–10 frames. |
 | Full dataset | About 350 GB (extrapolated from the mini: 7.1 GB per 400 samples). Official val is 150 scenes (~50 GB of images). Free space: WSL ext4 835 GB, C: 248 GB, so it fits in WSL. Source: project page `https://huiyegit.github.io/UAV3D_Benchmark/` (Google Drive; the earlier gdown quota problem may recur). |
 | Detector | UAV3D collaborative checkpoints exist locally (`external/uav3d_ckpt/`: lower-bound, upper-bound, V2VNet, DiscoNet). They were trained on the official train split: **detections on train scenes are optimistic**. World-model training data must account for this, for example by using noisy GT-derived detections or a held-out split. |
+| Downloaded (07/12, browser) | v1.0 metadata + town03/06/07/10 row1 (72 GB; extracted to WSL `~/data/uav3d/v1.0`, segmentation images skipped). The 4 rows hold **200 scenes: 30 val, 30 test, 140 train** (official splits.py). |
+| Contamination check | v1.0-mini = v1.0 scenes **0850–0869** (all 400 sample tokens match).<br>• The old dev scenes 11/13/15 are v1.0 **val** 0861/0863/0865.<br>• The box-decoder fine-tune set (mini_train) contains v1.0 **test** 0853/0855.<br>Rule: scenes 0850–0869 are excluded from any evaluation. They lie in town10_row3, which is not downloaded, so the 4 downloaded rows are clean. |
 | Licence / terms | To be read on the project page before download; results stay outside public git if the terms require it. |
 
 ## 3. Prior art (verified to exist; full texts not yet read)
