@@ -341,6 +341,22 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
   rewritten without internal references.
 - Generator `paperA_supp.py`: the dedicated repo reproduces every table byte-identically.
 
+**1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
+force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
+
+**7/12: SwarmWM sprint kickoff** (`phases/2026-12-07_swarmwm/README.md`). The new direction is a receiver-centric world
+model for multi-UAV cooperative perception under the link-adapted channel.
+- The proposal was checked against the repository:
+  - the +14.8 AMOTA is mostly velocity in the message, not delay compensation;
+  - the receiver-state ideas tried on UAV3D dev are listed.
+- Gate G0 constraints:
+  - only UAV3D mini is local (20 scenes, Town10);
+  - all UAV3D scenes last 4 s;
+  - the full dataset is about 350 GB;
+  - the detector checkpoints were trained on the train split.
+- Prior art verified to exist: Mirror-JEPA, MirrorComm, LinkDreamer, World4V2X, finite-rate tracking.
+- Next: full-text novelty read, UAV3D download decision, Exp 0 headroom audit under LA.
+
 ### 4.0a Paper A extended full-data evaluation: 23–25/11, COMPLETE (awaiting review)
 
 `phases/2026-11-23_paperA-fulldata/` (README + consolidated report); results in `runs/uav_semcom/paperA_fd/`.
