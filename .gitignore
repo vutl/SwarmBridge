@@ -112,3 +112,6 @@ runs/uav_semcom/a6l1/final/*.dec.json.gz
 
 # UAVDT-Benchmark-M images (6.8 GB, research-only dataset; working copy lives in WSL ~/data/uavdt)
 /data/UAV-benchmark-M.zip
+
+# UAV3D v1.0 (browser download; images stay out of git)
+/data/uav3d_v1.0/
