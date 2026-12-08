@@ -435,6 +435,9 @@ def main():
     ap.add_argument("train_npz"); ap.add_argument("model"); ap.add_argument("out")
     ap.add_argument("--max_scenes", type=int, default=0); ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--arms", nargs="+", default=None)
+    ap.add_argument("--nboot", type=int, default=150)
+    ap.add_argument("--dump", default=None, help="pickle.gz of per-scene results (outside git)")
+    ap.add_argument("--load", default=None, help="reuse a --dump instead of simulating")
     a = ap.parse_args()
     arms = a.arms or DEFAULT_ARMS()
     tb = json.load(open(a.timebase))
@@ -479,10 +482,19 @@ def main():
     del D
     t0 = time.time()
     per = {}
-    with Pool(a.procs) as pool:
-        for si, r in pool.imap_unordered(scene_job, jobs):
-            per[si] = r
-            print(f"scene {len(per)}/{len(names)} {time.time() - t0:.0f}s", flush=True)
+    if a.load:
+        import gzip, pickle
+        per = pickle.load(gzip.open(a.load, "rb"))
+        arms = [x for x in arms if x in per[next(iter(per))]]
+        jobs = []
+    if jobs:
+        with Pool(a.procs) as pool:
+            for si, r in pool.imap_unordered(scene_job, jobs):
+                per[si] = r
+                print(f"scene {len(per)}/{len(names)} {time.time() - t0:.0f}s", flush=True)
+    if a.dump:
+        import gzip, pickle
+        pickle.dump(per, gzip.open(a.dump, "wb"))
     order = sorted(per)
     # matched precision target: precision of the own-view OBJ-T memory arm at its full estimate set
     def pooled(arm, idx):
@@ -497,7 +509,7 @@ def main():
     grid = [0.25, 0.5, 1.0, 2.0, 3.0, 5.0]
     res = {"scenes": len(names), "p_target": p_target, "p_target_from": ref, "km_grid_s": grid, "arms": {}}
     rng = np.random.default_rng(0)
-    boots = [rng.integers(0, len(order), len(order)) for _ in range(300)]
+    boots = [rng.integers(0, len(order), len(order)) for _ in range(max(a.nboot, 1))]
     summ_cache = {}
     for arm in arms:
         recs, n_gt = pooled(arm, order)
@@ -518,7 +530,16 @@ def main():
               f" | full G2-4 " + " ".join(f"{s['recall_full_by_group'][g]:.3f}" for g in ('G2', 'G3', 'G4')) +
               f" | disc@1s {s['discovery_km'][2]} reacq@1s {s['reacq_km'][2]}", flush=True)
     # scene-bootstrap CIs for key contrasts: AP, F1, G4/G3 recall at matched precision
+    stat_memo = {}
+
     def stat(arm, idx):
+        key = (arm, tuple(idx))
+        if key in stat_memo:
+            return stat_memo[key]
+        stat_memo[key] = _stat(arm, idx)
+        return stat_memo[key]
+
+    def _stat(arm, idx):
         recs, n_gt = pooled(arm, idx)
         s = pr_summary(recs, n_gt, p_target)
         return np.array([s["AP"], s["F1"], s["recall_at_p_by_group"]["G3"], s["recall_at_p_by_group"]["G4"]])
@@ -536,16 +557,31 @@ def main():
         if a1 not in arms or a2 not in arms:
             continue
         est = stat(a1, order) - stat(a2, order)
-        bs = np.array([stat(a1, [order[k] for k in b]) - stat(a2, [order[k] for k in b]) for b in boots[:150]])
+        bs = np.array([stat(a1, [order[k] for k in b]) - stat(a2, [order[k] for k in b]) for b in boots])
         res["contrasts"][f"{a1} - {a2}"] = {k: [float(est[n]), float(np.quantile(bs[:, n], .025)), float(np.quantile(bs[:, n], .975))]
                                            for n, k in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
     # interaction (factorial) on G3/G4 recall at matched precision and AP
     res["factorial"] = {}
+    res["factorial_boot"] = {}
     for pol in ("full", "et1", "et3"):
         for d in ("d0", "d1", "d2"):
             k = {c + m: summ_cache.get(f"S-{c}-{m}-{pol}-{d}") for c in ("CV", "OBJT") for m in ("CV", "OBJT")}
             if any(v is None for v in k.values()):
                 continue
+            # direct scene bootstrap of main effects and interaction (AP, F1, G3@p, G4@p)
+            nm = {c + m: f"S-{c}-{m}-{pol}-{d}" for c in ("CV", "OBJT") for m in ("CV", "OBJT")}
+
+            def eff(idx):
+                v = {c: stat(nm[c], idx) for c in nm}
+                return np.array([0.5 * (v["OBJTCV"] - v["CVCV"] + v["OBJTOBJT"] - v["CVOBJT"]),
+                                 0.5 * (v["CVOBJT"] - v["CVCV"] + v["OBJTOBJT"] - v["OBJTCV"]),
+                                 v["OBJTOBJT"] - v["OBJTCV"] - v["CVOBJT"] + v["CVCV"]])
+            e0 = eff(order)
+            eb = np.array([eff([order[q] for q in b]) for b in boots])
+            res["factorial_boot"][f"{pol}-{d}"] = {
+                term: {met: [float(e0[ti, mi]), float(np.quantile(eb[:, ti, mi], .025)), float(np.quantile(eb[:, ti, mi], .975))]
+                       for mi, met in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
+                for ti, term in enumerate(("sender", "receiver", "interaction"))}
             def g(s, key):
                 return s["AP"] if key == "AP" else s["recall_at_p_by_group"][key]
             res["factorial"][f"{pol}-{d}"] = {

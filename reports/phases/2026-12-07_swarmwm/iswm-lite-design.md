@@ -1,5 +1,70 @@
 # ISWM-lite on UAV3D: design (pre-implementation, 08/12)
 
+## Revision 1 (08/12 night, after the review of 3ae01804)
+
+**Oracle defects in the first grid (verified in the source, `iswm.py` at 6b0d7200).** That grid is kept as
+*exploratory only*: `runs/swarmwm/w0/iswm_val.json`, arms Q7/Q8/Q7g/Q8g.
+1. `known_at(i, f2, (j, tid))` dropped every cached and in-flight update with the same (sender, track). The receiver's
+   existing knowledge about the track was removed, not only the candidate message. Q8 therefore over-stated what the
+   receiver lacked.
+2. It checked raw extrapolated positions, not the receiver's fused set. There was no association, CI,
+   newest-timestamp rule or expiry.
+3. Q7 (previous-frame fused set) and Q8 (future raw candidates, realised delay, future own observations) differed in
+   several mechanisms at once.
+4. Q4 used `T[f + D̂]`, a future irregular timestamp, which is not causal.
+
+**v2 arms** (`ISWM_GRID=v2`, 117 arms, val, d1 and rd, caps N2/N4/N8/∞, threshold sweeps). Every oracle uses the
+receiver's own processing (`rx_fused`): current tables plus in-flight packets, deletes, newest-timestamp rule, expiry,
+then sender-by-sender association and CI. Its no-send branch keeps all existing knowledge. It excludes only this
+frame's new candidate messages, which is the same continuation for every candidate on a link.
+
+| Arm | Receiver knowledge | Future own observations | Delay | Track quality |
+|---|---|---|---|---|
+| Q7p | fused set at f − 1 (old Q7) | — | — | real |
+| Q7x | exact fused set at f | — | — | real |
+| Q8c | fused set at f + D, causal continuation (own estimates extrapolated from what was observed by f) | no | distribution only (rd: averaged over {0, 1, 2}) | real |
+| Q8x | fused set at f + D | yes (privileged) | realised (privileged) | real |
+| Q7xg / Q8xg | as Q7x / Q8x | as above | as above | GT false-track filter |
+| **Q0g / Q1g** | none (**quality-only oracles**: periodic / send-on-delta with the GT false-track filter) | — | — | GT filter |
+| Q1r | send-on-delta plus a refresh every 5 frames | — | — | real |
+
+- Q4 now estimates arrival time causally, as D̂ × the mean past frame interval.
+- Q1 and Q1g sweep thresholds 0.5–5 m. Every other family sweeps the per-link cap.
+- In-frame order: senders decide in order j = 0..4. A sender's oracle sees packets already sent this frame by lower
+  j. This is a known simplification.
+
+**Contrasts at matched actual rate.** Each family's metric is interpolated on its Pareto curve at 1.5, 3 and
+6 kbit/s, with scene-bootstrap CIs (200 draws):
+- Q7x − Q7p: timing of the knowledge reference;
+- Q8c − Q7x: value of predicting knowledge at arrival time, without privileged observations;
+- Q8x − Q8c: value of privileged future observations and realised delay;
+- Q8xg − Q8x and Q8xg − Q0g: knowledge × reliability;
+- Q0g − Q0 and Q1g − Q1: reliability alone;
+- Q7x / Q8c − Q4 and Q4 − Q1 / Q1r / Q2 / Q3: classical vs oracle.
+
+Privileged references are diagnostics, not certified upper bounds.
+
+**P–Q–C framing (external review).** A message's value needs three predictions:
+- P: physical motion (OBJ-T, established);
+- Q: what the receiver will know at arrival (the open ISWM question);
+- C: whether the sender's track is valid and still useful (reliability).
+
+The objective is the change in a downstream loss counting misses, false objects and localisation, minus the resource
+cost. Binary receiver coverage alone is not the objective. Decision rule for the learned heads (Q5/Q6, and C):
+- if quality-only oracles recover most of Q8xg, the problem is reliability, not receiver knowledge;
+- a knowledge-head contribution needs Q8c > Q7x at matched rate **beyond** what Q0g/Q1g give.
+
+**Further items from the review:**
+
+| Item | Status |
+|---|---|
+| Factorial main effects and interaction with direct scene bootstrap (500 draws) | queued |
+| OBJ-T seed-1 repeat of the factorial arms | queued |
+| Per-scene dumps for re-analysis | queued |
+| Confidence baselines for AP ranking: covariance, detector score, classical track confidence (hits/age/misses), calibrated learned validity head (cross-fitted), relational reliability | to implement in coverage2 |
+| Evaluation populations: all GT (kept); a pre-defined mission region; fleet-observed (G1–G4) | to implement; region defined before results |
+| Novelty audit for reliability-aware cooperative perception and receiver-aware communication | owed |
+
 This is the design the review of 6abd9bb4 asked for (§e, §i): a send decision based on what the receiver is predicted
 to know, compared with strong classical and privileged arms at matched total bits. It is built on the coverage2
 harness (`swarmwm/w0/coverage2.py`: actual codec, sender-by-sender association + CI fusion, OOSM rule, random delay,

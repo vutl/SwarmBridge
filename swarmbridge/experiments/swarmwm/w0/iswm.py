@@ -29,7 +29,8 @@ import coverage2 as C2  # noqa: E402
 
 C = C2.C
 NF = C2.NF
-DEF_THR = {"Q0": 0.0, "Q1": 1.0, "Q2": 0.5, "Q3": C2.CHI2_99, "Q4": 0.5, "Q7": 0.5, "Q8": 0.5, "Q7g": 0.5, "Q8g": 0.5}
+DEF_THR = {"Q0": 0.0, "Q1": 1.0, "Q2": 0.5, "Q3": C2.CHI2_99, "Q4": 0.5, "Q7": 0.5, "Q8": 0.5, "Q7g": 0.5, "Q8g": 0.5,
+           "Q0g": 0.0, "Q1g": 1.0, "Q1r": 1.0, "Q7p": 0.5, "Q7x": 0.5, "Q7xg": 0.5, "Q8c": 0.0, "Q8x": 0.5, "Q8xg": 0.5}
 FRAME_S = 0.42
 
 # keep the GT per frame on the scene object (Q7/Q8 only)
@@ -46,9 +47,11 @@ C.Scene.__init__ = _init
 
 def parse_q(arm):
     p = arm.split("-")
-    cfg = dict(q=p[0], delay=p[1], cap=math.inf, thr=DEF_THR[p[0]])
+    cfg = dict(q=p[0], delay=p[1], cap=math.inf, thr=DEF_THR[p[0]], refresh=5)
     for x in p[2:]:
-        if x.startswith("N"):
+        if x.startswith("r"):
+            cfg["refresh"] = int(x[1:])
+        elif x.startswith("N"):
             cfg["cap"] = math.inf if x[1:] == "inf" else int(x[1:])
         elif x.startswith("t"):
             cfg["thr"] = float(x[1:])
@@ -117,6 +120,52 @@ def run_arm_q(S, arm, seed):
                         pts.append(it[2] + it[3] * (T[f2] - it[5]))
         return pts
 
+    def rx_fused(i, f_now, f2, own_list):
+        """v2 oracle: receiver i's FUSED set at frame f2 with the receiver's own processing (deletes, newest-timestamp
+        rule, expiry, sender-by-sender association + CI), from the current tables plus every in-flight packet arriving
+        by f2. No new sends from the current frame are included: this is the no-send continuation for every candidate
+        update of the current frame (existing knowledge about the candidate track is kept)."""
+        tabs = {snd: dict(tb) for (rcv, snd), tb in table.items() if rcv == i}
+        for fa in range(f_now, f2 + 1):
+            for (rcv, data, nb, snd, dec) in inflight.get(fa, []):
+                if rcv != i:
+                    continue
+                tb = tabs.setdefault(snd, {})
+                for it in dec:
+                    if it[0] == "del":
+                        tb.pop(it[1], None)
+                    else:
+                        _, tid, p, v, std, t_s = it
+                        if tid in tb and tb[tid][3] > t_s:
+                            continue
+                        tb[tid] = (p, v, std ** 2, t_s)
+        recv = []
+        for snd, tb in tabs.items():
+            for tid, (p, v, var, t0) in tb.items():
+                dt = T[f2] - t0
+                if dt > C2.MEM_S:
+                    continue
+                recv.append((p + v * dt, var + (1.5 ** 2) * dt ** 4 / 4 + (0.5 * dt) ** 2, snd))
+        return [e[0] for e in C2.fuse_sets(own_list, recv, "assoc")]
+
+    def own_noobs(i, f_now, f2):
+        """receiver i's own estimates at f2 using only what it observed up to f_now (no future observations)."""
+        res = []
+        live_ids = set(S.live(i, f_now).keys())
+        for tid, key in S.lastdet[i][f_now].items():
+            m, P, hits = S.kfstate[key]
+            if tid not in live_ids and hits < 2:
+                continue
+            dt = T[f2] - T[key[2]]
+            if dt > C2.MEM_S:
+                continue
+            if dt == 0:
+                res.append((m[:2].copy(), np.array([P[0, 0], P[1, 1]])))
+            else:
+                k = S.key_idx[key]
+                res.append((m[:2] + C.interp(S.off[k], dt), 2 * C.interp(S.sc[k], dt) ** 2))
+        return res
+
     for f in range(NF):
         for j in range(5):
             live = S.live(j, f)
@@ -136,10 +185,22 @@ def run_arm_q(S, arm, seed):
                 lost = rng.random() < 0.0
                 D = int(rng.integers(0, 3)) if cfg["delay"] == "rd" else int(cfg["delay"][1:])
                 D_hat = 1 if cfg["delay"] == "rd" else D
-                fa = min(f + D_hat, NF - 1)
-                dt_hat = T[fa] - T[f] if f + D_hat < NF else FRAME_S * D_hat
+                # causal arrival-time estimate: mean past frame interval (future irregular timestamps are not known)
+                dt_hat = D_hat * ((T[f] - T[0]) / f if f > 0 else FRAME_S)
+                kcache = {}
+
+                def K(kind, d=D):
+                    """v2 receiver knowledge (fused positions), computed once per (link, frame, kind, delay)."""
+                    if (kind, d) not in kcache:
+                        if kind == "now":
+                            kcache[(kind, d)] = rx_fused(i, f, f, own(i, f))
+                        elif kind == "fut_priv":
+                            kcache[(kind, d)] = rx_fused(i, f, f + d, own(i, f + d))
+                        else:                      # causal continuation: no future own observations
+                            kcache[(kind, d)] = rx_fused(i, f, f + d, own_noobs(i, f, f + d))
+                    return kcache[(kind, d)]
                 rep = reports_from(j, i, f) if q in ("Q2", "Q3", "Q4") else None
-                rec_now = [e[0] for e in last_est.get(i, [])] if q in ("Q7", "Q7g") else None
+                rec_now = [e[0] for e in last_est.get(i, [])] if q in ("Q7", "Q7g", "Q7p") else None
                 known_fut = None
                 cand = []
                 for tid, sn in live.items():
@@ -155,10 +216,44 @@ def run_arm_q(S, arm, seed):
                     prev = st.get(tid)
                     stale = (f - prev[3]) if prev else 1e6
                     gid = sn.get("gt", -1)
+
+                    def tgt(fr, g_filter):
+                        if gid < 0:
+                            return None if g_filter else pq + vq * (T[fr] - T[f])
+                        return gt_pos(S, fr, gid)
                     if q == "Q0":
                         s = stale
-                    elif q == "Q1":
+                    elif q == "Q0g":
+                        s = stale if gid >= 0 else -1.0
+                    elif q in ("Q1", "Q1g", "Q1r"):
                         s = 1e6 if prev is None else float(np.linalg.norm(prev[0] + prev[1] * (T[f] - prev[2]) - pq))
+                        if q == "Q1g" and gid < 0:
+                            s = 0.0
+                        if q == "Q1r" and prev is not None and f - prev[3] >= cfg["refresh"]:
+                            s = 1e6
+                    elif q == "Q7p":
+                        g0 = tgt(max(f - 1, 0), False)
+                        s = 0.0 if (g0 is None or covers(rec_now, g0)) else 1.0
+                        s += 1e-3 * min(stale, 100) if s > 0 else 0.0
+                    elif q in ("Q7x", "Q7xg"):
+                        g0 = tgt(f, q == "Q7xg")
+                        s = 0.0 if (g0 is None or covers(K("now"), g0)) else 1.0
+                        s += 1e-3 * min(stale, 100) if s > 0 else 0.0
+                    elif q in ("Q8x", "Q8xg"):
+                        g2 = tgt(f + D, q == "Q8xg") if f + D < NF else None
+                        s = 0.0 if (g2 is None or covers(K("fut_priv"), g2)) else 1.0
+                        s += 1e-3 * min(stale, 100) if s > 0 else 0.0
+                    elif q == "Q8c":
+                        ds = (0, 1, 2) if cfg["delay"] == "rd" else (D,)
+                        lack = []
+                        for d in ds:
+                            if f + d >= NF:
+                                lack.append(0.0)
+                                continue
+                            g2 = tgt(f + d, False)
+                            lack.append(0.0 if (g2 is None or covers(K("fut_causal", d), g2)) else 1.0)
+                        s = float(np.mean(lack))
+                        s += 1e-3 * min(stale, 100) if s > 0 else 0.0
                     elif q == "Q2":
                         s = (0.0 if gated(pq, var, rep) else 1.0) + 1e-3 * min(stale, 100)
                     elif q == "Q3":
@@ -206,7 +301,7 @@ def run_arm_q(S, arm, seed):
                         else:
                             s = 0.0 if covers(known_at(i, f2, (j, tid)), g2) else 1.0
                         s += 1e-3 * min(stale, 100) if s > 0 else 0.0
-                    if s > cfg["thr"] or (q == "Q0" and s >= 0):
+                    if s > cfg["thr"] or (q in ("Q0", "Q0g") and s >= 0):
                         cand.append((s, tid, p, v, std, pq, vq, var, gid))
                 cand.sort(key=lambda x: -x[0])
                 if cfg["cap"] != math.inf:
@@ -294,6 +389,7 @@ DELAYS = ("d1", "d2", "rd")
 
 
 def q_arms():
+    """exploratory grid v1 (08/12; its Q7/Q8/Q7g/Q8g oracles are superseded by the v2 oracles)."""
     arms = ["O-OBJT", "S-OBJT-OBJT-full-d1", "S-OBJT-OBJT-et1-d1"]
     for d in DELAYS:
         for qq in QS:
@@ -302,31 +398,105 @@ def q_arms():
     return arms
 
 
-C2.DEFAULT_ARMS = q_arms
+CAPS2 = ("N2", "N4", "N8", "Ninf")
+CAP_FAMS2 = ("Q0", "Q0g", "Q2", "Q3", "Q4", "Q7p", "Q7x", "Q8c", "Q8x", "Q7xg", "Q8xg")
+THR2 = ("t0.5", "t1", "t2", "t3", "t5")
+DELAYS2 = ("d1", "rd")
+
+
+def q2_arms():
+    """grid v2: corrected oracles (fused receiver, no-send continuation), quality-only oracles, threshold sweeps."""
+    arms = ["O-OBJT", "S-OBJT-OBJT-full-d1", "S-OBJT-OBJT-et1-d1"]
+    for d in DELAYS2:
+        for qq in CAP_FAMS2:
+            for c in CAPS2:
+                arms.append(f"{qq}-{d}-{c}")
+        for qq in ("Q1", "Q1g"):
+            for t in THR2:
+                arms.append(f"{qq}-{d}-Ninf-{t}")
+        for t in ("t1", "t2", "t3"):
+            arms.append(f"Q1r-{d}-Ninf-{t}-r5")
+    return arms
+
+
+GRID = os.environ.get("ISWM_GRID", "v1")
+C2.DEFAULT_ARMS = q2_arms if GRID == "v2" else q_arms
+
+
+def family(arm):
+    p = arm.split("-")
+    return p[0], p[1]
+
+
+RATES = (1.5, 3.0, 6.0)
+MATCHED = [("Q7x", "Q7p"), ("Q8c", "Q7x"), ("Q8x", "Q8c"), ("Q8x", "Q7x"), ("Q8xg", "Q8x"), ("Q8xg", "Q0g"),
+           ("Q0g", "Q0"), ("Q7x", "Q4"), ("Q8c", "Q4"), ("Q4", "Q1"), ("Q4", "Q2"), ("Q4", "Q3"), ("Q4", "Q1r"),
+           ("Q2", "Q1"), ("Q1g", "Q1"), ("Q8xg", "Q1g")]
+
+
+def _interp(xs, ys, r):
+    o = np.argsort(xs)
+    xs, ys = np.asarray(xs)[o], np.asarray(ys)[o]
+    if r < xs[0] or r > xs[-1]:
+        return np.nan
+    return float(np.interp(r, xs, ys))
 
 
 def post_hook(res, arms, order, boots, stat, summ):
-    """matched-bit comparison: for each (delay, arm family), the Pareto curve (kbit/s -> AP, G3/G4 at p) and values
-    interpolated at common rates; family-vs-family differences at matched rates with scene-bootstrap CIs is left to
-    the analysis script (needs per-scene stats); here we store the curves."""
+    """Pareto curves per (family, delay) and matched-RATE contrasts: each family's metric (AP, F1, G3@p, G4@p) is
+    interpolated linearly in actual kbit/s at RATES; differences between families get scene-bootstrap CIs (rates are
+    taken from the full sample, metrics recomputed per resample). Same cap N is NOT the same rate."""
+    fams = collections.defaultdict(list)
+    for a in arms:
+        if a.startswith("Q") and a in summ:
+            fams[family(a)].append(a)
     res["pareto"] = {}
-    for d in DELAYS:
-        for qq in QS:
-            pts = []
-            for c in CAPS:
-                a = f"{qq}-{d}-{c}"
-                if a in summ:
-                    s = summ[a]
-                    pts.append(dict(cap=c, kbit_s=s["kbit_per_rx_s"], AP=s["AP"], F1=s["F1"], maxF1=s["maxF1"],
-                                    G3_at_p=s["recall_at_p_by_group"]["G3"], G4_at_p=s["recall_at_p_by_group"]["G4"],
-                                    disc_1s=s["discovery_km"][2], reacq_1s=s["reacq_km"][2]))
-            if pts:
-                res["pareto"][f"{qq}-{d}"] = pts
+    for (fq, d), al in fams.items():
+        res["pareto"][f"{fq}-{d}"] = [dict(arm=a, kbit_s=summ[a]["kbit_per_rx_s"], AP=summ[a]["AP"], F1=summ[a]["F1"],
+                                         precision=summ[a]["precision"], G3_at_p=summ[a]["recall_at_p_by_group"]["G3"],
+                                         G4_at_p=summ[a]["recall_at_p_by_group"]["G4"], disc_1s=summ[a]["discovery_km"][2],
+                                         reacq_1s=summ[a]["reacq_km"][2]) for a in al]
+    if GRID != "v2":
+        return
+    nb = int(os.environ.get("ISWM_NBOOT", "200"))
+    res["matched_rate"] = {}
+    cache = {}
+
+    def st(a, bi):
+        if (a, bi) not in cache:
+            idx = order if bi < 0 else [order[k] for k in boots[bi]]
+            cache[(a, bi)] = stat(a, idx)
+        return cache[(a, bi)]
+
+    for d in DELAYS2:
+        for fa, fb in MATCHED:
+            A, B = fams.get((fa, d)), fams.get((fb, d))
+            if not A or not B:
+                continue
+            xa = [summ[a]["kbit_per_rx_s"] for a in A]
+            xb = [summ[b]["kbit_per_rx_s"] for b in B]
+            for r in RATES:
+                def diff(bi):
+                    va = np.array([st(a, bi) for a in A])
+                    vb = np.array([st(b, bi) for b in B])
+                    return np.array([_interp(xa, va[:, m], r) - _interp(xb, vb[:, m], r) for m in range(4)])
+                est = diff(-1)
+                if np.all(np.isnan(est)):
+                    continue
+                bs = np.array([diff(bi) for bi in range(min(nb, len(boots)))])
+                res["matched_rate"][f"{fa} - {fb} @ {d} {r} kbit/s"] = {
+                    k: [float(est[m]), float(np.nanquantile(bs[:, m], .025)), float(np.nanquantile(bs[:, m], .975))]
+                    for m, k in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
+                print(f"{fa} - {fb} @ {d} {r}: AP {est[0]:+.4f} G4@p {est[3]:+.3f}", flush=True)
 
 
 C2.POST_HOOK = post_hook
-C2.EXTRA_CONTRASTS = [(f"{a}-{d}-{c}", f"{b}-{d}-{c}") for d in DELAYS for c in CAPS
-                      for a, b in (("Q4", "Q1"), ("Q4", "Q2"), ("Q7", "Q4"), ("Q8", "Q7"), ("Q8", "Q4"), ("Q8g", "Q8"))]
+if GRID == "v2":
+    C2.EXTRA_CONTRASTS = [(f"{a}-{d}-{c}", f"{b}-{d}-{c}") for d in DELAYS2 for c in CAPS2
+                          for a, b in (("Q7x", "Q7p"), ("Q8c", "Q7x"), ("Q8x", "Q8c"), ("Q8xg", "Q8x"), ("Q8xg", "Q0g"))]
+else:
+    C2.EXTRA_CONTRASTS = [(f"{a}-{d}-{c}", f"{b}-{d}-{c}") for d in DELAYS for c in CAPS
+                          for a, b in (("Q4", "Q1"), ("Q4", "Q2"), ("Q7", "Q4"), ("Q8", "Q7"), ("Q8", "Q4"), ("Q8g", "Q8"))]
 
 if __name__ == "__main__":
     C2.main()
