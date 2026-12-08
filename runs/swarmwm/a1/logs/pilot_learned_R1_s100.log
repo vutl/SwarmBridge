@@ -1,0 +1,100 @@
+2026-12-08 20:00:49 start pilot_learned_R1_s100 args={'method': 'learned', 'regime': 'R1', 'seed': 100, 'steps': 4000000, 'n_envs': 128, 'eval_every': 100000, 'B': 7, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'pilot', 'threads': 1} code=f60fee2d49
+2026-12-08 20:00:49 eval env_steps=0 wall=0s ret=-0.8085 succ=0.023 len=19.94
+2026-12-08 20:01:19 eval env_steps=102038 wall=30s ret=-0.6831 succ=0.227 len=18.34
+2026-12-08 20:01:25 it=50 env_steps=123369 sps=3443 train_ret=-0.7029 pl=-0.0002 vl=0.0329 ent=0.891
+2026-12-08 20:01:46 eval env_steps=200718 wall=57s ret=-0.6276 succ=0.406 len=17.51
+2026-12-08 20:01:56 it=100 env_steps=235335 sps=3525 train_ret=-0.5924 pl=0.0007 vl=0.0327 ent=0.431
+2026-12-08 20:02:15 eval env_steps=300151 wall=86s ret=-0.5211 succ=0.766 len=14.44
+2026-12-08 20:02:27 it=150 env_steps=332937 sps=3396 train_ret=-0.5025 pl=-0.0004 vl=0.0311 ent=0.262
+2026-12-08 20:02:55 eval env_steps=400339 wall=126s ret=-0.4337 succ=0.891 len=11.81
+2026-12-08 20:03:01 it=200 env_steps=414220 sps=3147 train_ret=-0.4775 pl=0.0034 vl=0.0327 ent=0.246
+2026-12-08 20:03:32 it=250 env_steps=490533 sps=3005 train_ret=-0.4387 pl=0.0052 vl=0.0328 ent=0.188
+2026-12-08 20:03:37 eval env_steps=500905 wall=168s ret=-0.4236 succ=0.867 len=11.09
+2026-12-08 20:04:07 it=300 env_steps=564788 sps=2853 train_ret=-0.4491 pl=0.0023 vl=0.0341 ent=0.189
+2026-12-08 20:04:23 eval env_steps=600003 wall=214s ret=-0.4491 succ=0.852 len=11.74
+2026-12-08 20:04:39 it=350 env_steps=637279 sps=2767 train_ret=-0.4125 pl=0.0014 vl=0.0307 ent=0.181
+2026-12-08 20:05:10 eval env_steps=701283 wall=261s ret=-0.4542 succ=0.836 len=11.54
+2026-12-08 20:05:13 it=400 env_steps=708511 sps=2687 train_ret=-0.4359 pl=0.0039 vl=0.0302 ent=0.204
+2026-12-08 20:05:43 it=450 env_steps=779126 sps=2652 train_ret=-0.4132 pl=0.0021 vl=0.0333 ent=0.190
+2026-12-08 20:05:52 eval env_steps=800235 wall=303s ret=-0.4539 succ=0.844 len=11.73
+2026-12-08 20:06:13 it=500 env_steps=849215 sps=2623 train_ret=-0.4332 pl=0.0002 vl=0.0352 ent=0.202
+2026-12-08 20:06:32 eval env_steps=900122 wall=343s ret=-0.4257 succ=0.867 len=11.06
+2026-12-08 20:06:39 it=550 env_steps=920062 sps=2629 train_ret=-0.4773 pl=0.0065 vl=0.0361 ent=0.223
+2026-12-08 20:07:07 it=600 env_steps=989943 sps=2620 train_ret=-0.3809 pl=0.0013 vl=0.0243 ent=0.182
+2026-12-08 20:07:11 eval env_steps=1001168 wall=382s ret=-0.4316 succ=0.891 len=11.32
+2026-12-08 20:07:34 it=650 env_steps=1058979 sps=2618 train_ret=-0.3732 pl=0.0013 vl=0.0243 ent=0.166
+2026-12-08 20:07:49 eval env_steps=1100566 wall=420s ret=-0.4134 succ=0.883 len=10.88
+2026-12-08 20:07:59 it=700 env_steps=1127748 sps=2623 train_ret=-0.3849 pl=0.0020 vl=0.0283 ent=0.163
+2026-12-08 20:08:28 it=750 env_steps=1196093 sps=2607 train_ret=-0.3884 pl=0.0026 vl=0.0281 ent=0.172
+2026-12-08 20:08:29 eval env_steps=1200229 wall=461s ret=-0.3939 succ=0.930 len=10.62
+2026-12-08 20:08:57 it=800 env_steps=1266166 sps=2593 train_ret=-0.4367 pl=0.0008 vl=0.0323 ent=0.157
+2026-12-08 20:09:12 eval env_steps=1300042 wall=503s ret=-0.4141 succ=0.938 len=10.94
+2026-12-08 20:09:26 it=850 env_steps=1337167 sps=2588 train_ret=-0.3870 pl=0.0021 vl=0.0232 ent=0.164
+2026-12-08 20:09:51 eval env_steps=1400848 wall=542s ret=-0.3997 succ=0.945 len=10.74
+2026-12-08 20:09:53 it=900 env_steps=1406363 sps=2586 train_ret=-0.4000 pl=0.0011 vl=0.0250 ent=0.154
+2026-12-08 20:10:21 it=950 env_steps=1475036 sps=2577 train_ret=-0.3743 pl=0.0072 vl=0.0260 ent=0.171
+2026-12-08 20:10:32 eval env_steps=1500845 wall=583s ret=-0.3872 succ=0.961 len=10.42
+2026-12-08 20:10:49 it=1000 env_steps=1542459 sps=2570 train_ret=-0.3956 pl=0.0027 vl=0.0231 ent=0.163
+2026-12-08 20:11:13 eval env_steps=1600737 wall=624s ret=-0.3767 succ=0.969 len=10.20
+2026-12-08 20:11:16 it=1050 env_steps=1610281 sps=2567 train_ret=-0.3814 pl=0.0027 vl=0.0289 ent=0.147
+2026-12-08 20:11:45 it=1100 env_steps=1676965 sps=2555 train_ret=-0.3686 pl=0.0024 vl=0.0224 ent=0.136
+2026-12-08 20:11:57 eval env_steps=1700126 wall=668s ret=-0.3885 succ=0.961 len=10.55
+2026-12-08 20:12:13 it=1150 env_steps=1744387 sps=2549 train_ret=-0.3923 pl=0.0009 vl=0.0266 ent=0.137
+2026-12-08 20:12:35 eval env_steps=1800294 wall=706s ret=-0.3681 succ=0.977 len=10.21
+2026-12-08 20:12:39 it=1200 env_steps=1811327 sps=2553 train_ret=-0.4083 pl=0.0004 vl=0.0258 ent=0.135
+2026-12-08 20:13:04 it=1250 env_steps=1878085 sps=2556 train_ret=-0.4074 pl=0.0017 vl=0.0242 ent=0.147
+2026-12-08 20:13:12 eval env_steps=1900371 wall=743s ret=-0.3695 succ=0.953 len=10.14
+2026-12-08 20:13:29 it=1300 env_steps=1943867 sps=2558 train_ret=-0.3766 pl=0.0048 vl=0.0220 ent=0.137
+2026-12-08 20:13:50 eval env_steps=2001137 wall=781s ret=-0.3547 succ=0.977 len=9.86
+2026-12-08 20:13:54 it=1350 env_steps=2010384 sps=2560 train_ret=-0.3797 pl=0.0060 vl=0.0220 ent=0.139
+2026-12-08 20:14:29 it=1400 env_steps=2076924 sps=2532 train_ret=-0.3904 pl=0.0047 vl=0.0294 ent=0.169
+2026-12-08 20:14:40 eval env_steps=2100231 wall=831s ret=-0.3919 succ=0.922 len=10.52
+2026-12-08 20:15:01 it=1450 env_steps=2145340 sps=2518 train_ret=-0.4033 pl=0.0024 vl=0.0326 ent=0.157
+2026-12-08 20:15:26 eval env_steps=2200701 wall=877s ret=-0.3815 succ=0.938 len=10.31
+2026-12-08 20:15:33 it=1500 env_steps=2212466 sps=2504 train_ret=-0.3844 pl=0.0005 vl=0.0224 ent=0.151
+2026-12-08 20:16:05 it=1550 env_steps=2279271 sps=2489 train_ret=-0.3556 pl=-0.0001 vl=0.0261 ent=0.126
+2026-12-08 20:16:15 eval env_steps=2300259 wall=926s ret=-0.3845 succ=0.938 len=10.31
+2026-12-08 20:16:36 it=1600 env_steps=2344729 sps=2476 train_ret=-0.4074 pl=-0.0014 vl=0.0275 ent=0.145
+2026-12-08 20:17:04 eval env_steps=2401129 wall=975s ret=-0.3824 succ=0.945 len=10.33
+2026-12-08 20:17:08 it=1650 env_steps=2410351 sps=2462 train_ret=-0.3814 pl=0.0010 vl=0.0264 ent=0.156
+2026-12-08 20:17:44 it=1700 env_steps=2476301 sps=2441 train_ret=-0.3992 pl=0.0037 vl=0.0297 ent=0.167
+2026-12-08 20:17:55 eval env_steps=2500272 wall=1026s ret=-0.3885 succ=0.953 len=10.34
+2026-12-08 20:18:14 it=1750 env_steps=2543806 sps=2433 train_ret=-0.3977 pl=0.0008 vl=0.0284 ent=0.174
+2026-12-08 20:18:42 eval env_steps=2601369 wall=1073s ret=-0.3764 succ=0.961 len=10.09
+2026-12-08 20:18:47 it=1800 env_steps=2610988 sps=2422 train_ret=-0.4040 pl=0.0052 vl=0.0252 ent=0.141
+2026-12-08 20:19:21 it=1850 env_steps=2677561 sps=2409 train_ret=-0.4026 pl=0.0026 vl=0.0289 ent=0.146
+2026-12-08 20:19:31 eval env_steps=2700298 wall=1122s ret=-0.3875 succ=0.938 len=10.30
+2026-12-08 20:19:51 it=1900 env_steps=2743252 sps=2403 train_ret=-0.4099 pl=0.0053 vl=0.0311 ent=0.145
+2026-12-08 20:20:20 eval env_steps=2800296 wall=1171s ret=-0.4095 succ=0.930 len=11.00
+2026-12-08 20:20:24 it=1950 env_steps=2809714 sps=2390 train_ret=-0.3960 pl=0.0025 vl=0.0269 ent=0.155
+2026-12-08 20:20:55 it=2000 env_steps=2875604 sps=2384 train_ret=-0.3673 pl=0.0153 vl=0.0253 ent=0.129
+2026-12-08 20:21:08 eval env_steps=2901168 wall=1219s ret=-0.3824 succ=0.977 len=10.38
+2026-12-08 20:21:28 it=2050 env_steps=2941873 sps=2375 train_ret=-0.3714 pl=-0.0003 vl=0.0286 ent=0.141
+2026-12-08 20:21:57 eval env_steps=3000065 wall=1268s ret=-0.4141 succ=0.953 len=11.05
+2026-12-08 20:22:00 it=2100 env_steps=3008162 sps=2367 train_ret=-0.4023 pl=0.0106 vl=0.0302 ent=0.120
+2026-12-08 20:22:32 it=2150 env_steps=3073644 sps=2358 train_ret=-0.3901 pl=0.0015 vl=0.0279 ent=0.134
+2026-12-08 20:22:46 eval env_steps=3100186 wall=1317s ret=-0.3815 succ=0.938 len=10.09
+2026-12-08 20:23:03 it=2200 env_steps=3139450 sps=2353 train_ret=-0.3678 pl=0.0005 vl=0.0233 ent=0.105
+2026-12-08 20:23:32 eval env_steps=3201044 wall=1363s ret=-0.3827 succ=0.945 len=10.27
+2026-12-08 20:23:34 it=2250 env_steps=3204868 sps=2348 train_ret=-0.3651 pl=0.0005 vl=0.0230 ent=0.123
+2026-12-08 20:24:04 it=2300 env_steps=3269655 sps=2344 train_ret=-0.3436 pl=-0.0009 vl=0.0243 ent=0.142
+2026-12-08 20:24:16 eval env_steps=3300752 wall=1407s ret=-0.3980 succ=0.930 len=10.50
+2026-12-08 20:24:29 it=2350 env_steps=3335044 sps=2348 train_ret=-0.3561 pl=0.0100 vl=0.0246 ent=0.146
+2026-12-08 20:24:52 eval env_steps=3400319 wall=1443s ret=-0.3772 succ=0.953 len=10.21
+2026-12-08 20:24:53 it=2400 env_steps=3401626 sps=2356 train_ret=-0.3826 pl=0.0009 vl=0.0237 ent=0.145
+2026-12-08 20:25:14 it=2450 env_steps=3467158 sps=2366 train_ret=-0.3806 pl=0.0021 vl=0.0243 ent=0.121
+2026-12-08 20:25:25 eval env_steps=3500978 wall=1476s ret=-0.3690 succ=0.953 len=10.05
+2026-12-08 20:25:35 it=2500 env_steps=3532213 sps=2377 train_ret=-0.3607 pl=0.0025 vl=0.0249 ent=0.137
+2026-12-08 20:25:55 it=2550 env_steps=3598610 sps=2390 train_ret=-0.3938 pl=-0.0013 vl=0.0245 ent=0.129
+2026-12-08 20:25:56 eval env_steps=3601195 wall=1507s ret=-0.3844 succ=0.938 len=10.31
+2026-12-08 20:26:17 it=2600 env_steps=3665584 sps=2399 train_ret=-0.4023 pl=-0.0006 vl=0.0270 ent=0.147
+2026-12-08 20:26:29 eval env_steps=3701104 wall=1540s ret=-0.3750 succ=0.945 len=10.14
+2026-12-08 20:26:39 it=2650 env_steps=3731609 sps=2407 train_ret=-0.3966 pl=0.0001 vl=0.0237 ent=0.137
+2026-12-08 20:27:00 it=2700 env_steps=3797260 sps=2417 train_ret=-0.4158 pl=0.0054 vl=0.0262 ent=0.137
+2026-12-08 20:27:01 eval env_steps=3801128 wall=1572s ret=-0.3974 succ=0.930 len=10.53
+2026-12-08 20:27:20 it=2750 env_steps=3862557 sps=2428 train_ret=-0.4258 pl=0.0030 vl=0.0261 ent=0.143
+2026-12-08 20:27:32 eval env_steps=3900604 wall=1603s ret=-0.3727 succ=0.961 len=10.06
+2026-12-08 20:27:40 it=2800 env_steps=3928860 sps=2439 train_ret=-0.3863 pl=-0.0034 vl=0.0262 ent=0.146
+2026-12-08 20:28:00 it=2850 env_steps=3994579 sps=2449 train_ret=-0.3990 pl=0.0009 vl=0.0275 ent=0.140
+2026-12-08 20:28:02 eval env_steps=4001259 wall=1633s ret=-0.3732 succ=0.969 len=10.10
+2026-12-08 20:28:03 DONE wall=1633s sps=2450 final={"ret": -0.3677333891391754, "ret_se": 0.010457045117631644, "ep_len": 9.992, "ep_len_se": 0.18714143269640562, "success": 0.942, "success_se": 0.010463793860924815, "bits_total_per_agent_step": 15.0, "bits_payload_per_agent_step": 7.0, "bits_header_per_agent_step": 8.0, "delivered_frac": 1.0, "age_mean": 1.0, "age_p90": 1.0, "held_frac": 0.899919935948759}

@@ -1,0 +1,5 @@
+2026-12-08 20:00:05 start timing_learned_R1_s100 args={'method': 'learned', 'regime': 'R1', 'seed': 100, 'steps': 60000, 'n_envs': 128, 'eval_every': 30000, 'B': 7, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'timing', 'threads': 1} code=f60fee2d49
+2026-12-08 20:00:05 eval env_steps=0 wall=0s ret=-0.8085 succ=0.023 len=19.94
+2026-12-08 20:00:13 eval env_steps=30347 wall=8s ret=-0.7665 succ=0.086 len=19.48
+2026-12-08 20:00:22 eval env_steps=60399 wall=17s ret=-0.7544 succ=0.055 len=19.55
+2026-12-08 20:00:23 DONE wall=17s sps=3531 final={"ret": -0.7430000901222229, "ret_se": 0.009702076346854245, "ep_len": 19.408, "ep_len_se": 0.10287973795146407, "success": 0.092, "success_se": 0.012938578501027635, "bits_total_per_agent_step": 15.0, "bits_payload_per_agent_step": 7.0, "bits_header_per_agent_step": 8.0, "delivered_frac": 1.0, "age_mean": 1.0, "age_p90": 1.0, "held_frac": 0.948474855729596}

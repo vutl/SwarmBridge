@@ -1,0 +1,134 @@
+{
+ "random": {
+  "ret": -0.8267000913619995,
+  "success": 0.03,
+  "ep_len": 19.89
+ },
+ "best_comm_selected_on_pilot": "obsshare",
+ "D1": {
+  "primary_preselected_obsshare": {
+   "method": "obsshare",
+   "J_R1": -0.36172226071357727,
+   "J_R0": -0.562344511349996,
+   "J_rand": -0.8267000913619995,
+   "dV": 0.2006222506364187,
+   "dV_ci_welch": [
+    0.16138805778350795,
+    0.23985644348932944
+   ],
+   "dV_ci_boot": [
+    0.1825111409028371,
+    0.22251113255818689
+   ],
+   "ratio": 0.4314662708900473,
+   "ratio_ci_boot": [
+    0.4024106519102881,
+    0.45912728657145924
+   ],
+   "verdict": "PASS (dependency detected, ratio >= 0.10, CI excludes 0)"
+  },
+  "sensitivity_learned": {
+   "method": "learned",
+   "J_R1": -0.3803667227427165,
+   "J_R0": -0.562344511349996,
+   "J_rand": -0.8267000913619995,
+   "dV": 0.18197778860727948,
+   "dV_ci_welch": [
+    0.15875754366362163,
+    0.20519803355093733
+   ],
+   "dV_ci_boot": [
+    0.16837778687477106,
+    0.19557779033978778
+   ],
+   "ratio": 0.40771719392216077,
+   "ratio_ci_boot": [
+    0.38318960630259474,
+    0.43159074412498116
+   ],
+   "verdict": "PASS (dependency detected, ratio >= 0.10, CI excludes 0)"
+  },
+  "optimistic_max_over_families": {
+   "method": "obsshare",
+   "note": "selection on the same seeds (optimistic)"
+  },
+  "secondary_success": {
+   "R1": 0.9646666666666667,
+   "R0": 0.654,
+   "diff": 0.31066666666666665,
+   "ci_welch": [
+    0.19962608351953703,
+    0.42170724981379626
+   ]
+  },
+  "secondary_ep_len": {
+   "R1": 9.911999999999999,
+   "R0": 16.304666666666666,
+   "diff": -6.392666666666667,
+   "ci_welch": [
+    -7.4027713898643785,
+    -5.382561943468955
+   ]
+  },
+  "refc": {
+   "J": -0.3183889289697011,
+   "ci_t": [
+    -0.3435910839068293,
+    -0.2931867740325729
+   ],
+   "refc_minus_R1best": 0.04333333174387616,
+   "ci_welch": [
+    0.004126481155689747,
+    0.08254018233206256
+   ]
+  }
+ },
+ "retention_primary": {
+  "R3": 0.891116530744757,
+  "R5b4": 0.8536774675806946,
+  "R5b1": 0.9317125170280981
+ },
+ "retention_best_baseline_optimistic": {
+  "R3": [
+   "learned|TR-match|R3",
+   0.946330493287545
+  ],
+  "R5b4": [
+   "obsshare|TR-match|R5b4",
+   0.8536774675806946
+  ],
+  "R5b1": [
+   "learned|TR-ideal|R5b1",
+   0.9455367594829356
+  ]
+ },
+ "D0": {
+  "ours_ep_len_nocomm": 16.304666666666666,
+  "ours_ep_len_obsshare_R1": 9.911999999999999,
+  "ours_ep_len_learned_R1": 10.248666666666667,
+  "ic3net_paper": {
+   "IRIC": 16.5,
+   "IC": 16.4,
+   "CommNet": 9.1,
+   "IC3Net": 8.9
+  }
+ }
+}
+nocomm    R0   ->R0    n=3 ret=-0.5623 [-0.5874,-0.5373] succ=0.654 len=16.30 bits=0.0 age=nan plat=0.002054406536949993
+refc      R0   ->R0    n=3 ret=-0.3184 [-0.3436,-0.2932] succ=0.975 len=8.76 bits=0.0 age=nan plat=0.004730906751420794
+obsshare  R1   ->R1    n=3 ret=-0.3617 [-0.4090,-0.3145] succ=0.965 len=9.91 bits=15.0 age=1.00 plat=0.012673616409301758
+learned   R1   ->R1    n=3 ret=-0.3804 [-0.4062,-0.3545] succ=0.941 len=10.25 bits=15.0 age=1.00 plat=0.016145838631523968
+obsshare  R3   ->R3    n=3 ret=-0.3836 [-0.3918,-0.3753] succ=0.955 len=10.60 bits=15.0 age=1.36 plat=0.009418404764599264
+learned   R3   ->R3    n=3 ret=-0.3901 [-0.3956,-0.3847] succ=0.941 len=10.76 bits=15.0 age=1.36 plat=0.0016637676291996195
+obsshare  R5b4 ->R5b4  n=3 ret=-0.3911 [-0.4122,-0.3699] succ=0.946 len=11.08 bits=15.0 age=1.61 plat=-0.002734386258655186
+learned   R5b4 ->R5b4  n=3 ret=-0.4072 [-0.4242,-0.3903] succ=0.920 len=11.31 bits=15.0 age=1.62 plat=0.008940988116794168
+obsshare  R5b1 ->R5b1  n=3 ret=-0.3754 [-0.3865,-0.3644] succ=0.957 len=10.34 bits=15.0 age=1.28 plat=-0.0002025465170542029
+learned   R5b1 ->R5b1  n=3 ret=-0.3913 [-0.4059,-0.3768] succ=0.934 len=10.82 bits=15.0 age=1.28 plat=0.007045716047286987
+obsshare  R1   ->R3    n=3 ret=-0.3924 [-0.4095,-0.3753] succ=0.937 len=10.80 bits=15.0 age=1.36 plat=None
+learned   R1   ->R3    n=3 ret=-0.4020 [-0.4299,-0.3742] succ=0.937 len=10.99 bits=15.0 age=1.36 plat=None
+obsshare  R1   ->R5b4  n=3 ret=-0.4083 [-0.4138,-0.4028] succ=0.919 len=11.73 bits=15.0 age=1.65 plat=None
+learned   R1   ->R5b4  n=3 ret=-0.4291 [-0.4564,-0.4019] succ=0.884 len=12.07 bits=15.0 age=1.68 plat=None
+obsshare  R1   ->R5b1  n=3 ret=-0.3756 [-0.4024,-0.3488] succ=0.955 len=10.39 bits=15.0 age=1.28 plat=None
+learned   R1   ->R5b1  n=3 ret=-0.3903 [-0.4060,-0.3745] succ=0.944 len=10.71 bits=15.0 age=1.28 plat=None
+obsshare  R1   ->R0    n=3 ret=-0.7600 [-0.8472,-0.6729] succ=0.205 len=17.55 bits=15.0 age=nan plat=None
+learned   R1   ->R0    n=3 ret=-0.7475 [-0.8441,-0.6509] succ=0.246 len=17.23 bits=15.0 age=nan plat=None

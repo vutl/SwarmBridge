@@ -1,0 +1,5 @@
+2026-12-08 20:00:05 start timing_refc_R1_s100 args={'method': 'refc', 'regime': 'R1', 'seed': 100, 'steps': 60000, 'n_envs': 128, 'eval_every': 30000, 'B': 7, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'timing', 'threads': 1} code=f60fee2d49
+2026-12-08 20:00:05 eval env_steps=0 wall=0s ret=-0.8072 succ=0.016 len=19.98
+2026-12-08 20:00:11 eval env_steps=30326 wall=6s ret=-0.7947 succ=0.070 len=19.67
+2026-12-08 20:00:16 eval env_steps=60442 wall=11s ret=-0.7118 succ=0.141 len=19.09
+2026-12-08 20:00:16 DONE wall=11s sps=5607 final={"ret": -0.7237668037414551, "ret_se": 0.009505842816452536, "ep_len": 19.374, "ep_len_se": 0.09818109316007953, "success": 0.112, "success_se": 0.014117741364768125, "bits_total_per_agent_step": 0.0}

@@ -1,0 +1,10 @@
+2026-12-08 20:00:43 launcher start matrix=pilot steps=4000000 todo=4/4 procs=4
+2026-12-08 20:00:43 started pilot_nocomm_R0_s100 pid=10448
+2026-12-08 20:00:43 started pilot_obsshare_R1_s100 pid=10456
+2026-12-08 20:00:43 started pilot_learned_R1_s100 pid=21576
+2026-12-08 20:00:43 started pilot_refc_R0_s100 pid=3080
+2026-12-08 20:12:33 finished pilot_nocomm_R0_s100 rc=0 wall=710s
+2026-12-08 20:23:08 finished pilot_refc_R0_s100 rc=0 wall=1345s
+2026-12-08 20:24:38 finished pilot_obsshare_R1_s100 rc=0 wall=1435s
+2026-12-08 20:28:08 finished pilot_learned_R1_s100 rc=0 wall=1645s
+2026-12-08 20:28:08 ALL DONE

@@ -1,0 +1,62 @@
+2026-12-08 20:28:17 launcher start matrix=screen steps=4000000 todo=30/30 procs=6
+2026-12-08 20:28:17 started screen_nocomm_R0_s0 pid=14072
+2026-12-08 20:28:17 started screen_refc_R0_s0 pid=25132
+2026-12-08 20:28:17 started screen_learned_R1_s0 pid=24740
+2026-12-08 20:28:17 started screen_obsshare_R1_s0 pid=6308
+2026-12-08 20:28:17 started screen_learned_R3_s0 pid=21704
+2026-12-08 20:28:17 started screen_obsshare_R3_s0 pid=3416
+2026-12-08 20:39:52 finished screen_nocomm_R0_s0 rc=0 wall=695s
+2026-12-08 20:39:52 started screen_learned_R5b4_s0 pid=5072
+2026-12-08 20:48:42 finished screen_refc_R0_s0 rc=0 wall=1225s
+2026-12-08 20:48:42 started screen_obsshare_R5b4_s0 pid=24192
+2026-12-08 20:48:57 finished screen_obsshare_R3_s0 rc=0 wall=1240s
+2026-12-08 20:48:57 started screen_learned_R5b1_s0 pid=3540
+2026-12-08 20:50:17 finished screen_obsshare_R1_s0 rc=0 wall=1320s
+2026-12-08 20:50:17 started screen_obsshare_R5b1_s0 pid=5236
+2026-12-08 20:59:27 finished screen_learned_R3_s0 rc=0 wall=1870s
+2026-12-08 20:59:27 started screen_nocomm_R0_s1 pid=14544
+2026-12-08 21:03:12 finished screen_learned_R1_s0 rc=0 wall=2095s
+2026-12-08 21:03:12 started screen_refc_R0_s1 pid=23772
+2026-12-08 21:27:54 finished screen_learned_R5b4_s0 rc=0 wall=2883s
+2026-12-08 21:27:54 started screen_learned_R1_s1 pid=14104
+2026-12-08 21:28:34 finished screen_nocomm_R0_s1 rc=0 wall=1747s
+2026-12-08 21:28:34 started screen_obsshare_R1_s1 pid=26172
+2026-12-08 21:33:39 finished screen_obsshare_R5b4_s0 rc=0 wall=2698s
+2026-12-08 21:33:39 started screen_learned_R3_s1 pid=7340
+2026-12-08 21:37:14 finished screen_obsshare_R5b1_s0 rc=0 wall=2818s
+2026-12-08 21:37:14 started screen_obsshare_R3_s1 pid=27200
+2026-12-08 21:40:44 finished screen_refc_R0_s1 rc=0 wall=2252s
+2026-12-08 21:40:44 started screen_learned_R5b4_s1 pid=24808
+2026-12-08 21:41:24 finished screen_learned_R5b1_s0 rc=0 wall=3148s
+2026-12-08 21:41:24 started screen_obsshare_R5b4_s1 pid=27420
+2026-12-08 22:00:15 finished screen_obsshare_R1_s1 rc=0 wall=1900s
+2026-12-08 22:00:15 started screen_learned_R5b1_s1 pid=20488
+2026-12-08 22:06:05 finished screen_learned_R1_s1 rc=0 wall=2290s
+2026-12-08 22:06:05 started screen_obsshare_R5b1_s1 pid=11420
+2026-12-08 22:10:05 finished screen_obsshare_R3_s1 rc=0 wall=1970s
+2026-12-08 22:10:05 started screen_nocomm_R0_s2 pid=24956
+2026-12-08 22:10:10 finished screen_learned_R3_s1 rc=0 wall=2190s
+2026-12-08 22:10:10 started screen_refc_R0_s2 pid=5624
+2026-12-08 22:12:35 finished screen_obsshare_R5b4_s1 rc=0 wall=1870s
+2026-12-08 22:12:35 started screen_learned_R1_s2 pid=25972
+2026-12-08 22:18:35 finished screen_learned_R5b4_s1 rc=0 wall=2270s
+2026-12-08 22:18:35 started screen_obsshare_R1_s2 pid=27580
+2026-12-08 22:26:50 finished screen_nocomm_R0_s2 rc=0 wall=1005s
+2026-12-08 22:26:50 started screen_learned_R3_s2 pid=13408
+2026-12-08 22:38:00 finished screen_learned_R5b1_s1 rc=0 wall=2265s
+2026-12-08 22:38:00 started screen_obsshare_R3_s2 pid=12508
+2026-12-08 22:38:25 finished screen_refc_R0_s2 rc=0 wall=1695s
+2026-12-08 22:38:25 started screen_learned_R5b4_s2 pid=23976
+2026-12-08 22:38:35 finished screen_obsshare_R5b1_s1 rc=0 wall=1950s
+2026-12-08 22:38:35 started screen_obsshare_R5b4_s2 pid=19920
+2026-12-08 22:50:45 finished screen_obsshare_R1_s2 rc=0 wall=1930s
+2026-12-08 22:50:45 started screen_learned_R5b1_s2 pid=18564
+2026-12-08 22:51:40 finished screen_learned_R1_s2 rc=0 wall=2345s
+2026-12-08 22:51:40 started screen_obsshare_R5b1_s2 pid=9248
+2026-12-08 23:04:40 finished screen_learned_R3_s2 rc=0 wall=2270s
+2026-12-08 23:09:30 finished screen_obsshare_R5b4_s2 rc=0 wall=1855s
+2026-12-08 23:09:35 finished screen_obsshare_R3_s2 rc=0 wall=1895s
+2026-12-08 23:13:40 finished screen_learned_R5b4_s2 rc=0 wall=2115s
+2026-12-08 23:21:20 finished screen_obsshare_R5b1_s2 rc=0 wall=1780s
+2026-12-08 23:25:20 finished screen_learned_R5b1_s2 rc=0 wall=2075s
+2026-12-08 23:25:20 ALL DONE

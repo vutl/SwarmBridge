@@ -1,0 +1,5 @@
+2026-12-08 20:00:05 start timing_nocomm_R1_s100 args={'method': 'nocomm', 'regime': 'R1', 'seed': 100, 'steps': 60000, 'n_envs': 128, 'eval_every': 30000, 'B': 7, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'timing', 'threads': 1} code=f60fee2d49
+2026-12-08 20:00:05 eval env_steps=0 wall=0s ret=-0.7986 succ=0.016 len=19.98
+2026-12-08 20:00:11 eval env_steps=30299 wall=6s ret=-0.7870 succ=0.062 len=19.84
+2026-12-08 20:00:15 eval env_steps=60362 wall=10s ret=-0.7286 succ=0.156 len=18.93
+2026-12-08 20:00:15 DONE wall=10s sps=5968 final={"ret": -0.733500063419342, "ret_se": 0.009597613452668186, "ep_len": 19.19, "ep_len_se": 0.11709492920229202, "success": 0.12, "success_se": 0.014547276256845676, "bits_total_per_agent_step": 0.0}

@@ -1,0 +1,140 @@
+{
+ "run": "timing_obsshare_R1_s100",
+ "method": "obsshare",
+ "regime": "R1",
+ "seed": 100,
+ "args": {
+  "method": "obsshare",
+  "regime": "R1",
+  "seed": 100,
+  "steps": 60000,
+  "n_envs": 128,
+  "eval_every": 30000,
+  "B": 7,
+  "hid": 64,
+  "lr": 0.0007,
+  "ent": 0.01,
+  "tag": "timing",
+  "threads": 1
+ },
+ "code": "f60fee2d49",
+ "env_steps": 60453,
+ "iters": 24,
+ "wall_s": 13.389790773391724,
+ "sps": 4514.857701894236,
+ "curve": [
+  {
+   "env_steps": 0,
+   "wall": 0.1581408977508545,
+   "ret": -0.8157552480697632,
+   "success": 0.015625,
+   "ep_len": 19.8984375
+  },
+  {
+   "env_steps": 30372,
+   "wall": 6.9235734939575195,
+   "ret": -0.785286545753479,
+   "success": 0.078125,
+   "ep_len": 19.6875
+  },
+  {
+   "env_steps": 60453,
+   "wall": 13.389790773391724,
+   "ret": -0.7225261330604553,
+   "success": 0.1640625,
+   "ep_len": 19.1171875
+  }
+ ],
+ "final": {
+  "R0": {
+   "ret": -0.7805333733558655,
+   "ret_se": 0.01097729108238006,
+   "ep_len": 19.01,
+   "ep_len_se": 0.12811176858704668,
+   "success": 0.15,
+   "success_se": 0.0159847121351649,
+   "bits_total_per_agent_step": 15.0,
+   "bits_payload_per_agent_step": 7.0,
+   "bits_header_per_agent_step": 8.0,
+   "delivered_frac": 0.0,
+   "age_mean": NaN,
+   "age_p90": NaN,
+   "held_frac": 0.0
+  },
+  "R1": {
+   "ret": -0.7207000851631165,
+   "ret_se": 0.009922980012195817,
+   "ep_len": 19.052,
+   "ep_len_se": 0.12112776672482443,
+   "success": 0.162,
+   "success_se": 0.016494123566423557,
+   "bits_total_per_agent_step": 15.0,
+   "bits_payload_per_agent_step": 7.0,
+   "bits_header_per_agent_step": 8.0,
+   "delivered_frac": 1.0,
+   "age_mean": 1.0,
+   "age_p90": 1.0,
+   "held_frac": 0.9475120722233886
+  },
+  "R3": {
+   "ret": -0.7249000072479248,
+   "ret_se": 0.009877168997708895,
+   "ep_len": 19.022,
+   "ep_len_se": 0.12647142777753467,
+   "success": 0.156,
+   "success_se": 0.016243636028391108,
+   "bits_total_per_agent_step": 15.0,
+   "bits_payload_per_agent_step": 7.0,
+   "bits_header_per_agent_step": 8.0,
+   "delivered_frac": 0.7008286168756704,
+   "age_mean": 1.391223580703251,
+   "age_p90": 2.0,
+   "held_frac": 0.9244558931763222
+  },
+  "R5b4": {
+   "ret": -0.730933427810669,
+   "ret_se": 0.009962167008819363,
+   "ep_len": 19.112,
+   "ep_len_se": 0.11971455696906956,
+   "success": 0.152,
+   "success_se": 0.016071982367911835,
+   "bits_total_per_agent_step": 15.0,
+   "bits_payload_per_agent_step": 7.0,
+   "bits_header_per_agent_step": 8.0,
+   "delivered_frac": 0.6986712308598351,
+   "age_mean": 1.812631454799206,
+   "age_p90": 4.0,
+   "held_frac": 0.8872784986744803
+  },
+  "R5b1": {
+   "ret": -0.7263333797454834,
+   "ret_se": 0.009742842711922077,
+   "ep_len": 19.126,
+   "ep_len_se": 0.11644469388283407,
+   "success": 0.152,
+   "success_se": 0.016071982367911835,
+   "bits_total_per_agent_step": 15.0,
+   "bits_payload_per_agent_step": 7.0,
+   "bits_header_per_agent_step": 8.0,
+   "delivered_frac": 0.7002280333958586,
+   "age_mean": 1.294219977553311,
+   "age_p90": 2.0,
+   "held_frac": 0.9317159887064729
+  }
+ },
+ "train_regime_final": {
+  "ret": -0.7207000851631165,
+  "ret_se": 0.009922980012195817,
+  "ep_len": 19.052,
+  "ep_len_se": 0.12112776672482443,
+  "success": 0.162,
+  "success_se": 0.016494123566423557,
+  "bits_total_per_agent_step": 15.0,
+  "bits_payload_per_agent_step": 7.0,
+  "bits_header_per_agent_step": 8.0,
+  "delivered_frac": 1.0,
+  "age_mean": 1.0,
+  "age_p90": 1.0,
+  "held_frac": 0.9475120722233886
+ }
+}

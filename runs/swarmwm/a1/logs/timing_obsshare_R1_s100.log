@@ -1,0 +1,5 @@
+2026-12-08 20:00:05 start timing_obsshare_R1_s100 args={'method': 'obsshare', 'regime': 'R1', 'seed': 100, 'steps': 60000, 'n_envs': 128, 'eval_every': 30000, 'B': 7, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'timing', 'threads': 1} code=f60fee2d49
+2026-12-08 20:00:05 eval env_steps=0 wall=0s ret=-0.8158 succ=0.016 len=19.90
+2026-12-08 20:00:12 eval env_steps=30372 wall=7s ret=-0.7853 succ=0.078 len=19.69
+2026-12-08 20:00:18 eval env_steps=60453 wall=13s ret=-0.7225 succ=0.164 len=19.12
+2026-12-08 20:00:19 DONE wall=13s sps=4515 final={"ret": -0.7207000851631165, "ret_se": 0.009922980012195817, "ep_len": 19.052, "ep_len_se": 0.12112776672482443, "success": 0.162, "success_se": 0.016494123566423557, "bits_total_per_agent_step": 15.0, "bits_payload_per_agent_step": 7.0, "bits_header_per_agent_step": 8.0, "delivered_frac": 1.0, "age_mean": 1.0, "age_p90": 1.0, "held_frac": 0.9475120722233886}

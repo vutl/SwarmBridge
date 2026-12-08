@@ -1,0 +1,68 @@
+{
+ "run": "timing_nocomm_R1_s100",
+ "method": "nocomm",
+ "regime": "R1",
+ "seed": 100,
+ "args": {
+  "method": "nocomm",
+  "regime": "R1",
+  "seed": 100,
+  "steps": 60000,
+  "n_envs": 128,
+  "eval_every": 30000,
+  "B": 7,
+  "hid": 64,
+  "lr": 0.0007,
+  "ent": 0.01,
+  "tag": "timing",
+  "threads": 1
+ },
+ "code": "f60fee2d49",
+ "env_steps": 60362,
+ "iters": 24,
+ "wall_s": 10.11430811882019,
+ "sps": 5967.981130383151,
+ "curve": [
+  {
+   "env_steps": 0,
+   "wall": 0.12721014022827148,
+   "ret": -0.7985677719116211,
+   "success": 0.015625,
+   "ep_len": 19.984375
+  },
+  {
+   "env_steps": 30299,
+   "wall": 5.652406454086304,
+   "ret": -0.7869792580604553,
+   "success": 0.0625,
+   "ep_len": 19.84375
+  },
+  {
+   "env_steps": 60362,
+   "wall": 10.11330795288086,
+   "ret": -0.728645920753479,
+   "success": 0.15625,
+   "ep_len": 18.9296875
+  }
+ ],
+ "final": {
+  "R1": {
+   "ret": -0.733500063419342,
+   "ret_se": 0.009597613452668186,
+   "ep_len": 19.19,
+   "ep_len_se": 0.11709492920229202,
+   "success": 0.12,
+   "success_se": 0.014547276256845676,
+   "bits_total_per_agent_step": 0.0
+  }
+ },
+ "train_regime_final": {
+  "ret": -0.733500063419342,
+  "ret_se": 0.009597613452668186,
+  "ep_len": 19.19,
+  "ep_len_se": 0.11709492920229202,
+  "success": 0.12,
+  "success_se": 0.014547276256845676,
+  "bits_total_per_agent_step": 0.0
+ }
+}
