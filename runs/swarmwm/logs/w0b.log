@@ -1,0 +1,83 @@
+device cuda
+train scenes 120, reserved 20
+  dsets s0 epoch 0 nll 4.403
+  dsets s0 epoch 1 nll 3.681
+  dsets s0 epoch 2 nll 3.411
+  dsets s0 epoch 3 nll 3.250
+  dsets s0 epoch 4 nll 3.133
+  dsets s0 epoch 5 nll 3.045
+  dsets s0 epoch 6 nll 2.978
+  dsets s0 epoch 7 nll 2.948
+dsets_s0 params 49348 0.5s 1.25 cov 0.83->0.89 1.0s 1.64 cov 0.82->0.89 2.0s 2.54 cov 0.80->0.89 3.0s 3.59 cov 0.79->0.89 5.0s 6.35 cov 0.79->0.89 (47s)
+  dsets s1 epoch 0 nll 4.368
+  dsets s1 epoch 1 nll 3.688
+  dsets s1 epoch 2 nll 3.416
+  dsets s1 epoch 3 nll 3.254
+  dsets s1 epoch 4 nll 3.131
+  dsets s1 epoch 5 nll 3.049
+  dsets s1 epoch 6 nll 2.981
+  dsets s1 epoch 7 nll 2.951
+dsets_s1 params 49348 0.5s 1.25 cov 0.82->0.89 1.0s 1.64 cov 0.81->0.89 2.0s 2.53 cov 0.80->0.89 3.0s 3.57 cov 0.80->0.89 5.0s 6.34 cov 0.78->0.88 (44s)
+  gnn s0 epoch 0 nll 4.357
+  gnn s0 epoch 1 nll 3.605
+  gnn s0 epoch 2 nll 3.345
+  gnn s0 epoch 3 nll 3.193
+  gnn s0 epoch 4 nll 3.081
+  gnn s0 epoch 5 nll 2.986
+  gnn s0 epoch 6 nll 2.907
+  gnn s0 epoch 7 nll 2.866
+gnn_s0 params 103812 0.5s 1.23 cov 0.82->0.89 1.0s 1.60 cov 0.81->0.89 2.0s 2.44 cov 0.80->0.89 3.0s 3.42 cov 0.79->0.89 5.0s 6.02 cov 0.78->0.89 (53s)
+  gnn s1 epoch 0 nll 4.385
+  gnn s1 epoch 1 nll 3.612
+  gnn s1 epoch 2 nll 3.340
+  gnn s1 epoch 3 nll 3.186
+  gnn s1 epoch 4 nll 3.071
+  gnn s1 epoch 5 nll 2.982
+  gnn s1 epoch 6 nll 2.901
+  gnn s1 epoch 7 nll 2.861
+gnn_s1 params 103812 0.5s 1.23 cov 0.82->0.89 1.0s 1.60 cov 0.81->0.89 2.0s 2.44 cov 0.80->0.89 3.0s 3.40 cov 0.80->0.89 5.0s 6.00 cov 0.79->0.89 (53s)
+  objt s0 epoch 0 nll 4.200
+  objt s0 epoch 1 nll 3.610
+  objt s0 epoch 2 nll 3.378
+  objt s0 epoch 3 nll 3.227
+  objt s0 epoch 4 nll 3.105
+  objt s0 epoch 5 nll 2.989
+  objt s0 epoch 6 nll 2.884
+  objt s0 epoch 7 nll 2.824
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+objt_s0 params 79236 0.5s 1.21 cov 0.82->0.89 1.0s 1.57 cov 0.81->0.89 2.0s 2.37 cov 0.80->0.89 3.0s 3.30 cov 0.79->0.89 5.0s 5.78 cov 0.78->0.90 (74s)
+  objt s1 epoch 0 nll 4.246
+  objt s1 epoch 1 nll 3.610
+  objt s1 epoch 2 nll 3.373
+  objt s1 epoch 3 nll 3.218
+  objt s1 epoch 4 nll 3.091
+  objt s1 epoch 5 nll 2.984
+  objt s1 epoch 6 nll 2.879
+  objt s1 epoch 7 nll 2.823
+objt_s1 params 79236 0.5s 1.21 cov 0.82->0.89 1.0s 1.58 cov 0.81->0.89 2.0s 2.41 cov 0.80->0.89 3.0s 3.33 cov 0.79->0.89 5.0s 5.81 cov 0.79->0.90 (84s)
+  objt_s s0 epoch 0 nll 4.267
+  objt_s s0 epoch 1 nll 3.649
+  objt_s s0 epoch 2 nll 3.411
+  objt_s s0 epoch 3 nll 3.267
+  objt_s s0 epoch 4 nll 3.159
+  objt_s s0 epoch 5 nll 3.062
+  objt_s s0 epoch 6 nll 2.980
+  objt_s s0 epoch 7 nll 2.936
+objt_s_s0 params 42324 0.5s 1.24 cov 0.83->0.89 1.0s 1.62 cov 0.82->0.89 2.0s 2.48 cov 0.80->0.89 3.0s 3.46 cov 0.79->0.89 5.0s 6.03 cov 0.79->0.90 (138s)
+  objt_s s1 epoch 0 nll 4.285
+  objt_s s1 epoch 1 nll 3.659
+  objt_s s1 epoch 2 nll 3.416
+  objt_s s1 epoch 3 nll 3.275
+  objt_s s1 epoch 4 nll 3.161
+  objt_s s1 epoch 5 nll 3.072
+  objt_s s1 epoch 6 nll 2.988
+  objt_s s1 epoch 7 nll 2.946
+objt_s_s1 params 42324 0.5s 1.24 cov 0.83->0.89 1.0s 1.63 cov 0.82->0.89 2.0s 2.50 cov 0.81->0.89 3.0s 3.48 cov 0.80->0.89 5.0s 6.07 cov 0.79->0.89 (134s)
+dsets_s0 vs objt: 0.5s +0.04 [+0.02,+0.06] 1.0s +0.08 [+0.05,+0.11] 2.0s +0.17 [+0.13,+0.21] 3.0s +0.29 [+0.23,+0.36] 5.0s +0.56 [+0.42,+0.71]
+dsets_s1 vs objt: 0.5s +0.04 [+0.02,+0.05] 1.0s +0.07 [+0.04,+0.09] 2.0s +0.13 [+0.09,+0.16] 3.0s +0.24 [+0.19,+0.29] 5.0s +0.52 [+0.42,+0.63]
+gnn_s0 vs objt: 0.5s +0.02 [+0.01,+0.03] 1.0s +0.03 [+0.02,+0.05] 2.0s +0.07 [+0.04,+0.09] 3.0s +0.12 [+0.07,+0.16] 5.0s +0.24 [+0.12,+0.34]
+gnn_s1 vs objt: 0.5s +0.02 [+0.01,+0.03] 1.0s +0.02 [+0.01,+0.04] 2.0s +0.04 [+0.01,+0.06] 3.0s +0.07 [+0.03,+0.11] 5.0s +0.19 [+0.11,+0.26]
+objt_s_s0 vs objt: 0.5s +0.03 [+0.02,+0.05] 1.0s +0.06 [+0.04,+0.08] 2.0s +0.11 [+0.09,+0.14] 3.0s +0.16 [+0.12,+0.21] 5.0s +0.25 [+0.15,+0.36]
+objt_s_s1 vs objt: 0.5s +0.03 [+0.02,+0.04] 1.0s +0.05 [+0.02,+0.07] 2.0s +0.09 [+0.05,+0.13] 3.0s +0.14 [+0.09,+0.20] 5.0s +0.26 [+0.17,+0.37]
+exit 0

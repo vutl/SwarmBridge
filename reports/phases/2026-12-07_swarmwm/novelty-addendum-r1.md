@@ -18,7 +18,21 @@ Who read what:
 - **Read in four delegated reading passes, each with the same tag rules:** all other entries. These carry †.
 - **Spot-checks of † entries against the source text:** Ornee & Sun Whittle (model assumptions), CoBEVFlow and SyncNet
   (latency model and training), CDCMA (message content and delay model).
-- **PDFs** are in the session scratchpad only.
+- **PDFs during the R1 reading pass** were kept in the session scratchpad. The 08/12 library follow-up brought
+  copies into [pdf/world-models](../../../pdf/world-models/) and recorded their sources and checksums in
+  [manifest.json](../../../pdf/world-models/manifest.json). The reading tags below describe the original pass.
+
+The library now includes the [Sun, Dán, Gross & Cao author manuscript](<../../../pdf/world-models/Sun Dan Gross Cao - AoI-Based Optimal Transmission Scheduling for Multiprocess Remote Estimation.pdf>),
+the [Spaan, Oliehoek & Vlassis ICAPS paper](<../../../pdf/world-models/Spaan Oliehoek Vlassis - Multiagent Planning with Stochastic Communication Delays.pdf>),
+and the [MAMBA preprint with appendix](<../../../pdf/world-models/MAMBA - arXiv version with appendix.pdf>).
+The Sun manuscript's Definition 1 (PDF p. 5) specifies the greedy rule as selecting the sensor with the
+highest instantaneous error cost. Its Theorem 1 separates sensor selection from the waiting-time policy
+under the paper's model.
+
+[DRL-DCMPC](https://doi.org/10.1109/ACCESS.2026.3693737) is open access, but IEEE blocked the automated PDF
+downloads. The exact [Roth et al. AAMAS 2005 paper](https://doi.org/10.1145/1082473.1082593) is also still
+missing as a local PDF. A [related 2005 full text by the same authors](<../../../pdf/world-models/Roth Simmons Veloso - Decentralized Communication Strategies for Coordinated Multi-Agent Policies.pdf>)
+is available locally under its own title.
 
 ---
 
@@ -272,7 +286,11 @@ systems combination (O3), which on its own would read as incremental.
 
 **Reads still owed before any claim:**
 - Sun-Dán-Gross-Cao full text;
-- DRL-DCMPC full text;
+- DRL-DCMPC full text: **retried 08/12, still blocked** (IEEE refuses automated downloads); abstract re-read verbatim,
+  see [novelty-reads-r2.md](novelty-reads-r2.md) §2; needs a manual download;
+- **Done 08/12 in [novelty-reads-r2.md](novelty-reads-r2.md):** DHD (Drones Help Drones, F), Spaan, Oliehoek &
+  Vlassis 2008 (F), Roth, Simmons & Veloso 2005 (algorithm read in two same-author full texts; exact AAMAS PDF still
+  missing);
 - LRCP;
 - quantised estimation / rate–cost with delay (Kostina–Hassibi; zero-delay coding);
 - Bar-Shalom & Chen out-of-sequence track fusion primaries;

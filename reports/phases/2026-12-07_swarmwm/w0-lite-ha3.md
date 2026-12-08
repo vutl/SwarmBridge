@@ -358,3 +358,51 @@ Seed 1 reproduces seed 0 within 0.05 m on all pairs and within 0.12 m on the mis
   (ii) decisions (what to send, when, to whom) that change task outcomes.
 - Prediction accuracy on shared objects does not provide it. This supports running the A1-0 communication-dependency
   screen on benchmark tasks before building any new architecture.
+
+## 7. W0 round 2 (review of 4d9add81): matched relational controls and calibration on reserved scenes
+
+**Setup.**
+- Code `w0/train_w0b.py`; results `runs/swarmwm/w0/w0b_results.json`; GPU; 2 seeds.
+- Training uses 120 of the 140 train scenes. 20 scenes (every 7th scene id) are reserved *before* training and are
+  used only to fit calibration.
+- Same inputs, loss and recipe as OBJ-T (section 2).
+- The OBJ-T numbers in this section are retrained on 120 scenes, so they are slightly worse than the 140-scene run in
+  section 3.
+
+**Relational controls.** Mean error (m) and difference vs KF; difference vs OBJ-T of the same seed with
+scene-bootstrap 95% CI.
+
+| Model (params) | 1 s | 3 s | 5 s | vs OBJ-T at 5 s (s0 / s1) |
+|---|---|---|---|---|
+| OBJ-T attention, d 64 (79k) | 1.57 (−1.06) | 3.30 (−2.06) | **5.78 (−3.05)** | — |
+| OBJ-T attention, d 40 (42k) | 1.62 (−1.00) | 3.46 (−1.89) | 6.03 (−2.80) | +0.25 [+0.15, +0.36] / +0.26 [+0.17, +0.37] |
+| GNN, 2 rounds ego↔neighbour message passing (104k) | 1.60 (−1.02) | 3.42 (−1.94) | 6.02 (−2.81) | +0.24 [+0.12, +0.34] / +0.19 [+0.11, +0.26] |
+| Deep Sets, mean+max pooling (49k) | 1.64 (−0.98) | 3.59 (−1.77) | 6.35 (−2.49) | +0.56 [+0.42, +0.71] / +0.52 [+0.42, +0.63] |
+| (section 3) GRU, no neighbours, 140 scenes | 1.93 | 4.23 | 7.42 | — |
+
+- **Every permutation-invariant set model that sees the neighbours is far better than the GRU.** The neighbour
+  information is the main effect, as section 3.5 found.
+- **Attention is the best aggregator at every horizon.**
+  - It beats a GNN with more parameters by 0.19–0.24 m at 5 s.
+  - At matched size (42k vs 49k) it beats Deep Sets by about 0.3 m at 5 s.
+  - The differences are significant in both seeds, but small next to the neighbour effect (≈ 1.4 m over the GRU at
+    5 s).
+- So "relational context helps" is established; "attention is necessary" is not. A GNN gets 92% of the OBJ-T gain over
+  KF at 5 s.
+
+**Calibration** (OBJ-T s0). One multiplicative factor on the Laplace scale per horizon bin, fitted on the 20 reserved
+train scenes: 1.20 / 1.25 / 1.33 / 1.40 / 1.54 for 0.5–5 s. 90% interval coverage on val, raw → calibrated:
+
+| Subset | 0.5 s | 1 s | 2 s | 3 s | 5 s |
+|---|---|---|---|---|---|
+| all | 0.82 → 0.89 | 0.81 → 0.89 | 0.80 → 0.89 | 0.79 → 0.89 | 0.78 → 0.90 |
+| missed detection | 0.83 → 0.89 | 0.83 → 0.90 | 0.82 → 0.90 | 0.81 → 0.89 | 0.81 → 0.91 |
+| young track | 0.84 → 0.91 | 0.83 → 0.91 | 0.83 → 0.91 | 0.81 → 0.91 | 0.79 → 0.90 |
+| turning (n = 1.3k at 1 s, 33k at 5 s) | 0.19 → 0.26 (n = 47) | 0.52 → 0.66 | 0.58 → 0.71 | 0.61 → 0.75 | 0.64 → 0.80 |
+
+- A per-horizon scale, fitted on scenes never used for training, gives nominal coverage overall, on missed detections
+  and on young tracks. The other models give the same picture (`w0b_results.json`).
+- **Turning vehicles stay badly under-covered** (0.66–0.80). The predictive distribution is too narrow or unimodal
+  exactly where the future is multimodal. A turn-conditional scale or a 2–3 component mixture head is the next step;
+  a stochastic RSSM is not needed for this.
+- Not done: calibration in an unseen town (the town of each scene has not been checked yet).
