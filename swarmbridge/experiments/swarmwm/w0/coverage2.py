@@ -424,6 +424,11 @@ def default_arms():
     return arms
 
 
+DEFAULT_ARMS = default_arms
+EXTRA_CONTRASTS = []          # set by importing modules (e.g. iswm.py)
+POST_HOOK = None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("det_root"); ap.add_argument("timebase"); ap.add_argument("gt_npz"); ap.add_argument("v1root")
@@ -431,7 +436,7 @@ def main():
     ap.add_argument("--max_scenes", type=int, default=0); ap.add_argument("--procs", type=int, default=3)
     ap.add_argument("--arms", nargs="+", default=None)
     a = ap.parse_args()
-    arms = a.arms or default_arms()
+    arms = a.arms or DEFAULT_ARMS()
     tb = json.load(open(a.timebase))
     scenes = {s["token"]: s for s in json.load(open(f"{a.v1root}/v1.0-trainval/scene.json"))}
     samples = {s["token"]: s for s in json.load(open(f"{a.v1root}/v1.0-trainval/sample.json"))}
@@ -523,6 +528,7 @@ def main():
             b = f"S-CV-CV-{pol}-{d}"
             contrasts += [(f"S-OBJT-CV-{pol}-{d}", b), (f"S-CV-OBJT-{pol}-{d}", b), (f"S-OBJT-OBJT-{pol}-{d}", b),
                           (f"S-OBJT-OBJT-{pol}-{d}", "O-OBJT")]
+    contrasts += EXTRA_CONTRASTS
     contrasts += [("S-OBJT-OBJT-full-rd", "S-OBJT-OBJT-full-rd-naive"), ("S-OBJT-OBJT-full-d1", "S-OBJT-OBJT-full-d1-nn"),
                   ("S-OBJT-OBJT-et1-d1", "S-OBJT-OBJT-full-d1"), ("S-OBJT-OBJT-et3-d1", "S-OBJT-OBJT-full-d1")]
     res["contrasts"] = {}
@@ -548,6 +554,8 @@ def main():
                       "interaction": g(k["OBJTOBJT"], key) - g(k["OBJTCV"], key) - g(k["CVOBJT"], key) + g(k["CVCV"], key),
                       "kbit_s": {c: k[c]["kbit_per_rx_s"] for c in k}}
                 for key in ("AP", "G2", "G3", "G4")}
+    if POST_HOOK is not None:
+        POST_HOOK(res=res, arms=arms, order=order, boots=boots, stat=stat, summ=summ_cache)
     json.dump(res, open(a.out, "w"), indent=1, default=float)
     print("done", flush=True)
 
