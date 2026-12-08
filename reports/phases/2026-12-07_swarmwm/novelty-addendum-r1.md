@@ -65,6 +65,8 @@ is available locally under its own title.
 | Sun & Pappas, arXiv 2609.07563 (MobiHoc 2026), 2612.03916 † | M | Multiple Markov sources observed by K **overlapping** sensors on a TDMA uplink; joint source-sensor choice; task-weighted asymmetric cost. Delay is fixed d_k ∈ {0,1}, Bernoulli loss. **Overlap is covered, random multi-slot delay is not.** |
 | **DRL-DCMPC**, Liu, Xie, Wang, "Trajectory Planning and Tracking for Multi-UAV Target Tracking With DRL and Distributed Cognitive MPC", IEEE Access 2026 (CC BY) † | **A** (full-text fetch blocked in the delegated pass; open access, so it can be read later) | **Architecture:** 5 UAVs, ADMM distributed MPC. Belief-space target estimation with **covariance-intersection fusion under asynchronous links**. **Event-triggered** communication bounds bandwidth (8.2 kbps per UAV) under packet loss. SAC only meta-tunes the weights and trigger thresholds.<br>**Viewpoint objective:** visibility, uncertainty and communication.<br>**Not covered:** no learned world model; delay model unknown from the abstract. |
 
+Note 08/12: the DRL-DCMPC row above is superseded by a full-text read (single target, CI with adaptive ω, fixed 80 ms latency without time alignment, sender-local trigger, no link term in the MPC); see [novelty-reads-r2.md](novelty-reads-r2.md) §2.
+
 ### 1c. H-A3 prior art (delay-robust predictive content)
 
 | Paper | Tag | Exact detail that matters |
@@ -286,11 +288,13 @@ systems combination (O3), which on its own would read as incremental.
 
 **Reads still owed before any claim:**
 - Sun-Dán-Gross-Cao full text;
-- DRL-DCMPC full text: **retried 08/12, still blocked** (IEEE refuses automated downloads); abstract re-read verbatim,
-  see [novelty-reads-r2.md](novelty-reads-r2.md) §2; needs a manual download;
-- **Done 08/12 in [novelty-reads-r2.md](novelty-reads-r2.md):** DHD (Drones Help Drones, F), Spaan, Oliehoek &
-  Vlassis 2008 (F), Roth, Simmons & Veloso 2005 (algorithm read in two same-author full texts; exact AAMAS PDF still
-  missing);
+- **Done 08/12 in [novelty-reads-r2.md](novelty-reads-r2.md):**
+  - DRL-DCMPC full text (F, from the user-supplied PDF);
+  - DHD (Drones Help Drones, F);
+  - Spaan, Oliehoek & Vlassis 2008 (F);
+  - Roth, Simmons & Veloso 2005: DEC-COMM read in two same-author full texts. The local PDF is the 2005 chapter
+    "Decentralized Communication Strategies...", not the AAMAS paper. The exact AAMAS PDF is still missing (low
+    priority);
 - LRCP;
 - quantised estimation / rate–cost with delay (Kostina–Hassibi; zero-delay coding);
 - Bar-Shalom & Chen out-of-sequence track fusion primaries;
