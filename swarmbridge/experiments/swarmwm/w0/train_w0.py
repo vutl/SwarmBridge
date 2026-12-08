@@ -6,7 +6,7 @@ offsets from the current KF position. Learned models predict a RESIDUAL over the
 (zero output = KF) and a per-axis Laplace scale (robust to residual label noise).
 
 Arms: hold (current KF position), KF-CV, CA and CT (constant acceleration / constant turn from the last detected
-points), MLP, GRU (history sequence), OBJ-T (small Transformer over the ego and its K nearest tracks).
+points), LIN (matched linear control, same loss), MLP, GRU (history sequence), OBJ-T (small Transformer over the ego and its K nearest tracks).
 Train on train-scene tracks, select nothing on val (fixed epochs), evaluate on val. Metrics per horizon bin
 (0.5 / 1 / 2 / 3 / 5 s +- 25 %): mean / median / p90 / p99 error, Laplace NLL, 90 % interval coverage; subsets:
 manoeuvring (future GT path turns > 20 deg), missed detection at t or t-1, young tracks (age <= 3). Differences vs KF
@@ -93,6 +93,16 @@ def dfeat(dt):
     return torch.stack([dt, dt ** 2 / 5, torch.log(dt + 0.1)], -1)
 
 
+class Lin(nn.Module):
+    """matched LINEAR control: same inputs, same Laplace loss, linear in [F, F*Delta, Delta features]."""
+    def __init__(self, nin):
+        super().__init__()
+        self.f = nn.Linear(2 * nin + 3, 4)
+
+    def forward(self, F, NB, dt):
+        return self.f(torch.cat([F, F * dt[:, None], dfeat(dt)], -1))
+
+
 class MLP(nn.Module):
     def __init__(self, nin, h=128):
         super().__init__()
@@ -130,8 +140,25 @@ class ObjT(nn.Module):
         return self.head(torch.cat([z, dfeat(dt)], -1))
 
 
+class ObjT0(ObjT):
+    """ablation: OBJ-T with every neighbour token masked (ego token only) -> architecture without neighbour info."""
+    def forward(self, F, NB, dt):
+        return super().forward(F, NB * 0.0, dt)
+
+
+class MLPnb(nn.Module):
+    """ablation: MLP given the flattened neighbour features (neighbour info without attention)."""
+    def __init__(self, nin, h=128):
+        super().__init__()
+        self.f = nn.Sequential(nn.Linear(nin + 8 * 5 + 3, h), nn.GELU(), nn.Linear(h, h), nn.GELU(), nn.Linear(h, 4))
+
+    def forward(self, F, NB, dt):
+        return self.f(torch.cat([F, NB.flatten(1), dfeat(dt)], -1))
+
+
 def make(arm, nin):
-    return {"mlp": lambda: MLP(nin), "gru": lambda: GRUm(), "objt": lambda: ObjT(nin)}[arm]()
+    return {"lin": lambda: Lin(nin), "mlp": lambda: MLP(nin), "gru": lambda: GRUm(), "objt": lambda: ObjT(nin),
+            "objt0": lambda: ObjT0(nin), "mlpnb": lambda: MLPnb(nin)}[arm]()
 
 
 def laplace_nll(y, mu, logb):

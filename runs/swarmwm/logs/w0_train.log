@@ -1,0 +1,79 @@
+2026-12-08T13:02:53+09:00 start
+hold: 0s
+kf: 0s
+ca: 15s
+ct: 19s
+  mlp s0 epoch 0 nll 4.330
+  mlp s0 epoch 1 nll 3.896
+  mlp s0 epoch 2 nll 3.739
+  mlp s0 epoch 3 nll 3.676
+  mlp s0 epoch 4 nll 3.634
+  mlp s0 epoch 5 nll 3.600
+  mlp s0 epoch 6 nll 3.578
+  mlp s0 epoch 7 nll 3.561
+mlp s0: 217s
+  mlp s1 epoch 0 nll 4.335
+  mlp s1 epoch 1 nll 3.900
+  mlp s1 epoch 2 nll 3.732
+  mlp s1 epoch 3 nll 3.677
+  mlp s1 epoch 4 nll 3.641
+  mlp s1 epoch 5 nll 3.608
+  mlp s1 epoch 6 nll 3.582
+  mlp s1 epoch 7 nll 3.572
+mlp s1: 70s
+  gru s0 epoch 0 nll 4.382
+  gru s0 epoch 1 nll 3.852
+  gru s0 epoch 2 nll 3.646
+  gru s0 epoch 3 nll 3.580
+  gru s0 epoch 4 nll 3.527
+  gru s0 epoch 5 nll 3.486
+  gru s0 epoch 6 nll 3.460
+  gru s0 epoch 7 nll 3.442
+gru s0: 164s
+  gru s1 epoch 0 nll 4.391
+  gru s1 epoch 1 nll 3.842
+  gru s1 epoch 2 nll 3.643
+  gru s1 epoch 3 nll 3.579
+  gru s1 epoch 4 nll 3.528
+  gru s1 epoch 5 nll 3.488
+  gru s1 epoch 6 nll 3.458
+  gru s1 epoch 7 nll 3.444
+gru s1: 1325s
+  objt s0 epoch 0 nll 4.164
+  objt s0 epoch 1 nll 3.578
+  objt s0 epoch 2 nll 3.346
+  objt s0 epoch 3 nll 3.201
+  objt s0 epoch 4 nll 3.079
+  objt s0 epoch 5 nll 2.962
+  objt s0 epoch 6 nll 2.865
+  objt s0 epoch 7 nll 2.806
+objt s0: 545s
+  objt s1 epoch 0 nll 4.201
+  objt s1 epoch 1 nll 3.577
+  objt s1 epoch 2 nll 3.342
+  objt s1 epoch 3 nll 3.199
+  objt s1 epoch 4 nll 3.080
+  objt s1 epoch 5 nll 2.968
+  objt s1 epoch 6 nll 2.868
+  objt s1 epoch 7 nll 2.810
+objt s1: 246s
+hold       0.5s 2.23/3.85 1.0s 3.68/6.21 2.0s 7.02/11.58 3.0s 10.69/16.86 5.0s 18.67/27.63
+kf         0.5s 1.84/4.13 1.0s 2.62/5.88 2.0s 4.02/8.72 3.0s 5.36/11.57 5.0s 8.84/19.13
+ca         0.5s 3.06/7.33 1.0s 8.79/21.78 2.0s 23.53/61.02 3.0s 31.18/76.16 5.0s 42.02/95.59
+ct         0.5s 1.85/4.11 1.0s 2.72/5.84 2.0s 4.68/8.99 3.0s 6.98/13.29 5.0s 12.94/25.01
+mlp_s0     0.5s 1.44/3.36 1.0s 1.99/4.68 2.0s 3.19/7.37 3.0s 4.53/10.47 5.0s 7.93/18.05
+mlp_s1     0.5s 1.44/3.35 1.0s 2.00/4.65 2.0s 3.19/7.35 3.0s 4.54/10.45 5.0s 7.96/18.05
+gru_s0     0.5s 1.40/3.30 1.0s 1.93/4.62 2.0s 3.00/7.24 3.0s 4.23/10.17 5.0s 7.42/17.27
+gru_s1     0.5s 1.40/3.30 1.0s 1.93/4.63 2.0s 3.00/7.25 3.0s 4.23/10.16 5.0s 7.40/17.23
+objt_s0    0.5s 1.20/2.67 1.0s 1.55/3.57 2.0s 2.34/5.65 3.0s 3.24/7.94 5.0s 5.60/13.96
+objt_s1    0.5s 1.20/2.64 1.0s 1.54/3.50 2.0s 2.33/5.53 3.0s 3.24/7.83 5.0s 5.61/13.95
+hold       vs kf mean err diff [CI]: 0.5s +0.39[+0.20,+0.67] 1.0s +1.06[+0.64,+1.61] 2.0s +3.00[+2.20,+3.93] 3.0s +5.33[+4.42,+6.28] 5.0s +9.84[+8.59,+11.49]
+ca         vs kf mean err diff [CI]: 0.5s +1.22[+0.65,+1.56] 1.0s +6.17[+3.55,+7.82] 2.0s +19.51[+11.33,+26.51] 3.0s +25.82[+17.60,+34.93] 5.0s +33.19[+23.69,+41.90]
+ct         vs kf mean err diff [CI]: 0.5s +0.01[+0.00,+0.01] 1.0s +0.10[+0.08,+0.12] 2.0s +0.66[+0.52,+0.79] 3.0s +1.62[+1.27,+1.96] 5.0s +4.10[+3.24,+4.94]
+mlp_s0     vs kf mean err diff [CI]: 0.5s -0.40[-0.50,-0.29] 1.0s -0.63[-0.79,-0.45] 2.0s -0.84[-1.08,-0.60] 3.0s -0.82[-0.99,-0.68] 5.0s -0.90[-1.00,-0.78]
+mlp_s1     vs kf mean err diff [CI]: 0.5s -0.40[-0.50,-0.29] 1.0s -0.63[-0.79,-0.45] 2.0s -0.83[-1.07,-0.60] 3.0s -0.81[-0.99,-0.67] 5.0s -0.88[-0.98,-0.75]
+gru_s0     vs kf mean err diff [CI]: 0.5s -0.44[-0.54,-0.33] 1.0s -0.70[-0.86,-0.51] 2.0s -1.02[-1.28,-0.76] 3.0s -1.12[-1.33,-0.95] 5.0s -1.41[-1.58,-1.23]
+gru_s1     vs kf mean err diff [CI]: 0.5s -0.44[-0.54,-0.33] 1.0s -0.70[-0.86,-0.51] 2.0s -1.02[-1.29,-0.77] 3.0s -1.13[-1.33,-0.96] 5.0s -1.44[-1.62,-1.25]
+objt_s0    vs kf mean err diff [CI]: 0.5s -0.64[-0.75,-0.48] 1.0s -1.07[-1.28,-0.79] 2.0s -1.68[-2.03,-1.33] 3.0s -2.11[-2.39,-1.87] 5.0s -3.23[-3.42,-3.00]
+objt_s1    vs kf mean err diff [CI]: 0.5s -0.65[-0.76,-0.48] 1.0s -1.08[-1.29,-0.80] 2.0s -1.69[-2.03,-1.33] 3.0s -2.11[-2.39,-1.87] 5.0s -3.23[-3.42,-2.99]
+2026-12-08T13:46:30+09:00 exit 0
