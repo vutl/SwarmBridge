@@ -178,11 +178,13 @@ class Planner(Base):
     """
 
     def __init__(self, mode="joint", steps=(1, 2, 2, 3, 3, 4, 5, 6, 8, 10), gamma=0.98, passes=2,
-                 cell=80.0, sig_lost=50.0, n_goal=6):
+                 cell=80.0, sig_lost=50.0, n_goal=6, pred=None):
         assert mode in ("joint", "percep", "priv")
         self.mode = mode
-        self.name = mode
-        self.privileged = mode == "priv"
+        self.name = mode if pred is None else f"{mode}_{pred.name}"
+        # C1: optional target predictor (predictors.py); None = the C0 CV extrapolation
+        self.pred = pred
+        self.privileged = mode == "priv" or bool(getattr(pred, "needs_future", False))
         self.steps = np.array(steps, int)
         self.H, self.gamma, self.passes = len(steps), gamma, passes
         self.tend = np.cumsum(self.steps)                      # sim steps ahead at macro ends
@@ -190,6 +192,8 @@ class Planner(Base):
 
     def reset(self, st):
         super().reset(st)
+        if self.pred is not None:
+            self.pred.reset(st)
         p = self.p
         ang = np.arange(8) * np.pi / 4
         self.dirs = np.stack([np.cos(ang), np.sin(ang)], -1)
@@ -283,7 +287,7 @@ class Planner(Base):
         far = p.v_max * self.tend[-1] * 2
         goals, speeds = [], []
         val = stale[-1] * located                              # value of refreshing target j
-        hot = self.cells[np.argmax(self.w)] if not self.privileged else None
+        hot = self.cells[np.argmax(self.w)] if self.mode != "priv" else None
         mid = tgt[min(len(tgt) - 1, self.H // 2)]              # predicted positions mid-horizon
         for i in range(Nu):
             pos = ob.uav_pos[i]
@@ -331,12 +335,14 @@ class Planner(Base):
             ob, fut = ob_in.obs, ob_in.future_tgt
         else:
             ob, fut = ob_in, None
+        if self.mode != "priv":
             self._update_grid(ob.uav_pos)
+        samples = None
         Nu, Nt, H = p.n_uav, p.n_tgt, self.H
         tau = self.tend                                         # sim steps ahead
 
         # ---- target predictions and stale errors (H, Nt)
-        if self.privileged:
+        if self.mode == "priv":
             tgt = fut[np.minimum(tau, len(fut) - 1)]
             located = np.ones(Nt, bool)
             ext = ob.rx_m[None, :, :2] + tau[:, None, None] * p.dt * ob.rx_m[None, :, 2:]
@@ -351,7 +357,11 @@ class Planner(Base):
             bstd = all_std[best, np.arange(Nt)]
             bm = all_m[best, np.arange(Nt)]
             located = bstd < self.sig_lost
-            tgt = np.clip(bm[None, :, :2] + tau[:, None, None] * p.dt * bm[None, :, 2:], 0, p.L)
+            if self.pred is None:
+                tgt = np.clip(bm[None, :, :2] + tau[:, None, None] * p.dt * bm[None, :, 2:], 0, p.L)
+            else:
+                bP = np.concatenate([ob.loc_P, ob.rx_P[None]], 0)[best, np.arange(Nt)]
+                tgt, samples, located = self.pred.predict(ob, fut, bm, bP, located, tau)
             if self.mode == "joint":
                 P0, has0 = ob.rx_P, ob.rx_has
             else:
@@ -369,9 +379,15 @@ class Planner(Base):
         R, V0, E = self._rollouts(ob.uav_pos, goals, speeds)       # (Nu,A,H,2), (Nu,A,2), (Nu,A)
         A = speeds.shape[1]
         energy = p.lam_E * E / Nu
-        d = np.linalg.norm(R[:, :, :, None, :] - tgt[None, None], axis=-1)   # (Nu,A,H,Nt)
-        clear = los_clear(R[:, :, :, None, :], tgt[None, None], self.st.obs_c, self.st.obs_r)
-        pdet = p_detect(p, d, clear) * located[None, None, None, :]
+        if samples is None:
+            d = np.linalg.norm(R[:, :, :, None, :] - tgt[None, None], axis=-1)   # (Nu,A,H,Nt)
+            clear = los_clear(R[:, :, :, None, :], tgt[None, None], self.st.obs_c, self.st.obs_r)
+            pdet = p_detect(p, d, clear) * located[None, None, None, :]
+        else:  # C1-2/3: detection probability averaged over predicted samples (M,H,Nt,2)
+            Sm = np.moveaxis(samples, 0, 2)                    # (H,Nt,M,2)
+            d = np.linalg.norm(R[:, :, :, None, None, :] - Sm[None, None], axis=-1)
+            clear = los_clear(R[:, :, :, None, None, :], Sm[None, None], self.st.obs_c, self.st.obs_r)
+            pdet = p_detect(p, d, clear).mean(-1) * located[None, None, None, :]
         ncap = np.minimum(1.0, p.k_msg / np.maximum(pdet.sum(-1, keepdims=True), 1e-9))
         pl = np.ones(R.shape[:3]) if self.mode == "percep" else p_link(p, R)  # (Nu,A,H)
         Sh = self.steps[None, None, :, None]

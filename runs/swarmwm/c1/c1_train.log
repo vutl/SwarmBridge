@@ -1,0 +1,29 @@
+data: train 321061, val 82077, 217 s
+epoch 0 val mse 0.33548
+epoch 1 val mse 0.32969
+epoch 2 val mse 0.33143
+epoch 3 val mse 0.33255
+epoch 4 val mse 0.33253
+epoch 5 val mse 0.33413
+epoch 6 val mse 0.33644
+epoch 7 val mse 0.33835
+epoch 8 val mse 0.34060
+epoch 9 val mse 0.34262
+epoch 10 val mse 0.34401
+epoch 11 val mse 0.34726
+epoch 12 val mse 0.34690
+epoch 13 val mse 0.34898
+epoch 14 val mse 0.35127
+epoch 15 val mse 0.35322
+epoch 16 val mse 0.35187
+epoch 17 val mse 0.35303
+epoch 18 val mse 0.35194
+epoch 19 val mse 0.35258
+epoch 20 val mse 0.35295
+epoch 21 val mse 0.35248
+epoch 22 val mse 0.35344
+epoch 23 val mse 0.35297
+epoch 24 val mse 0.35321
+selected epoch 1 (val mse 0.32969)
+{"cv": [19.37, 26.42, 34.66, 48.4, 63.14, 83.65, 109.84, 141.21, 182.23, 230.76], "ou_mean": [18.86, 25.35, 32.65, 44.34, 56.25, 71.86, 90.29, 110.66, 134.89, 160.8], "mlp": [17.74, 23.61, 30.41, 41.16, 52.13, 66.51, 83.42, 102.24, 124.78, 149.02]}
+done 256 s

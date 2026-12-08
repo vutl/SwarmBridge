@@ -213,6 +213,66 @@ def test_comm_greedy_respects_cap():
     assert cnt.max() <= P_SMALL.k_msg and len(set(msgs)) == len(msgs)
 
 
+# ------------------------------------------------------------------ C1 predictors
+def test_ou_mean_matches_monte_carlo():
+    from sim import target_step
+    from predictors import ou_mean_positions, ou_mean_velocity
+    p = replace(P_SMALL, L=1e7, tgt_speed=5.0, tgt_rho=0.95)
+    N, K = 20000, 44
+    rng = np.random.default_rng(0)
+    pos = np.tile([5e6, 5e6], (N, 1)).astype(float)
+    v0 = np.array([3.0, -2.0])
+    vel = np.tile(v0, (N, 1))
+    ks = np.array([1, 3, 5, 8, 11, 15, 20, 26, 34, 44])
+    mc_pos, mc_vel = {}, {}
+    for t in range(1, K + 1):
+        pos, vel = target_step(pos, vel, rng.standard_normal((N, 2)), p, np.zeros((0, 2)), np.zeros(0))
+        if t in ks:
+            mc_pos[t], mc_vel[t] = pos.copy(), vel.copy()
+    mean_pos = ou_mean_positions(np.array([5e6, 5e6]), v0, p.tgt_rho, p.dt, ks)
+    mean_vel = ou_mean_velocity(v0, p.tgt_rho, ks)
+    for h, k in enumerate(ks):
+        se = mc_pos[k].std(0) / np.sqrt(N)
+        assert np.all(np.abs(mc_pos[k].mean(0) - mean_pos[h]) < 4.5 * se + 1e-9), (k, mc_pos[k].mean(0), mean_pos[h])
+        sev = mc_vel[k].std(0) / np.sqrt(N)
+        assert np.all(np.abs(mc_vel[k].mean(0) - mean_vel[h]) < 4.5 * sev + 1e-9)
+    # CV would be off by far more than the Monte Carlo error at 44 s
+    cv = np.array([5e6, 5e6]) + 44 * v0
+    assert np.linalg.norm(cv - mc_pos[44].mean(0)) > 20 * np.linalg.norm(mc_pos[44].std(0) / np.sqrt(N))
+    assert np.allclose(ou_mean_positions(np.zeros(2), v0, 1.0, 1.0, ks), ks[:, None] * v0)
+
+
+def _priv_obs_run(p, seed, t0, perturb_mask=None):
+    from policies import Planner
+    from predictors import PrivObservedPredictor
+    sim = Sim(p, seed)
+    if perturb_mask is not None:  # change the future (t > t0) of the masked targets only
+        sim.ep._traj[t0 + 1:, perturb_mask] = p.L - sim.ep._traj[t0 + 1:, perturb_mask] * 0.5
+    pol = Planner("joint", pred=PrivObservedPredictor())
+    assert pol.privileged
+    pol.reset(sim.static)
+    acts = []
+    for _ in range(t0 + 1):
+        v, m = pol.act(sim.privileged_observation())
+        acts.append((np.round(v, 9), list(m)))
+        sim.step(v, m)
+    return acts, pol.pred.seen.copy()
+
+
+def test_priv_observed_never_uses_unobserved_futures():
+    p = replace(P_SMALL, n_tgt=20, T=40)
+    t0 = 20
+    base, seen = _priv_obs_run(p, 13, t0)
+    assert (~seen).any() and seen.any(), "need both seen and never-seen targets by t0"
+    alt, seen2 = _priv_obs_run(p, 13, t0, perturb_mask=~seen)
+    assert np.array_equal(seen, seen2)
+    for t in range(t0 + 1):
+        assert np.array_equal(base[t][0], alt[t][0]) and base[t][1] == alt[t][1], t
+    # sensitivity: the futures of observed targets are used
+    alt2, _ = _priv_obs_run(p, 13, t0, perturb_mask=seen)
+    assert any(not np.array_equal(base[t][0], alt2[t][0]) for t in range(t0 + 1))
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:

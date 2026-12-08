@@ -8,13 +8,24 @@ Started in parallel at reviewer R8's request (not conditional on B0/A0). CPU onl
   tests: `.venv\Scripts\python.exe swarmbridge\experiments\swarmwm\c0\test_sim.py` (pytest is not installed in the
   venv; the file also runs under pytest).
 
-**Summary.** 11 regimes × 30 paired episodes. The pre-registered G-C1 (joint − patrol) passes in 9/11 regimes but also
-in two negative controls, so it is not diagnostic. The strict contrast (joint − perception-aware decoupled) is 0 in all
-controls and +0.025 to +0.082 (CI excluding 0) in the five harder regimes, a 3.7–9.0% tracking-cost cut: below the
-pre-registered 10%, so G-C1-strict FAILS by rule, with a consistent effect that grows with link and sensing
-difficulty. Privileged knowledge of future target motion adds +0.02 to +0.17 over the causal joint planner. Custom
-abstract simulator chosen over VMAS / OmniDrones / gym-pybullet-drones (none models links, budgets or receiver
-beliefs).
+**Naming (corrected after review of bfb7ed97, see §7).**
+- **CA-MPC** = communication-aware flight MPC with greedy communication (code label `joint`).
+- **PA-MPC** = perception-aware flight MPC (code label `percep`).
+- A joint flight-communication MPC is **not implemented**: every controller uses the same greedy communication rule.
+
+**Summary.**
+- 11 regimes × 30 paired episodes.
+- The pre-registered G-C1 (CA-MPC − patrol) passes in 9/11 regimes, but also in two negative controls, so it is not
+  diagnostic.
+- The strict contrast (CA-MPC − PA-MPC) is 0 in all controls. In the five harder regimes it is +0.025 to +0.082
+  (CI excluding 0), a 3.7–9.0% tracking-cost cut. That is below the pre-registered 10%, so G-C1-strict FAILS by rule,
+  although the effect is consistent and grows with link and sensing difficulty.
+- The strict contrast changes several mechanisms at once (§7), so it is not a clean measure of communication
+  awareness.
+- Privileged knowledge of future target motion adds +0.02 to +0.17 over CA-MPC. Exp C1
+  (`c1-prediction-headroom.md`) tests how much of that margin a better causal predictor recovers.
+- The custom abstract simulator was chosen over VMAS / OmniDrones / gym-pybullet-drones: none models links, budgets
+  or receiver beliefs.
 
 ## 1. Simulator survey (docs / GitHub / papers only; nothing installed or run)
 
@@ -126,12 +137,13 @@ All policies use the **same** myopic communication rule, so the policy differenc
 | hover (d) | causal | Stay at the launch site near the BS |
 | random (d) | causal | Random headings at v_max (10% switch per step), obstacle steering |
 | **patrol (a)**, decoupled | causal; target-, link- and receiver-blind | Boustrophedon sweep of one vertical strip per UAV (lane spacing min(strip width, 1.5 FoV)) |
-| **percep (a2)**, decoupled-active | causal; link- and receiver-blind | Same MPC as joint, but p_link = 1 in planning and the objective uses the fleet's best estimate instead of the receiver belief |
-| **joint (b)**, causal joint | causal; current beliefs, known models, targets in expectation | MPC described below |
+| **PA-MPC (a2)**: perception-aware flight MPC, code `percep` | causal, centralised (§7); link- and receiver-blind | Same MPC as CA-MPC, but p_link = 1 in planning and the objective uses the fleet's best estimate instead of the receiver belief |
+| **CA-MPC (b)**: communication-aware flight MPC, greedy comm, code `joint` | causal, centralised (§7); current beliefs, known models, targets extrapolated at constant velocity | MPC described below; flight only, communication by `comm_greedy` |
 | **priv (c)**, PRIVILEGED | true future target trajectories | Same MPC with true target positions, and stale error = actual error of the extrapolated receiver estimate |
-| **priv_best (c\*)**, PRIVILEGED | per-episode outcomes | Best realised episode score over all six controllers (so priv_best >= joint per episode by construction) |
+| **priv_best (c\*)**, PRIVILEGED | per-episode outcomes | Best realised episode score over all six controllers (so priv_best >= CA-MPC per episode by construction) |
 
-**Joint MPC (b).** Re-planned every step.
+**Communication-aware flight MPC (b, code `joint`).** Re-planned every step. It optimises the flight only; messages are
+then chosen by `comm_greedy`.
 - Candidate actions per UAV: go-to goals at full and half speed (8 headings, hover), the 6 most valuable located
   targets' predicted positions, the grid-belief hotspot, the BS, and the previous goal. That is about 27 candidates.
 - Look-ahead: 10 macro-steps of 1, 2, 2, 3, 3, 4, 5, 6, 8, 10 s (44 s), discount 0.98 per second.
@@ -163,7 +175,7 @@ w = 100 m, k_msg = 2.
 | Regime | Change vs base | Role |
 |---|---|---|
 | NC-omni | FoV 10 km, p_d = 1 flat, noise flat, no obstacles, perfect link, k_msg = 12 | Negative control: flight cannot change tracking at all |
-| NC-perfect-link | perfect link, k_msg = 12 | Negative control for **communication-aware** flight (joint vs percep) |
+| NC-perfect-link | perfect link, k_msg = 12 | Negative control for **communication-aware** flight (CA-MPC vs PA-MPC) |
 | NC-static | s = 0 (static targets) | Negative control for active tracking (only discovery matters) |
 | NC-sense-free | FoV 2 km, p_d flat, noise flat, no obstacles (link unchanged) | Negative control for **active sensing**; only the link depends on pose |
 | E-easy | 6 targets, s = 2, FoV 250, 4 obstacles, d50 = 900, k_msg = 3 | Easy |
@@ -175,12 +187,13 @@ w = 100 m, k_msg = 2.
 | H-fleet3 | 3 UAVs, 20 targets, s = 8, FoV 120, 12 obstacles, d50 = 450 | Hardest |
 
 **Pre-registered gate (in `run_c0.py`, fixed before the main run).** G-C1 passes in a regime iff, for
-d = reward(joint) − reward(patrol) per paired episode:
+d = reward(CA-MPC, code `joint`) − reward(patrol) per paired episode:
 1. the 95% bootstrap CI (10k resamples over episodes) excludes 0;
 2. mean(d) >= 0.02 (2 points of normalised capped error);
-3. the joint policy cuts patrol's tracking cost by >= 10% relative.
+3. CA-MPC cuts patrol's tracking cost by >= 10% relative.
 
-**G-C1-strict** applies the same rule to joint − percep. It isolates communication-aware flight from active sensing.
+**G-C1-strict** applies the same rule to CA-MPC − PA-MPC (`joint` − `percep`). It was intended to isolate
+communication-aware flight from active sensing; §7 lists the mechanisms it confounds.
 
 ## 5. Results (30 paired episodes per regime, reward = −normalised capped tracking cost − costs; 95% bootstrap CI over episodes)
 
@@ -188,7 +201,7 @@ Written by the main session from `runs/swarmwm/c0/c0_contrasts.csv` and `c0_summ
 limit) after the run completed and before writing this section. Code hashes are in the summary manifest; the 11 unit
 tests in `test_sim.py` pass. Wall time 2,464 s on 6 processes.
 
-| Regime | joint − patrol (G-C1) | joint − percep (G-C1-strict) | rel. tracking-cost cut vs percep | privileged − joint |
+| Regime | CA-MPC − patrol (G-C1) | CA-MPC − PA-MPC (G-C1-strict) | rel. tracking-cost cut vs PA-MPC | privileged − CA-MPC |
 |---|---|---|---|---|
 | NC-omni | +0.010 [+0.010, +0.010] | +0.000 | 0.0% | +0.000 |
 | NC-perfect-link | +0.121 [+0.100, +0.142] | −0.005 [−0.017, +0.005] | −1.1% | +0.122 [+0.109, +0.136] |
@@ -202,30 +215,33 @@ tests in `test_sim.py` pass. Wall time 2,464 s on 6 processes.
 | H-dense | +0.107 [+0.094, +0.120] | +0.058 [+0.049, +0.068] | 7.1% | +0.084 [+0.075, +0.093] |
 | H-fleet3 | +0.104 [+0.091, +0.117] | +0.082 [+0.069, +0.095] | 9.0% | +0.058 [+0.051, +0.064] |
 
-"privileged − joint" uses the best of the privileged planner and all causal policies per episode (privileged chosen in
-24–30 of 30 episodes outside the trivial controls). Controller time per step (H-fleet3): joint / percep MPC ≈ 105 ms
+"privileged − CA-MPC" uses the best of the privileged planner and all causal policies per episode (privileged chosen in
+24–30 of 30 episodes outside the trivial controls). Controller time per step (H-fleet3): CA-MPC / PA-MPC ≈ 105 ms
 mean (p95 122 ms), privileged ≈ 74 ms, heuristics < 1 ms.
 
 **Reading.**
-1. **The pre-registered G-C1 (joint − patrol) is not diagnostic.** It passes in 9 of 11 regimes, including two
+1. **The pre-registered G-C1 (CA-MPC − patrol) is not diagnostic.** It passes in 9 of 11 regimes, including two
    negative controls (NC-perfect-link, NC-sense-free). It measures active target-following against a blind patrol,
    not the coupling of flight and communication. Its pass is not used as evidence for direction C.
-2. **G-C1-strict (joint − percep) isolates communication-aware flight.** It is ≈ 0 in every control that should
-   remove it (NC-omni, NC-perfect-link, NC-sense-free) and in the regimes where sensing and link do not conflict
+2. **G-C1-strict (CA-MPC − PA-MPC) targets communication-aware flight, with confounds (§7).** It is ≈ 0 in every
+   control that should remove it (NC-omni, NC-perfect-link, NC-sense-free) and in the regimes where sensing and link do not conflict
    (E-easy, M-bscenter). It is positive with CIs excluding 0 in M-base (+0.025), U5 (+0.046), H-dense (+0.058),
    H-link (+0.072) and H-fleet3 (+0.082). The relative tracking-cost cut is 3.7–9.0%, below the pre-registered 10%,
    so **G-C1-strict fails by the pre-registered rule in every regime**, while showing a consistent effect that grows
    with link and sensing difficulty.
-3. **Privileged headroom.** Knowing future target trajectories adds +0.02 to +0.17 over the causal joint planner
+3. **Privileged headroom.** Knowing future target trajectories adds +0.02 to +0.17 over CA-MPC
    (largest when the BS is central, +0.17, and with a perfect link, +0.12). This is an upper reference for what better
    target prediction could buy; part of it (targets never yet observed) is not learnable by any causal model.
-4. NC-static (static targets) shows +0.027 for joint − percep: with static targets the remaining value is discovery
+4. NC-static (static targets) shows +0.027 for CA-MPC − PA-MPC: with static targets the remaining value is discovery
    plus link-aware delivery, so this control removes active tracking, not communication awareness.
 
-**G-C1 verdict.** Loose gate: not informative (fails its negative controls). Strict gate: FAIL by the pre-registered
-10% threshold; effect +0.03 to +0.08 (4–9%) in the five harder regimes, 0 in the controls. Joint
-flight-and-communication planning has a real but modest causal margin over perception-aware decoupled planning in this
-abstract simulator, and a larger privileged margin from target prediction.
+**G-C1 verdict (unchanged).**
+- Loose gate: not informative (it fails its negative controls).
+- Strict gate: FAIL by the pre-registered 10% threshold. The effect is +0.03 to +0.08 (4–9%) in the five harder
+  regimes and 0 in the controls.
+- Communication-aware flight MPC with greedy communication has a real but modest causal margin over perception-aware
+  flight MPC in this abstract simulator. The privileged margin from target prediction is larger.
+- Joint optimisation of flight and communication was not tested (§7).
 
 ## 6. Limitations
 
@@ -235,3 +251,41 @@ abstract simulator, and a larger privileged margin from target prediction.
 - 30 episodes per regime; one parameter set per regime; no learned world model or MARL arm yet.
 - The privileged reference is a best-found reference, not a bound.
 
+## 7. Interpretation corrections (review of bfb7ed97)
+
+An external reviewer read the code. The three points below were verified against the code. They change the
+interpretation, not the numbers. §5 numbers, the pre-registered gates and the 10% threshold are unchanged.
+
+1. **No joint flight-communication optimisation.**
+   - `Planner.act()` optimises flight only. Messages are then chosen by the shared myopic `comm_greedy` rule.
+   - The policy called "joint" is therefore a **communication-aware flight MPC with greedy communication** (CA-MPC).
+     Its flight objective anticipates delivery probability; its communication action is not planned.
+   - A joint flight-communication MPC (planning message selection over the horizon together with flight) is **not
+     implemented**. Every statement about "joint planning" in earlier drafts should read "communication-aware flight
+     planning".
+2. **Centralised information access.**
+   - `Observation` gives every controller all UAVs' local tracks (`loc_m`, `loc_P`) and the exact receiver belief.
+   - This is causal (nothing after t), but it is centralised: an ideal coordinator with a free coordination channel
+     and perfect ACK knowledge.
+   - The results are therefore centralised references. They do not show what decentralised execution, with each UAV
+     seeing only its own tracks and a delayed or partial receiver state, would achieve.
+   - PA-MPC and CA-MPC both use this access, so the strict contrast is not biased by it. Patrol does not use it.
+3. **Constant-velocity extrapolation under OU targets.**
+   - Targets follow an OU velocity (rho = 0.95, dt = 1 s), so E[v_{t+k} | v_t] = rho^k v_t.
+   - The causal planners extrapolate the fleet-best track at constant velocity over the 44 s look-ahead
+     (`policies.py`, `tgt = ...` in the causal branch).
+   - The CV extrapolation of the receiver mean in the privileged branch models the receiver's own CV Kalman filter,
+     which is what the simulator's receiver does. It is a model of the receiver estimate, not a target prediction.
+   - The causal planner therefore uses a mis-specified target predictor, and part of the "privileged − CA-MPC"
+     margin may be a prediction artefact. Exp C1 (`c1-prediction-headroom.md`) quantifies this.
+   - C1 result: the known OU model gains only +0.003 to +0.023 (5–35% of the privileged margin), and a learned
+     predictor does no better. The C0 numbers are not a CV artefact.
+
+**Mechanisms confounded in G-C1-strict (CA-MPC − PA-MPC).** Relative to PA-MPC, CA-MPC changes four things at once:
+1. the link probability used in planning (p_link(pose) vs 1);
+2. the objective's reference belief (receiver belief vs fleet-best estimate);
+3. store-and-forward of held information (enabled vs disabled);
+4. the terminal "return to the d50 contour" term for newly found targets (enabled vs disabled).
+
+The strict contrast is therefore the combined value of these four mechanisms. It cannot be attributed to any single
+one of them without an ablation.

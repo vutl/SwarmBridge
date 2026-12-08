@@ -129,6 +129,35 @@ def meas_sigma(p: Params, d):
     return p.sig0 + p.sig1 * d
 
 
+def target_step(pos, vel, eps, p: Params, obs_c, obs_r):
+    """One step of the target dynamics (OU velocity, border and obstacle reflection).
+
+    pos, vel, eps: (..., 2); eps ~ N(0, I). Used by the simulator and by the C1 predictors.
+    Returns new (pos, vel); the inputs are not modified.
+    """
+    k = np.sqrt(1 - p.tgt_rho ** 2) * p.tgt_speed / np.sqrt(2)
+    vel = p.tgt_rho * vel + k * eps
+    new = pos + vel * p.dt
+    for ax in range(2):
+        x = new[..., ax]
+        vv = vel[..., ax]
+        lo = x < 0
+        hi = x > p.L
+        x[lo] = -x[lo]
+        x[hi] = 2 * p.L - x[hi]
+        vv[lo | hi] *= -1
+    for c, r in zip(obs_c, obs_r):
+        v = new - c
+        n = np.linalg.norm(v, axis=-1)
+        ins = n < r + 1.0
+        if np.any(ins):
+            nrm = v[ins] / np.maximum(n[ins][:, None], 1e-9)
+            new[ins] = c + nrm * (r + 1.0)
+            vn = np.sum(vel[ins] * nrm, 1, keepdims=True)
+            vel[ins] = vel[ins] - 2 * np.minimum(vn, 0) * nrm
+    return new, vel
+
+
 # ----------------------------------------------------------------------------- Kalman
 def cv_matrices(p: Params):
     dt = p.dt
@@ -209,26 +238,8 @@ class Episode:
         vel = rng.standard_normal((Nt, 2)) * sd
         traj = np.zeros((p.T + 1, Nt, 2))
         traj[0] = pos
-        k = np.sqrt(1 - p.tgt_rho ** 2) * sd
         for t in range(1, p.T + 1):
-            vel = p.tgt_rho * vel + k * rng.standard_normal((Nt, 2))
-            new = pos + vel * p.dt
-            for ax in range(2):
-                lo = new[:, ax] < 0
-                hi = new[:, ax] > p.L
-                new[lo, ax] = -new[lo, ax]
-                new[hi, ax] = 2 * p.L - new[hi, ax]
-                vel[lo | hi, ax] *= -1
-            for c, r in zip(self.obs_c, self.obs_r):
-                v = new - c
-                n = np.linalg.norm(v, axis=1)
-                ins = n < r + 1.0
-                if np.any(ins):
-                    nrm = v[ins] / np.maximum(n[ins, None], 1e-9)
-                    new[ins] = c + nrm * (r + 1.0)
-                    vn = np.sum(vel[ins] * nrm, 1, keepdims=True)
-                    vel[ins] = vel[ins] - 2 * np.minimum(vn, 0) * nrm
-            pos = new
+            pos, vel = target_step(pos, vel, rng.standard_normal((Nt, 2)), p, self.obs_c, self.obs_r)
             traj[t] = pos
         return traj
 
