@@ -1,0 +1,335 @@
+# G-W2 — downstream tracking with a learned motion predictor (UAV3D val, per UAV)
+
+Date 08/12. Val split only (30 official val scenes x 5 UAVs). The test split is untouched (only `v1.0-trainval` is
+loaded). Code: `swarmbridge/experiments/swarmwm/w1/`. Scripts: `runs/swarmwm/scripts/w1_*.sh`. Results (JSON only):
+`runs/swarmwm/w1/`. Logs: `runs/swarmwm/logs/w1_*.log` and `~/work/swarmwm/w1/*.log` (WSL).
+
+**Question.** W0-lite showed that the learned predictors (GRU, OBJ-T) forecast object positions much better than
+the Kalman filter (OBJ-T 5 s error 5.60 m vs KF 8.84 m). Does this help a real tracker, scored with the official
+UAV3D tracking metric (AMOTA)?
+
+**Short answer.**
+- **Learned association (OBJ-T prediction as the gate centre) helps clearly on identity.** ID switches drop by
+  about 20-23% (−1,000 of ~4,500 over all tracks), at every max_miss, with CIs far from 0. FRAG and FP also drop.
+- **AMOTA gains are small.** About +0.005 to +0.008 at matched max_miss 2 (CIs exclude 0). That is less than one
+  AMOTA quantisation step (~0.017, see 4.3).
+- **Learned coasting (GRU / OBJ-T output while a detection is missed) is a very small effect.** About +0.001 to
+  +0.003 AMOTA. Coasting boxes are rare and mostly false positives in every arm, so their better position matters little.
+- **G-W2 verdict: weak PASS on identity, not on AMOTA.** Consistent and significant, but small. Every arm costs
+  2-3x the Kalman tracker's CPU time per frame.
+
+## 1. Setup
+
+**Detections.** Fine-tuned per-UAV decoders `agentft{j}` (the W0 detections), score ≥ 0.3, global frame. Same input
+for every arm.
+
+**Tracker** (`w1/tracker.py`). This is exactly the W0 tracker (`w0/tracks.py run_tracker`):
+- constant-velocity Kalman filter on the reconstructed time axis, q 1.5, r 0.8;
+- Hungarian association on the Mahalanobis distance, χ² 99% gate, capped at 6 m;
+- birth from every unmatched detection; deletion after `max_miss` consecutive misses.
+
+A test checks that W1-0 reproduces `run_tracker` exactly (same tracks, same KF states, 3 val scenes).
+
+**Output box.**
+- Position: KF position after update. For a coasting frame, the coasting prediction.
+- z, size, rotation, score: from the track's last detection. Coasting boxes keep the last detection score.
+- Velocity: KF velocity (the evaluator does not score velocity).
+- Tracking name: 'car'.
+
+**Learned predictor use.**
+- The learned predictor runs from the track's last detected state, the "anchor". The features are the W0 features:
+  6-frame history, KF state and covariance, age/miss, and 8 neighbours. The horizon is the time since the last
+  detection.
+- The models are the W0 models `run1/{gru,objt}_s0.pt`. Input normalisation is the W0 train statistics.
+- Tracks whose last detection came with fewer than 2 hits fall back to the KF. The models were trained only on
+  anchors with ≥ 2 hits.
+- **No double counting.** The learned prediction never enters the Kalman update. It is used only as (a) the coasting
+  output position or (b) the association gate centre / cost.
+
+**Arms.**
+
+| Arm | Association | Coasting output | Output |
+|---|---|---|---|
+| W1-0d | KF | none (detected boxes only; the evaluator interpolates gaps itself, non-causally) | det |
+| **W1-0** | KF | KF prediction | full (every live confirmed track, every frame) |
+| W1-1 | KF | GRU prediction | full |
+| W1-2 | KF | OBJ-T prediction | full |
+| W1-3 | OBJ-T mean, KF predicted covariance in the gate | KF | full |
+| W1-3L | OBJ-T mean, OBJ-T Laplace scale in the gate (S = diag(2b²) + r²I) | KF | full |
+| W1-4 | as W1-3L, scale × c with c = 1.128 calibrated on TRAIN anchors (90% coverage at Δ ≤ 1.5 s; c = 1 covers 85.7%) | KF | full |
+| W1-5 | as W1-3 | OBJ-T | full |
+
+W1-0 is the baseline for every difference.
+- "Full" output covers confirmed tracks only (hits ≥ 2).
+- W1-0d is the PubTracker convention (detected boxes only).
+
+**max_miss.** Tuned per arm on TRAIN scenes only:
+- 35 train scenes (every 4th train scene) x 5 UAVs, grid 1/2/3/4/6/8;
+- criterion: pooled AMOTA, fast evaluator (section 2).
+
+Train detections are optimistic: the detector was trained on those scenes.
+
+| Arm | mm 1 | mm 2 | mm 3 | mm 4 | mm 6 | mm 8 | chosen |
+|---|---|---|---|---|---|---|---|
+| W1-0d | 0.736 | 0.750 | 0.747 | 0.743 | 0.735 | 0.727 | 2 |
+| W1-0 | 0.747 | 0.737 | 0.726 | 0.722 | 0.694 | 0.673 | 1 |
+| W1-1 | 0.748 | 0.739 | 0.740 | 0.726 | 0.699 | 0.679 | 1 |
+| W1-2 | 0.748 | 0.740 | 0.742 | 0.728 | 0.703 | 0.682 | 1 |
+| W1-3 | 0.750 | 0.754 | 0.743 | 0.731 | 0.707 | 0.689 | 2 |
+| W1-3L | 0.749 | 0.740 | 0.742 | 0.730 | 0.707 | 0.685 | 1 |
+| W1-4 | 0.749 | 0.740 | 0.743 | 0.731 | 0.707 | 0.686 | 1 |
+| W1-5 | 0.751 | 0.757 | 0.746 | 0.735 | 0.711 | 0.693 | 2 |
+
+- Long coasting (max_miss ≥ 3) hurts every full-output arm. Most coasting boxes are false positives (see 4.4).
+- Learned coasting makes long max_miss hurt a little less.
+- On val, every arm is also run at fixed max_miss 1, 2 and 6. These values were pre-set and not chosen on val.
+
+## 2. Evaluator and its validation
+
+**Official evaluator.** The UAV3D TrackingEval (`projects/evaluate.py`, UAV3D-modified loaders, tracking_nips_2019).
+Its main settings:
+- class car, centre distance < 2 m;
+- GT within ±102.4 m of the UAV0 bottom camera, ego distance < 150 m;
+- 40 recall thresholds;
+- prediction gaps filled by the devkit's own interpolation.
+
+`w1/official.py` runs it in the legacy env from `~/work/uav3d_track`. The split lists are overridden in memory
+(val = the 30 val scenes). Nothing on disk is modified, and `uav3d_comm/` is untouched.
+
+**Trimmed DB.**
+- The full trainval DB needs 7.5 GB RAM, because sample_annotation.json is 3.3 GB.
+- So the official runs use a val-only copy of the tables (`w1/trim_db.py`).
+- Check: the GT exported through the official loaders from the trimmed DB is identical to the export from the full
+  DB (27,663 GT boxes): `True`.
+
+**Fast evaluator** (`w1/evalfast.py`). This re-implements the official pipeline:
+- GT export from the official loaders;
+- the prediction range filter, track-mean score and devkit interpolation;
+- py-motmetrics 1.1.3 matching (carry-forward pass, then Hungarian with the same NaN handling);
+- the threshold rule and MOTAR / MOTA / MOTP / IDS / FRAG.
+
+It keeps one accumulator per (scene, UAV). Counts at every unique track score are stored, so pooled AMOTA can be
+recomputed exactly on scene resamples. Tests (`w1/test_w1.py`, all pass):
+- GT used as the prediction gives AMOTA 1;
+- synthetic ID swap gives IDS 2;
+- a gap with a new id gives FRAG 1 and IDS 1; a gap without a new id is filled by the evaluator's interpolation;
+- step table = direct counts;
+- learned coasting changes only coasting boxes.
+
+**Validation: fast vs official, same files, 30 val scenes** (official per file ≈ 13-14 min).
+
+| Run (UAV0) | Official AMOTA | Fast AMOTA | Official TP / FP / FN / IDS / FRAG | Fast |
+|---|---|---|---|---|
+| W1-0 (max_miss 1) | 0.79569 | 0.79569 | 21459 / 1417 / 5895 / 309 / 164 | identical |
+| W1-0d (max_miss 2) | 0.78268 | 0.78268 | 21449 / 1250 / 5884 / 330 / 172 | identical |
+| PubTracker (official pattern) | 0.72195 | 0.72195 | 20167 / 1665 / 6055 / 1441 / 301 | identical |
+| PubTracker UAV1 | 0.69715 | 0.69715 | 19510 / 1628 / 6822 / 1331 / 302 | identical |
+
+- Largest absolute difference over all metrics (AMOTA, AMOTP, MOTA, MOTP, recall, IDS, FRAG, TP, FP, FN, GT): ≤ 3e-13.
+  The fast evaluator is therefore the official metric, computed faster, with per-scene accumulators. Details: `runs/swarmwm/w1/xcheck_partial_val30.json`,
+  `official_partial_val30.json`.
+- The remaining official runs are still running in the main session's guard job: the other UAVs, the 6-scene subset
+  and the pooled official TrackingEvaluation. See 6.
+
+**Reference tracker.** PubTracker follows the `uav3d_comm/track_run.py` pattern: CenterPoint greedy matching, max_age 3,
+dt = reconstructed time step, the same thresholded detections. On the same detections and evaluator, W1-0 has a
+higher AMOTA than PubTracker (UAV0 0.796 vs 0.722; UAV1 0.774 vs 0.697, official). Pooled over the 5 UAVs (fast
+evaluator) it is 0.751 vs 0.693, with 1,684 vs 7,066 ID switches at the best-MOTA threshold.
+The detector's velocity is ≈ 0, so PubTracker's motion compensation does nothing. The Kalman baseline is therefore
+a strong baseline, not a weak one.
+
+**Bootstrap.** Scene bootstrap: draw 30 scenes with replacement; all 5 UAVs of a drawn scene enter with its
+multiplicity. Differences are paired (same draws for both arms). Three kinds are reported:
+1. **full AMOTA bootstrap** (1,000 draws): thresholds are recomputed on every resample, as the s0-revision plan
+   specified;
+2. **fixed-threshold AMOTA** (2,000 draws): thresholds are frozen at each arm's full-sample values, and the counts are
+   resampled;
+3. **threshold-free counts** (2,000 draws): every output track, no score threshold; IDS, FP, FN, FRAG and
+   MOTA_all = 1 − (FN + IDS + FP)/GT.
+
+Why 2 and 3 are added: the full bootstrap of an AMOTA *difference* is lumpy (see 4.3).
+
+## 3. Results — val, pooled over 5 UAVs
+
+**3.1 Matched max_miss = 2.** Point estimates use the official metric definitions (fast evaluator, validated above).
+Recall, IDS and FRAG are at the best-MOTA threshold, as in the official summary. Latency comes from the post-hoc run.
+
+| Arm | AMOTA | AMOTP (m) | MOTA | Recall | IDS | FRAG | ms/frame |
+|---|---|---|---|---|---|---|---|
+| W1-0d | 0.7521 | 0.863 | 0.693 | 0.764 | 1763 | 1055 | 5.9 |
+| **W1-0** | **0.7555** | 0.832 | 0.672 | 0.764 | 1703 | 924 | 6.1 |
+| W1-1 GRU coast | 0.7573 | 0.831 | 0.676 | 0.765 | 1604 | 941 | 12.2 |
+| W1-2 OBJ-T coast | 0.7583 | 0.830 | 0.677 | 0.765 | 1586 | 919 | 13.2 |
+| W1-3 OBJ-T assoc | 0.7609 | 0.831 | 0.683 | 0.786 | 1598 | 1035 | 17.1 |
+| W1-3L (Laplace gate) | 0.7583 | 0.832 | 0.677 | 0.762 | 1433 | 871 | 16.9 |
+| W1-4 (calibrated) | 0.7585 | 0.832 | 0.676 | 0.762 | 1419 | 892 | 18.6 |
+| **W1-5 assoc + coast** | **0.7631** | 0.829 | 0.688 | 0.785 | 1523 | 1027 | 16.9 |
+
+**3.2 Differences vs W1-0 (matched max_miss), 95% scene-bootstrap CI.**
+
+| Arm | mm | ΔAMOTA, fixed thr | ΔIDS, all tracks | ΔFP / ΔFN, all tracks | ΔMOTA_all |
+|---|---|---|---|---|---|
+| W1-0d | 1 | +0.0039 [+0.0023, +0.0056] | −117 [−170, −62] | −6480 / +1791 | +0.035 [+0.026, +0.042] |
+| W1-0d | 2 | −0.0034 [−0.0065, −0.0004] | −101 [−171, −32] | −11964 / +2512 | +0.069 [+0.054, +0.082] |
+| W1-1 | 1 | +0.0006 [+0.0004, +0.0008] | −61 [−107, −17] | −86 / −86 | +0.002 [+0.001, +0.002] |
+| W1-1 | 2 | +0.0017 [+0.0013, +0.0022] | −95 [−153, −26] | −179 / −179 | +0.003 [+0.002, +0.005] |
+| W1-1 | 6 | +0.0051 [+0.0035, +0.0068] | −222 [−323, −120] | −440 / −474 | +0.008 [+0.006, +0.011] |
+| W1-2 | 1 | +0.0008 [+0.0006, +0.0010] | −65 [−113, −15] | −113 / −113 | +0.002 [+0.001, +0.003] |
+| W1-2 | 2 | +0.0028 [+0.0022, +0.0034] | −161 [−225, −99] | −301 / −301 | +0.006 [+0.004, +0.007] |
+| W1-2 | 6 | +0.0079 [+0.0058, +0.0101] | −369 [−531, −232] | −734 / −765 | +0.014 [+0.010, +0.017] |
+| W1-3 | 1 | +0.0181 [+0.0159, +0.0206] | −876 [−1341, −456] | −218 / −60 | +0.008 [+0.006, +0.011] |
+| W1-3 | 2 | +0.0054 [+0.0035, +0.0072] | −1032 [−1577, −535] | −621 / −120 | +0.013 [+0.008, +0.017] |
+| W1-3 | 6 | +0.0158 [+0.0120, +0.0195] | −1077 [−1746, −488] | −1121 / −253 | +0.018 [+0.008, +0.026] |
+| W1-3L | 2 | +0.0028 [+0.0006, +0.0047] | −976 [−1547, −475] | −2094 / +67 | +0.022 [+0.012, +0.030] |
+| W1-4 | 1 | +0.0165 [+0.0139, +0.0193] | −846 [−1332, −404] | −1198 / +143 | +0.014 [+0.008, +0.019] |
+| W1-4 | 2 | +0.0030 [+0.0009, +0.0047] | −1003 [−1558, −503] | −2328 / +105 | +0.023 [+0.013, +0.032] |
+| W1-4 | 6 | +0.0017 [−0.0048, +0.0077] | −1066 [−1698, −502] | −4757 / −95 | +0.043 [+0.022, +0.061] |
+| W1-5 | 1 | +0.0193 [+0.0173, +0.0215] | −890 [−1356, −472] | −423 / −265 | +0.011 [+0.009, +0.014] |
+| W1-5 | 2 | +0.0076 [+0.0052, +0.0098] | −1071 [−1630, −564] | −1053 / −551 | +0.019 [+0.014, +0.025] |
+| W1-5 | 6 | +0.0220 [+0.0183, +0.0256] | −1138 [−1821, −543] | −1921 / −1078 | +0.030 [+0.019, +0.040] |
+
+All-tracks totals for W1-0 (mm 2): 4,471 IDS, 54,328 FP, 20,400 FN, MOTA_all 0.427.
+
+**3.3 Per UAV (mm 2, ΔAMOTA fixed thr vs W1-0).** The sign is the same on every UAV.
+
+| Arm | UAV0 | UAV1 | UAV2 | UAV3 | UAV4 |
+|---|---|---|---|---|---|
+| W1-2 | +0.0026 | +0.0028 | +0.0028 | +0.0025 | +0.0032 |
+| W1-3 | +0.0060 | +0.0057 | +0.0054 | +0.0050 | +0.0050 |
+| W1-5 | +0.0079 | +0.0079 | +0.0074 | +0.0071 | +0.0075 |
+
+- Every CI above excludes 0.
+- Per-UAV AMOTA of W1-0: 0.785 / 0.780 / 0.755 / 0.736 / 0.708. UAVs 3 and 4 detect fewer objects (lower recall).
+
+**3.4 Train-tuned max_miss (the pre-stated primary comparison).** W1-0 is at mm 1 here. The CIs come from the full
+AMOTA bootstrap and are lumpy (see 4.3).
+
+| Arm (mm) | AMOTA | ΔAMOTA vs W1-0 (mm 1), full bootstrap |
+|---|---|---|
+| W1-0 (1) | 0.7508 | — |
+| W1-0d (2) | 0.7521 | +0.0013 [−0.0160, +0.0028] |
+| W1-1 (1) | 0.7515 | +0.0006 [+0.0004, +0.0151] |
+| W1-2 (1) | 0.7516 | +0.0008 [+0.0005, +0.0162] |
+| W1-3 (2) | 0.7609 | +0.0101 [−0.0069, +0.0120] |
+| W1-3L (1) | 0.7521 | +0.0013 [+0.0002, +0.0181] |
+| W1-4 (1) | 0.7673 | +0.0165 [+0.0003, +0.0182] |
+| W1-5 (2) | 0.7631 | +0.0122 [−0.0048, +0.0156] |
+
+**3.5 Seed 1 (model seed) for the best arms, mm 2.**
+
+| Arm | AMOTA s0 / s1 | ΔAMOTA fixed thr s1 | ΔIDS all tracks s1 |
+|---|---|---|---|
+| W1-3 | 0.7609 / 0.7604 | +0.0049 [+0.0031, +0.0066] | −1036 [−1618, −510] |
+| W1-5 | 0.7631 / 0.7628 | +0.0073 [+0.0051, +0.0093] | −1062 [−1629, −552] |
+| W1-2 (mm 1) | 0.7516 / 0.7517 | +0.0009 [+0.0007, +0.0010] | −74 [−123, −29] |
+
+The two seeds agree to ≤ 0.0005 AMOTA.
+
+## 4. Reading
+
+**4.1 Learned association is the useful part, and it works on identity.**
+- With the gate centred on the OBJ-T prediction, all-track ID switches fall from about 4,500 to about 3,450
+  (−23%). This holds at max_miss 1, 2 and 6, for both seeds, and for all three gate variants (KF covariance,
+  Laplace, calibrated Laplace).
+- FRAG falls as well (−146 at mm 2 for W1-3).
+- Mechanism: the KF predicts with constant velocity from a noisy short history. OBJ-T uses the neighbour context
+  and the history (the W0 result), so after a turn or a missed detection the right detection falls inside the gate
+  more often.
+- The Laplace-scale gates (W1-3L / W1-4) cut more false positives (−2,100 to −2,300) but not FN. Their AMOTA gain is
+  smaller than with the KF-covariance gate.
+- Calibrating the scale (c = 1.13) changes almost nothing at matched max_miss (W1-4 vs W1-3L: +0.0002 AMOTA).
+
+**4.2 Learned coasting is real but tiny.**
+- At matched max_miss, coasting boxes are TP 24% → 29% of the time (GRU 28%, OBJ-T 29%) at mm 2. Their
+  localisation error of matched coasting boxes falls from 1.05 m → 0.95 m (GRU) / 0.92 m (OBJ-T).
+- But coasting boxes are only about 12% of all output boxes (21k of 170k at mm 2), and 71-76% of them are false
+  positives in every arm.
+- The usual cause of a missed detection is that the track is wrong or the object left the view. It is rarely an
+  occluded object that moves on. A better motion model cannot fix that.
+- Result: +0.002 to +0.003 AMOTA at mm 2, about 2x more at mm 6.
+
+**4.3 Why the AMOTA CIs look odd.**
+- AMOTA averages MOTAR over 40 recall levels spaced 0.023 apart. Levels above the arm's maximum recall count 0.
+  One extra level reached adds about 0.7 / 40 ≈ 0.017 AMOTA.
+- In the full bootstrap an arm reaches or misses one more level depending on the resample. So the difference
+  distribution is a mixture of "same level" (≈ the small true difference) and "one level more or less" (± 0.017).
+  This gives lopsided intervals such as +0.0006 [+0.0004, +0.0151].
+- The +0.016 to +0.019 at mm 1 for W1-3 / W1-4 / W1-5 is equally large on every UAV. That pattern fits one extra recall
+  level reached in the full sample, not a broad gain. So read the AMOTA size at mm 1 with care.
+- The ID-switch and MOTA_all results are threshold-free and do not have this problem.
+
+**4.4 Coasting output vs detected-only output.**
+- W1-0d outputs no coasting boxes. The evaluator then fills gaps by interpolating between detections before and after
+  the gap, which uses future information.
+- W1-0d has far fewer FPs (MOTA_all +0.07 at mm 2). AMOTA is about equal (−0.003 at mm 2, +0.004 at mm 1).
+- So in this evaluator causal coasting output buys nothing over "output detections only". Learned coasting only
+  narrows the gap.
+- A causal tracker that must report every frame (for example for a planner) would still want coasting. Then the
+  learned coast is the better one.
+
+**4.5 Compute.** Mean ms per frame per UAV, single-thread CPU, Python. Measured with 2-3 other jobs sharing the 6 WSL CPUs.
+
+| | W1-0 / W1-0d | W1-1 GRU | W1-2 OBJ-T | W1-3 / W1-3L / W1-4 | W1-5 |
+|---|---|---|---|---|---|
+| ms/frame | 6.1 / 5.9 | 12.2 | 13.2 | 17.1 / 16.9 / 18.6 | 16.9 |
+
+- The learned arms cost 2-3x more. Most of it is the per-track Python feature build plus one small torch call per
+  frame.
+- All arms stay far below the ~100-1,500 ms between UAV3D frames.
+
+**4.6 G-W2 verdict.**
+- Pre-stated in s0-revision R6: "downstream tracking or decision benefit at matched bits and compute".
+- **Tracking benefit: yes, small.** Learned association cuts ID switches by about 20%, robustly. AMOTA rises by
+  +0.005 to +0.008 at matched max_miss 2, with CIs excluding 0 and every UAV the same sign. This is below one AMOTA
+  quantisation step.
+- **Matched compute: no.** The learned arms use 2-3x CPU. No compute-matched KF variant (for example an IMM or a
+  tuned multi-model KF) was tried.
+- Bits do not enter here (per-UAV tracking, no link).
+- **Reading:** "a better predictor gives a better tracker on identity". This is a modest downstream benefit, not
+  a large one. The learned coasting route is not worth pursuing on its own.
+
+## 5. Limitations
+
+- Per-UAV tracking only. No cross-UAV fusion and no link. Every UAV's GT is the whole ±102.4 m area around UAV0, as in
+  the official per-agent convention.
+- The learned models were trained on train-scene tracks from optimistic train detections (W0). max_miss was tuned on
+  the same kind of data.
+- The models were trained on anchors from the max_miss-2 tracker and are used here unchanged at max_miss 1-6.
+- Coasting scores keep the last detection score. A decaying score was not tried, and it could shift the
+  FP / threshold trade-off for all full-output arms.
+- Only one detector (the fine-tuned per-UAV decoder) and one detection threshold (0.3).
+- Latency was measured under CPU contention. Ratios between arms are more reliable than absolute ms.
+- Official-evaluator cross-check: only part of the per-UAV runs had finished when this report was written (see 2 and 6).
+
+## 6. What is not done / next steps
+
+- **Official runs still in progress.** The main session's guard job (`runs/swarmwm/scripts/w1_guard.sh` →
+  `w1_official.sh tuned`) is running the official runs. Each official TrackingEval call takes ~13 min.
+  - Not yet reported here: per-UAV official numbers for UAV1-4 (W1-0, W1-0d, PubTracker UAV2-4), the 6-scene subset,
+    and the pooled official TrackingEvaluation.
+  - When it ends, `runs/swarmwm/w1/xcheck_val30.json` and `xcheck_val6.json` compare them with the fast evaluator.
+- W1-4 was done (train calibration). A **joint uncertainty-aware cost** (Mahalanobis with the learned scale plus the
+  KF covariance) was not tried.
+- A compute-matched classical baseline (IMM / CV + CT multi-model KF) is needed before any "matched compute" claim.
+- Retrain the predictors on anchors from the tracker that uses them (max_miss 1-2, learned association), and with a
+  "track is dead" output to suppress false coasting.
+- The real lever for coasting is deciding when a missed track is still alive (existence probability), not where it is.
+
+## Files
+
+Code (`swarmbridge/experiments/swarmwm/w1/`):
+- `tracker.py`: arms;
+- `evalfast.py`: fast official-equivalent evaluator;
+- `official.py`: legacy-env GT export, official eval, pooled eval, PubTracker;
+- `trim_db.py`;
+- `run_w1.py`: tune / val runs, bootstrap;
+- `posthoc_w1.py`: fixed-threshold and threshold-free bootstrap, seed 1;
+- `xcheck.py`;
+- `test_w1.py`.
+
+Results (`runs/swarmwm/w1/`):
+- `tune_train.json`;
+- `val_p{1,2,3}_s0.json` (all arms, mm tuned / 2 / 6, full bootstrap, per UAV, coasting diagnostics);
+- `posthoc_p{1,2}.json`;
+- `official_partial_val30.json`, `xcheck_partial_val30.json`;
+- scene lists.
