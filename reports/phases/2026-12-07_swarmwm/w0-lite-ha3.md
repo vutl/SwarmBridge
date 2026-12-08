@@ -405,4 +405,12 @@ train scenes: 1.20 / 1.25 / 1.33 / 1.40 / 1.54 for 0.5–5 s. 90% interval cover
 - **Turning vehicles stay badly under-covered** (0.66–0.80). The predictive distribution is too narrow or unimodal
   exactly where the future is multimodal. A turn-conditional scale or a 2–3 component mixture head is the next step;
   a stochastic RSSM is not needed for this.
+
+**Correction (08/12 night, `w0-uncertainty.md`).** The coverage above requires both per-axis 90% intervals to hold
+at once. That box has nominal coverage 0.81 for independent axes, not 0.90, so the raw numbers are not under-coverage.
+- With the proper joint 90% HPD region, the raw Laplace covers 0.85–0.90 overall, and the reserved-scene factor is
+  0.99–1.21, not 1.20–1.54.
+- The turning under-coverage holds under the correct region: 0.65 at 1 s, 0.75 at 3 s, 0.79 at 5 s.
+- The follow-up study traces it to manoeuvre ambiguity (the turn is not predictable from causal inputs). No head
+  (mixture, Student-t, MTP) and no context calibration fixes it.
 - Not done: calibration in an unseen town (the town of each scene has not been checked yet).
