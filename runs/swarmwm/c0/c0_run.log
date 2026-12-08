@@ -1,0 +1,86 @@
+100/1980 done, 155 s
+200/1980 done, 407 s
+300/1980 done, 521 s
+400/1980 done, 828 s
+500/1980 done, 1217 s
+600/1980 done, 1610 s
+700/1980 done, 1858 s
+800/1980 done, 1981 s
+900/1980 done, 2179 s
+1000/1980 done, 2402 s
+1100/1980 done, 2407 s
+1200/1980 done, 2414 s
+1300/1980 done, 2419 s
+1400/1980 done, 2424 s
+1500/1980 done, 2430 s
+1600/1980 done, 2437 s
+1700/1980 done, 2444 s
+1800/1980 done, 2451 s
+1900/1980 done, 2459 s
+wall 2464 s
+NC-omni          n=30 R: hover=-0.040 random=-0.050 patrol=-0.050 percep=-0.040 joint=-0.040 priv=-0.040 priv_best=-0.040
+   joint-patrol    +0.0100 [+0.0100, +0.0100] viol=0
+   joint-percep    +0.0000 [+0.0000, +0.0000] viol=0
+   priv-joint      +0.0000 [+0.0000, +0.0000] viol=0
+   privbest-joint  +0.0000 [+0.0000, +0.0000] viol=0
+   G-C1 {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': False, 'rel_ctrack_reduction': 0.0}  strict {'pass': False, 'ci_excl_0': False, 'mean_ge_0.02': False, 'rel_ctrack_reduction': 0.0}
+NC-perfect-link  n=30 R: hover=-0.959 random=-0.728 patrol=-0.661 percep=-0.534 joint=-0.540 priv=-0.417 priv_best=-0.417
+   joint-patrol    +0.1209 [+0.1002, +0.1417] viol=1
+   joint-percep    -0.0054 [-0.0165, +0.0051] viol=19
+   priv-joint      +0.1225 [+0.1094, +0.1359] viol=0
+   privbest-joint  +0.1225 [+0.1094, +0.1359] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.18837622406096574}  strict {'pass': False, 'ci_excl_0': False, 'mean_ge_0.02': False, 'rel_ctrack_reduction': -0.010586076992330459}
+NC-static        n=30 R: hover=-0.962 random=-0.582 patrol=-0.398 percep=-0.391 joint=-0.363 priv=-0.327 priv_best=-0.324
+   joint-patrol    +0.0343 [+0.0170, +0.0524] viol=7
+   joint-percep    +0.0274 [+0.0096, +0.0459] viol=9
+   priv-joint      +0.0359 [+0.0238, +0.0477] viol=4
+   privbest-joint  +0.0392 [+0.0287, +0.0498] viol=0
+   G-C1 {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.0837825090274215}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.07111600871343766}
+NC-sense-free    n=30 R: hover=-0.040 random=-0.078 patrol=-0.119 percep=-0.040 joint=-0.040 priv=-0.040 priv_best=-0.040
+   joint-patrol    +0.0792 [+0.0757, +0.0826] viol=0
+   joint-percep    -0.0000 [-0.0000, +0.0000] viol=1
+   priv-joint      +0.0000 [-0.0000, +0.0000] viol=1
+   privbest-joint  +0.0000 [+0.0000, +0.0000] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.7516985187188914}  strict {'pass': False, 'ci_excl_0': False, 'mean_ge_0.02': False, 'rel_ctrack_reduction': 0.0}
+E-easy           n=30 R: hover=-0.927 random=-0.527 patrol=-0.418 percep=-0.268 joint=-0.265 priv=-0.248 priv_best=-0.241
+   joint-patrol    +0.1535 [+0.1348, +0.1750] viol=0
+   joint-percep    +0.0033 [-0.0047, +0.0113] viol=10
+   priv-joint      +0.0167 [+0.0055, +0.0278] viol=6
+   privbest-joint  +0.0234 [+0.0153, +0.0323] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.37323853055703043}  strict {'pass': False, 'ci_excl_0': False, 'mean_ge_0.02': False, 'rel_ctrack_reduction': 0.015183036540974222}
+M-bscenter       n=30 R: hover=-0.885 random=-0.712 patrol=-0.669 percep=-0.551 joint=-0.554 priv=-0.382 priv_best=-0.382
+   joint-patrol    +0.1142 [+0.0955, +0.1329] viol=0
+   joint-percep    -0.0029 [-0.0161, +0.0111] viol=15
+   priv-joint      +0.1726 [+0.1555, +0.1899] viol=0
+   privbest-joint  +0.1726 [+0.1555, +0.1899] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.17545675826219792}  strict {'pass': False, 'ci_excl_0': False, 'mean_ge_0.02': False, 'rel_ctrack_reduction': -0.00588639021687726}
+M-base           n=30 R: hover=-0.959 random=-0.778 patrol=-0.774 percep=-0.664 joint=-0.639 priv=-0.550 priv_best=-0.550
+   joint-patrol    +0.1344 [+0.1132, +0.1570] viol=0
+   joint-percep    +0.0252 [+0.0096, +0.0412] viol=9
+   priv-joint      +0.0888 [+0.0717, +0.1067] viol=1
+   privbest-joint  +0.0889 [+0.0720, +0.1068] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.17611840096243736}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.03748865637187542}
+U5               n=30 R: hover=-0.969 random=-0.747 patrol=-0.744 percep=-0.659 joint=-0.614 priv=-0.535 priv_best=-0.535
+   joint-patrol    +0.1308 [+0.1144, +0.1473] viol=0
+   joint-percep    +0.0457 [+0.0306, +0.0596] viol=5
+   priv-joint      +0.0788 [+0.0692, +0.0887] viol=0
+   privbest-joint  +0.0788 [+0.0692, +0.0887] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.17935672890557883}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.07002103897722776}
+H-link           n=30 R: hover=-0.959 random=-0.872 patrol=-0.902 percep=-0.832 joint=-0.760 priv=-0.717 priv_best=-0.717
+   joint-patrol    +0.1418 [+0.1233, +0.1609] viol=0
+   joint-percep    +0.0717 [+0.0595, +0.0849] viol=0
+   priv-joint      +0.0433 [+0.0348, +0.0520] viol=1
+   privbest-joint  +0.0433 [+0.0349, +0.0521] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.1584100573084193}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.08717407144572736}
+H-dense          n=30 R: hover=-0.973 random=-0.855 patrol=-0.877 percep=-0.828 joint=-0.770 priv=-0.686 priv_best=-0.686
+   joint-patrol    +0.1068 [+0.0940, +0.1199] viol=0
+   joint-percep    +0.0580 [+0.0485, +0.0682] viol=0
+   priv-joint      +0.0841 [+0.0753, +0.0926] viol=0
+   privbest-joint  +0.0841 [+0.0753, +0.0926] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.12390451022411164}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.07075959254392652}
+H-fleet3         n=30 R: hover=-0.974 random=-0.915 patrol=-0.936 percep=-0.914 joint=-0.833 priv=-0.775 priv_best=-0.775
+   joint-patrol    +0.1038 [+0.0914, +0.1173] viol=0
+   joint-percep    +0.0815 [+0.0688, +0.0951] viol=0
+   priv-joint      +0.0577 [+0.0512, +0.0641] viol=0
+   privbest-joint  +0.0577 [+0.0512, +0.0641] viol=0
+   G-C1 {'pass': True, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.11204943678768987}  strict {'pass': False, 'ci_excl_0': True, 'mean_ge_0.02': True, 'rel_ctrack_reduction': 0.09014508295205795}

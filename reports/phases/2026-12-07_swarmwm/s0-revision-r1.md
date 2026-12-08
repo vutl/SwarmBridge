@@ -298,7 +298,13 @@ frame and bits per UAV per frame (98 / 114 / 194 bit per detection / track / Kal
   scenario (object messages over the C2 link, no payload link). Otherwise the communication constraint is weak and
   the scheduling question has little headroom by construction. This is reported, not engineered around.
 
-## R8. C0 in parallel — pending
+## R8. C0 in parallel — done (`c0-headroom.md`)
+
+**Result.** The pre-registered G-C1 (joint − patrol) passes in 9 of 11 regimes, but also in two negative controls, so
+it is not diagnostic. The strict contrast (joint − perception-aware decoupled planning) is 0 in every control and
++0.025 to +0.082 (CI excluding 0) in the five harder regimes, a 3.7–9.0% tracking-cost cut. That is below the
+pre-registered 10%, so G-C1-strict fails by rule. Privileged future target motion adds +0.02 to +0.17 over the causal
+joint planner. The causal joint MPC takes about 105 ms per step.
 
 Started without conditions. The work covers:
 - a lightweight closed-loop 2D multi-UAV simulator: moving targets, occlusion, FoV, range-dependent detection, a
