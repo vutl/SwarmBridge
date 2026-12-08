@@ -1,0 +1,71 @@
+own s0
+   epoch 0 nll 4.135
+   epoch 1 nll 3.568
+   epoch 2 nll 3.348
+   epoch 3 nll 3.202
+   epoch 4 nll 3.078
+   epoch 5 nll 2.964
+   epoch 6 nll 2.864
+   epoch 7 nll 2.804
+own s0: 475s
+fleet-d0 s0
+   epoch 0 nll 4.108
+   epoch 1 nll 3.501
+   epoch 2 nll 3.182
+   epoch 3 nll 2.992
+   epoch 4 nll 2.846
+   epoch 5 nll 2.699
+   epoch 6 nll 2.572
+   epoch 7 nll 2.490
+fleet-d0 s0: 344s
+fleet-d1 s0
+   epoch 0 nll 4.123
+   epoch 1 nll 3.538
+   epoch 2 nll 3.293
+   epoch 3 nll 3.101
+   epoch 4 nll 2.930
+   epoch 5 nll 2.792
+   epoch 6 nll 2.669
+   epoch 7 nll 2.589
+fleet-d1 s0: 299s
+fleet-d2 s0
+   epoch 0 nll 4.129
+   epoch 1 nll 3.549
+   epoch 2 nll 3.310
+   epoch 3 nll 3.159
+   epoch 4 nll 3.007
+   epoch 5 nll 2.871
+   epoch 6 nll 2.756
+   epoch 7 nll 2.681
+fleet-d2 s0: 297s
+fleet-d1-loss30 s0
+   epoch 0 nll 4.126
+   epoch 1 nll 3.546
+   epoch 2 nll 3.307
+   epoch 3 nll 3.152
+   epoch 4 nll 2.995
+   epoch 5 nll 2.854
+   epoch 6 nll 2.736
+   epoch 7 nll 2.665
+fleet-d1-loss30 s0: 293s
+fleet-d0-ctx s0
+   epoch 0 nll 4.130
+   epoch 1 nll 3.548
+   epoch 2 nll 3.307
+   epoch 3 nll 3.161
+   epoch 4 nll 3.034
+   epoch 5 nll 2.916
+   epoch 6 nll 2.816
+   epoch 7 nll 2.755
+fleet-d0-ctx s0: 292s
+kf                 0.5s 1.84 1.0s 2.62 2.0s 4.02 3.0s 5.36 5.0s 8.84 | vs own @3s +2.10 [+1.87,+2.37]
+fuse-d0            0.5s 1.57 1.0s 2.21 2.0s 3.46 3.0s 4.77 5.0s 8.30 | vs own @3s +1.52 [+1.37,+1.67]
+fuse-d1            0.5s 1.74 1.0s 2.44 2.0s 3.83 3.0s 5.28 5.0s 8.99 | vs own @3s +2.03 [+1.85,+2.21]
+fuse-d2            0.5s 1.81 1.0s 2.52 2.0s 3.91 3.0s 5.36 5.0s 8.98 | vs own @3s +2.11 [+1.93,+2.29]
+own_s0             0.5s 1.20 1.0s 1.55 2.0s 2.35 3.0s 3.25 5.0s 5.61
+fleet-d0_s0        0.5s 1.04 1.0s 1.37 2.0s 2.17 3.0s 3.09 5.0s 5.58 | vs own @3s -0.17 [-0.22,-0.12]
+fleet-d1_s0        0.5s 1.10 1.0s 1.44 2.0s 2.24 3.0s 3.18 5.0s 5.65 | vs own @3s -0.07 [-0.11,-0.03]
+fleet-d2_s0        0.5s 1.13 1.0s 1.47 2.0s 2.29 3.0s 3.23 5.0s 5.64 | vs own @3s -0.03 [-0.07,+0.01]
+fleet-d1-loss30_s0 0.5s 1.12 1.0s 1.46 2.0s 2.27 3.0s 3.21 5.0s 5.61 | vs own @3s -0.05 [-0.08,-0.01]
+fleet-d0-ctx_s0    0.5s 1.15 1.0s 1.50 2.0s 2.31 3.0s 3.21 5.0s 5.56 | vs own @3s -0.05 [-0.08,-0.01]
+exit 0

@@ -269,3 +269,92 @@ with the difference vs A3-0.
      That is a communication-dependency test on real data, in the A1 protocol.
    - The first step of C (a learned predictor inside the planner) now has a measured predictor-quality gap to plug in.
    - Neither H-A3 nor delay-aware content is a contribution.
+
+## 6. W0-X: cross-UAV context (communication dependency of the world model on real data)
+
+**Question.** Does the OBJ-T predictor of a UAV improve when its neighbour set also holds the tracks of the other 4
+UAVs, received over the link? How much survives delay and loss?
+
+**Setup.**
+- Code: `w0/tracks_fleet.py`, `w0/train_fleet.py`. Results: `runs/swarmwm/w0/fleet_results.json` (seed 0) and
+  `fleet_results_s1.json` (seed 1, key arms).
+- Same anchors as W0-lite (verified identical features and own-view neighbours).
+- Every other UAV sends its whole confirmed track list (mean 41.5 tracks per UAV-frame ≈ 2.7 kbit per frame at 64
+  bits per track). That is far below link capacity (R7), so bits are not the binding constraint; delay and loss are.
+- The receiver extrapolates each received track from the send frame to the current time at constant velocity.
+- Fleet tokens: the 8 nearest received tracks (dx, dy, vx, vy, age, is-fleet), added to the 8 own-view tokens.
+
+**Arms** (OBJ-T, same recipe, seed 0; seed 1 repeated for own / d0 / d1 / ctx):
+- own: no communication;
+- fleet-d0: ideal;
+- fleet-d1, fleet-d2: 1 or 2 frames late, 0.42 / 0.84 s on average;
+- fleet-d1-loss30: 30% message loss per (source → receiver, frame);
+- fleet-d0-ctx (diagnostic): tokens that are the same physical car (GT id) masked in training and evaluation. This
+  measures cross-UAV context without a second measurement of the ego car.
+- fuse-dD: classical baseline that averages the ego KF state with received tracks within 2 m (no covariances), then
+  extrapolates at constant velocity.
+
+46% of received tokens are the same car seen by another UAV, and 99% of anchors have at least one.
+
+**Difference vs own (m), scene-bootstrap 95% CI, seed 0, all val pairs** (own = 1.20 / 1.55 / 2.35 / 3.25 / 5.61 m):
+
+| Arm | 0.5 s | 1 s | 2 s | 3 s | 5 s |
+|---|---|---|---|---|---|
+| fleet-d0 (ideal) | −0.162 [−0.18, −0.14] | −0.179 [−0.21, −0.15] | −0.182 [−0.23, −0.14] | −0.166 [−0.22, −0.12] | −0.034 [−0.13, +0.07] |
+| fleet-d1 | −0.104 | −0.115 | −0.107 | −0.068 [−0.11, −0.03] | +0.041 (n.s.) |
+| fleet-d2 | −0.068 | −0.079 | −0.065 | −0.028 (n.s.) | +0.025 (n.s.) |
+| fleet-d1-loss30 | −0.081 | −0.091 | −0.081 | −0.047 [−0.08, −0.01] | −0.000 (n.s.) |
+| fleet-d0-ctx (same car masked) | −0.055 | −0.053 | −0.045 | −0.046 [−0.08, −0.01] | −0.056 (n.s.) |
+| fuse-d0 (classical) | +0.365 | +0.658 | +1.109 | +1.519 | +2.683 |
+
+Classical fusion is worse than the no-comm learned model, but it does improve on KF: 1.57 vs 1.84 m at 0.5 s and 8.30
+vs 8.84 m at 5 s. With delay it falls back to KF level.
+
+**Missed-detection subset** (own = 2.73 / 3.33 / 4.86 / 6.81 / 11.65 m):
+
+| Arm | 0.5 s | 1 s | 2 s | 3 s | 5 s |
+|---|---|---|---|---|---|
+| fleet-d0 | −0.42 | −0.53 | −0.74 | −0.97 [−1.25, −0.73] | −1.23 [−1.79, −0.66] |
+| fleet-d1 | −0.33 | −0.43 | −0.63 | −0.72 | −0.64 |
+| fleet-d0-ctx | −0.20 | −0.20 | −0.19 | −0.15 (n.s.) | 0.00 (n.s.) |
+
+**Seed 1** (difference of means vs own seed 1, m; own s1 = 1.20 / 1.55 / 2.34 / 3.25 / 5.62 m):
+
+| Arm | 0.5 s | 1 s | 2 s | 3 s | 5 s |
+|---|---|---|---|---|---|
+| fleet-d0 (all) | -0.164 | -0.183 | -0.180 | -0.150 | -0.012 |
+| fleet-d0 (missed) | -0.426 | -0.553 | -0.746 | -0.962 | -1.252 |
+| fleet-d1 (all) | -0.106 | -0.124 | -0.110 | -0.056 | +0.091 |
+| fleet-d1 (missed) | -0.331 | -0.447 | -0.549 | -0.607 | -0.534 |
+| fleet-d0-ctx (all) | -0.057 | -0.057 | -0.046 | -0.037 | -0.058 |
+| fleet-d0-ctx (missed) | -0.196 | -0.205 | -0.189 | -0.192 | -0.135 |
+
+Seed 1 reproduces seed 0 within 0.05 m on all pairs and within 0.12 m on the missed-detection subset (fleet-d1 at 3–5 s).
+
+**Reading.**
+1. **Communication value for prediction is real but small on objects the UAV already tracks.**
+   - Ideal fleet information cuts the error by 13% at 0.5 s, 12% at 1 s and 5% at 3 s, and does nothing measurable at
+     5 s.
+   - For comparison, the no-comm learned model (OBJ-T) already gains 35–40% over KF.
+   - Under the A1 logic this task is weakly communication-dependent: ΔV is about 25% (0.5 s), 8% (3 s) and 1% (5 s) of the KF → OBJ-T range,
+     so it shrinks with the horizon.
+2. **Most of it is a second view of the same car**, i.e. measurement fusion. Cross-UAV context alone (same car
+   masked) gives a quarter to a third of the ideal gain at ≤ 2 s.
+3. **The value is concentrated where the own view fails.** On missed detections, ideal fleet information cuts 15–16%
+   at 0.5–1 s and 11–14% at 3–5 s.
+4. **It is fragile to delay.**
+   - One frame (0.42 s) keeps about 60% of the gain at ≤ 2 s and 40% at 3 s.
+   - Two frames keep about 40% and 17%.
+   - 30% loss on top of a one-frame delay keeps 70–80% of the delayed gain.
+   - A delay-aware receiver (age as an input) was already used, so this is not a naive-staleness artefact.
+5. **Scope caveat.** Anchors are tracks the receiving UAV already has. The value of communication for objects outside
+   its own view (coverage) is not measured here. That is classical cooperative perception, and "prediction" there is
+   bounded by what the sender sends.
+
+**Implication for direction A.**
+- On UAV3D the world model's benefit from communication is a refinement concentrated on missed detections and short
+  horizons, and it decays with delay.
+- A defensible A contribution has to come from (i) settings where views are complementary rather than redundant, or
+  (ii) decisions (what to send, when, to whom) that change task outcomes.
+- Prediction accuracy on shared objects does not provide it. This supports running the A1-0 communication-dependency
+  screen on benchmark tasks before building any new architecture.

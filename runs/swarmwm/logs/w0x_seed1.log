@@ -1,0 +1,49 @@
+own s1
+   epoch 0 nll 4.176
+   epoch 1 nll 3.567
+   epoch 2 nll 3.342
+   epoch 3 nll 3.191
+   epoch 4 nll 3.073
+   epoch 5 nll 2.959
+   epoch 6 nll 2.861
+   epoch 7 nll 2.800
+own s1: 293s
+fleet-d0 s1
+   epoch 0 nll 4.147
+   epoch 1 nll 3.506
+   epoch 2 nll 3.216
+   epoch 3 nll 2.985
+   epoch 4 nll 2.839
+   epoch 5 nll 2.700
+   epoch 6 nll 2.576
+   epoch 7 nll 2.494
+fleet-d0 s1: 296s
+fleet-d0-ctx s1
+   epoch 0 nll 4.169
+   epoch 1 nll 3.538
+   epoch 2 nll 3.303
+   epoch 3 nll 3.149
+   epoch 4 nll 3.029
+   epoch 5 nll 2.913
+   epoch 6 nll 2.813
+   epoch 7 nll 2.751
+fleet-d0-ctx s1: 291s
+fleet-d1 s1
+   epoch 0 nll 4.165
+   epoch 1 nll 3.531
+   epoch 2 nll 3.292
+   epoch 3 nll 3.129
+   epoch 4 nll 2.938
+   epoch 5 nll 2.787
+   epoch 6 nll 2.667
+   epoch 7 nll 2.589
+fleet-d1 s1: 293s
+kf                 0.5s 1.84 1.0s 2.62 2.0s 4.02 3.0s 5.36 5.0s 8.84
+fuse-d0            0.5s 1.57 1.0s 2.21 2.0s 3.46 3.0s 4.77 5.0s 8.30
+fuse-d1            0.5s 1.74 1.0s 2.44 2.0s 3.83 3.0s 5.28 5.0s 8.99
+fuse-d2            0.5s 1.81 1.0s 2.52 2.0s 3.91 3.0s 5.36 5.0s 8.98
+own_s1             0.5s 1.20 1.0s 1.55 2.0s 2.34 3.0s 3.25 5.0s 5.62
+fleet-d0_s1        0.5s 1.04 1.0s 1.37 2.0s 2.16 3.0s 3.10 5.0s 5.60
+fleet-d0-ctx_s1    0.5s 1.14 1.0s 1.49 2.0s 2.30 3.0s 3.21 5.0s 5.56
+fleet-d1_s1        0.5s 1.09 1.0s 1.43 2.0s 2.23 3.0s 3.19 5.0s 5.71
+exit 0
