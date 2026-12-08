@@ -1,4 +1,4 @@
-# Day-7 decision matrix (updated 08/12, after C0, C1, W0-lite, H-A3 and W0-X)
+# Day-7 decision matrix (updated 08/12: C0, C1, W0-lite, H-A3, W0-X; revision 1 after W0-Coverage and prior-art r2)
 
 **Inputs:**
 - `c0-headroom.md` (with §7 corrections);
@@ -9,6 +9,24 @@
 
 All results are on UAV3D val or simulator seeds; the UAV3D test split is untouched. The external reviewer's effort
 split (A1 45%, W0 25%, C1 20%, H-A3/B 10%) and the original gates and thresholds are kept.
+
+## 0. Revision 1 (08/12 evening, after the review of 4d9add81)
+
+**New evidence:**
+
+| Item | Result | Effect on the matrix |
+|---|---|---|
+| **W0-Coverage** (`w0-coverage.md`): all GT cars per receiver, causal groups G1–G5 | Receiver-unobserved, teammate-observed cars (G4): recall 0.17 own → 0.64 with ideal sharing, 0.50 at 1 frame, 0.41 at 2 frames of delay. Discovery median 0.8 → 0.25 s. OBJ-T memory of deleted tracks: G3 recall 0.05 (KF) → 0.33 (CV memory) → 0.48 (OBJ-T memory). Event-triggered OBJ-T content at 6.1 kbit/s keeps most of the 30 kbit/s full-sharing gain. Precision drops 0.62 → 0.47–0.53 | **Communication value is large on complementary views.** Delay binds; rate does not. The W0-X reading holds only for redundant views. Precision cost needs a tracking-level check (G-W2) |
+| W0 round 2 (`w0-lite-ha3.md` §7) | All set models ≫ GRU. Attention best: GNN +0.19..0.24 m at 5 s; parameter-matched attention beats Deep Sets by ~0.3 m. Calibration on 20 reserved train scenes gives 0.89–0.91 coverage, but turning vehicles stay at 0.66–0.80 | relational context established; "attention necessary" not claimed; a mixture head is needed for turns |
+| Prior art r2 (`novelty-reads-r2.md`) | Level 2 (delivery-aware planning) = Spaan 2008; Level 3 (teammate-knowledge send rule) = Roth 2005; DHD = scene-level coverage gain on an ideal channel, receiver-aware selection | ISWM claim narrowed to the learned, pairwise and asymmetric combination under delay. New mandatory baselines: DEC-COMM rule, Q_SD-style planning, KF + CI, event-triggered, receiver-aware selection |
+| A1-0 Predator-Prey screen; G-W2 tracking | running | — |
+
+**Updated direction A:** cooperative perception and world modelling on **complementary views under delay**. The
+questions are what to send, when, and what the receiver already knows. The metric is recall and precision per bit
+plus discovery latency, checked by AMOTA. The learned predictor serves as the memory and message model.
+- Redundant-view refinement (W0-X) is no longer a target.
+- Rivals: KF + CI with event-triggered sending (classical), DHD-style receiver-aware selection, and Roth's DEC-COMM
+  rule.
 
 ## 1. Evidence per hypothesis
 

@@ -1,0 +1,47 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+scene 1/30 58s
+scene 2/30 139s
+scene 3/30 219s
+scene 4/30 334s
+scene 5/30 421s
+scene 6/30 534s
+scene 7/30 615s
+scene 8/30 701s
+scene 9/30 774s
+scene 10/30 802s
+scene 11/30 839s
+scene 12/30 879s
+scene 13/30 899s
+scene 14/30 922s
+scene 15/30 940s
+scene 16/30 977s
+scene 17/30 1009s
+scene 18/30 1053s
+scene 19/30 1122s
+scene 20/30 1203s
+scene 21/30 1270s
+scene 22/30 1313s
+scene 23/30 1362s
+scene 24/30 1404s
+scene 25/30 1565s
+scene 26/30 1708s
+scene 27/30 1923s
+scene 28/30 2105s
+scene 29/30 2298s
+scene 30/30 2489s
+arm                      recall2 all | G1 G2 G3 G4 G5 | loc2 G1 | prec2 | est/frame | bits/uav-frame | disc med, <=1s, never
+O-KF                     0.245 | 0.995 0.775 0.054 0.160 0.001 | 0.60 | 0.674 | 59.0 | 0 | 0.8, 0.5669897377423033, 0.19070695553021666
+O-KF-mem                 0.251 | 0.995 0.781 0.331 0.169 0.001 | 0.60 | 0.595 | 68.6 | 0 | 0.8, 0.5684150513112884, 0.18671607753705816
+O-OBJT-mem               0.255 | 0.996 0.811 0.476 0.168 0.001 | 0.60 | 0.617 | 67.2 | 0 | 0.8, 0.5627137970353477, 0.1878563283922463
+S-CV-full-d0             0.275 | 0.992 0.946 0.549 0.656 0.002 | 0.57 | 0.497 | 89.9 | 14570 | 0.25, 0.9153363740022805, 0.053021664766248575
+S-CV-full-d1             0.269 | 0.995 0.910 0.541 0.495 0.002 | 0.59 | 0.481 | 91.0 | 14570 | 0.45, 0.7565564424173318, 0.09179019384264538
+S-CV-full-d1-loss30      0.269 | 0.995 0.905 0.559 0.486 0.002 | 0.59 | 0.439 | 99.7 | 14570 | 0.45, 0.7397377423033067, 0.09863169897377423
+S-OBJT-full-d0           0.277 | 0.998 0.938 0.652 0.641 0.002 | 0.56 | 0.527 | 85.6 | 14570 | 0.25, 0.9110604332953249, 0.05473204104903079
+S-OBJT-full-d1           0.272 | 0.998 0.923 0.652 0.504 0.001 | 0.57 | 0.522 | 84.9 | 14570 | 0.45, 0.7668187001140251, 0.09007981755986318
+S-OBJT-full-d2           0.269 | 0.997 0.907 0.645 0.405 0.001 | 0.58 | 0.506 | 86.4 | 14570 | 0.65, 0.6610604332953249, 0.11716077537058153
+S-OBJT-full-d1-loss30    0.273 | 0.998 0.921 0.681 0.499 0.002 | 0.57 | 0.493 | 90.1 | 14570 | 0.5, 0.7460091220068416, 0.09863169897377423
+S-OBJT-et1-d1            0.272 | 0.997 0.915 0.641 0.496 0.001 | 0.58 | 0.516 | 85.7 | 5239 | 0.45, 0.765963511972634, 0.0895096921322691
+S-OBJT-et3-d1            0.271 | 0.997 0.906 0.620 0.485 0.001 | 0.59 | 0.466 | 94.5 | 2979 | 0.45, 0.7648232611174458, 0.09207525655644241
+S-CV-et3-d1              0.266 | 0.995 0.885 0.497 0.463 0.002 | 0.60 | 0.409 | 106.1 | 3293 | 0.45, 0.7537058152793614, 0.09350057012542759
+exit 0
