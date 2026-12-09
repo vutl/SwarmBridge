@@ -428,10 +428,12 @@ def family(arm):
     return p[0], p[1]
 
 
-RATES = (1.5, 3.0, 6.0)
+RATES = tuple(float(x) for x in os.environ.get("ISWM_RATES", "1.5,3.0,6.0").split(","))
 MATCHED = [("Q7x", "Q7p"), ("Q8c", "Q7x"), ("Q8x", "Q8c"), ("Q8x", "Q7x"), ("Q8xg", "Q8x"), ("Q8xg", "Q0g"),
            ("Q0g", "Q0"), ("Q7x", "Q4"), ("Q8c", "Q4"), ("Q4", "Q1"), ("Q4", "Q2"), ("Q4", "Q3"), ("Q4", "Q1r"),
            ("Q2", "Q1"), ("Q1g", "Q1"), ("Q8xg", "Q1g")]
+if os.environ.get("ISWM_MATCHED"):                      # e.g. "Q7x:Q3,Q8c:Q3" for re-analysis with --load
+    MATCHED = [tuple(x.split(":")) for x in os.environ["ISWM_MATCHED"].split(",")]
 
 
 def _interp(xs, ys, r):
