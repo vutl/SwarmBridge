@@ -10,6 +10,11 @@ Matches github.com/IC3Net/IC3Net (predator_prey_env.py + README easy command), r
 - vision 0 observation = own cell only: one-hot of own position (dim*dim), prey-in-cell flag,
   other-predator-in-cell flag (IC3Net encodes the same cell content as a one-hot vocab with class counts).
 
+Moving-prey variant (A1-1a, ours; IC3Net raises NotImplementedError for moving prey): with p_move > 0, after the
+predators move the prey moves with probability p_move to a uniformly chosen neighbour (up/right/down/left, clipped
+at the border); capture is checked after the predator move and again after the prey move. Prey moves are pre-drawn
+from np.random.default_rng([seed, 4]) (CRN across methods). p_move = 0 is exactly the static IC3Net environment.
+
 Seeding: every environment copy is reset from an integer episode seed (positions drawn from
 np.random.default_rng([seed, 1])), so the same seed gives the same episode for every method (CRN).
 """
@@ -24,8 +29,10 @@ PREY_REWARD = 0.0
 
 
 class PredPrey:
-    def __init__(self, n_envs: int, n_agents: int = 3, dim: int = 5, max_steps: int = 20):
+    def __init__(self, n_envs: int, n_agents: int = 3, dim: int = 5, max_steps: int = 20, p_move: float = 0.0):
         self.E, self.N, self.dim, self.T = n_envs, n_agents, dim, max_steps
+        self.p_move = p_move
+        self.prey_moves = np.full((n_envs, max_steps), 4, np.int64)   # pre-drawn prey action per step
         self.obs_dim = dim * dim + 2
         self.pos = np.zeros((n_envs, n_agents, 2), np.int64)
         self.prey = np.zeros((n_envs, 2), np.int64)
@@ -43,6 +50,11 @@ class PredPrey:
             idx = rng.choice(cells, self.N + 1, replace=False)
             self.pos[e] = np.stack([idx[:self.N] // self.dim, idx[:self.N] % self.dim], 1)
             self.prey[e] = (idx[self.N] // self.dim, idx[self.N] % self.dim)
+            if self.p_move > 0:
+                g = np.random.default_rng([int(s), 4])
+                u = g.random(self.T)
+                d = g.integers(0, 4, self.T)
+                self.prey_moves[e] = np.where(u < self.p_move, d, 4)
         self.reached[:] = False
         self.done[:] = False
         self.t = 0
@@ -72,6 +84,12 @@ class PredPrey:
         self.pos = np.where(frozen[..., None], self.pos, newpos)
         onp = self.on_prey()
         self.reached |= onp & alive[:, None]
+        if self.p_move > 0:
+            pm = MOVES[self.prey_moves[:, self.t]]
+            newprey = np.clip(self.prey + pm, 0, self.dim - 1)
+            self.prey = np.where(alive[:, None], newprey, self.prey)
+            onp = self.on_prey()
+            self.reached |= onp & alive[:, None]
         r = np.where(self.reached, PREY_REWARD, STEP_PENALTY).astype(np.float32)
         r[~alive] = 0.0
         self.t += 1

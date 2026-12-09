@@ -79,7 +79,8 @@ LBL = {"nocomm": "IPPO-GRU no comm (R0)", "obsshare": "obs-sharing (7 b + 8 b hd
        "learned": "learned comm (7 b + 8 b hdr)", "refc": "REF-C joint obs (reference)"}
 
 
-def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episodes)", ylim=(-0.85, -0.25)):
+def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episodes)", ylim=(-0.85, -0.25),
+                note="Mean per-agent return, 128 curve episodes; 3 seeds (1 for the pilot). Line = seed mean, band = min-max over seeds."):
     from PIL import Image, ImageDraw, ImageFont
     try:
         font = ImageFont.truetype("arial.ttf", 15)
@@ -91,7 +92,10 @@ def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episode
     ncol = min(npan, 2)
     nrow = (npan + ncol - 1) // ncol
     PW, PH, ML, MR, MT, MB = 560, 330, 70, 20, 40, 50
-    legend_rows = 1 if ncol >= 2 else 2
+    items = [m for m in ["nocomm", "obsshare", "learned", "refc", "reflstate"]
+             if any(g.get(m) is not None for g in groups)]
+    per_row = 3 if ncol >= 2 else 2
+    legend_rows = (len(items) + per_row - 1) // per_row
     PW = PW if ncol >= 2 else 600
     W, H = ncol * PW, nrow * PH + 45 + 26 * legend_rows
     img = Image.new("RGB", (W, H), "white")
@@ -103,9 +107,12 @@ def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episode
         d.text((x0, oy + 10), title, fill=(25, 25, 25), font=fti)
         sx = lambda v: x0 + (x1 - x0) * v / xmax  # noqa: E731
         sy = lambda v: y1 - (y1 - y0) * (v - ylim[0]) / (ylim[1] - ylim[0])  # noqa: E731
-        for yv in np.arange(ylim[0] + 0.05, ylim[1] + 1e-9, 0.1):
+        span = ylim[1] - ylim[0]
+        mag = 10 ** np.floor(np.log10(span / 6))
+        ystep = min((m * mag for m in (1, 2, 2.5, 5, 10) if span / (m * mag) <= 7), default=10 * mag)
+        for yv in np.arange(np.ceil(ylim[0] / ystep) * ystep, ylim[1] + 1e-9, ystep):
             d.line([(x0, sy(yv)), (x1, sy(yv))], fill=(232, 232, 232), width=1)
-            d.text((x0 - 45, sy(yv) - 8), f"{yv:.2f}", fill=(102, 102, 102), font=fsm)
+            d.text((x0 - 50, sy(yv) - 8), f"{yv:.2f}", fill=(102, 102, 102), font=fsm)
         step = 1_000_000 if xmax > 2_500_000 else 500_000
         for xv in np.arange(0, xmax + 1, step):
             d.line([(sx(xv), y1), (sx(xv), y1 + 4)], fill=(102, 102, 102))
@@ -129,8 +136,6 @@ def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episode
             d.line(pts, fill=COL[m], width=2, joint="curve")
     # legend
     ly = nrow * PH + 8
-    items = ["nocomm", "obsshare", "learned", "refc"]
-    per_row = 4 if legend_rows == 1 else 2
     for k, m in enumerate(items):
         if k % per_row == 0:
             lx = 20
@@ -139,8 +144,7 @@ def plot_curves(groups, titles, path, ylab="mean per-agent return (curve episode
         d.line([(lx, ly + 8), (lx + 28, ly + 8)], fill=COL[m], width=3)
         d.text((lx + 34, ly), LBL[m], fill=(25, 25, 25), font=font)
         lx += 34 + d.textlength(LBL[m], font=font) + 28
-    d.text((20, H - 25), "Mean per-agent return, 128 curve episodes; 3 seeds (1 for the pilot). Line = seed mean, band = min-max over seeds.",
-           fill=(102, 102, 102), font=fsm)
+    d.text((20, H - 25), note, fill=(102, 102, 102), font=fsm)
     img.save(path)
 
 

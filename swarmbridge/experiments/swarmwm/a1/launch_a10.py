@@ -30,6 +30,38 @@ def matrix(name, steps):
                 for m in ("learned", "obsshare"):
                     jobs.append(dict(method=m, regime=r, seed=s, steps=steps, tag="screen"))
         # slowest (learned) first within each seed is already the case; put seed-major order for early D1
+    elif name == "mp_pilot":           # A1-1a moving prey, pilot seed 100
+        for pm, tg in [(1.0, "mppilot10"), (0.5, "mppilot05")]:
+            for m, r in [("learned", "R1"), ("obsshare", "R1"), ("nocomm", "R0"), ("refc", "R0")]:
+                jobs.append(dict(method=m, regime=r, seed=100, steps=steps, tag=tg, p_move=pm))
+    elif name in ("mp_screen10", "mp_screen05"):
+        pm, tg = (1.0, "mp10") if name.endswith("10") else (0.5, "mp05")
+        for s in (0, 1, 2):
+            for r in ("R1", "R5b4"):
+                for m in ("learned", "obsshare"):
+                    jobs.append(dict(method=m, regime=r, seed=s, steps=steps, tag=tg, p_move=pm))
+            jobs.append(dict(method="reflstate", regime="R5b4", seed=s, steps=steps, tag=tg, p_move=pm))
+            for r in ("R3", "R5b1"):
+                for m in ("learned", "obsshare"):
+                    jobs.append(dict(method=m, regime=r, seed=s, steps=steps, tag=tg, p_move=pm))
+            jobs.append(dict(method="refc", regime="R0", seed=s, steps=steps, tag=tg, p_move=pm))
+            jobs.append(dict(method="nocomm", regime="R0", seed=s, steps=steps, tag=tg, p_move=pm))
+    elif name in ("disc_pilot", "disc_d1", "disc_ret"):     # A1-1b Discovery-lite
+        dx = ["--env", "disc", "--B", "76", "--hid", "64", "--n-envs", "128", "--n-mb", "1", "--n-curve", "64",
+              "--eval-every", "250000"]
+        if name == "disc_pilot":
+            for m, r in [("learned", "R1"), ("obsshare", "R1"), ("nocomm", "R0"), ("refc", "R0")]:
+                jobs.append(dict(method=m, regime=r, seed=100, steps=steps, tag="discpilot", extra=dx))
+        elif name == "disc_d1":
+            for s in (0, 1, 2):
+                for m, r in [("learned", "R1"), ("obsshare", "R1"), ("nocomm", "R0"), ("refc", "R0")]:
+                    jobs.append(dict(method=m, regime=r, seed=s, steps=steps, tag="disc", extra=dx))
+        else:
+            for s in (0, 1, 2):
+                for r in ("R5b4", "R3", "R5b1"):
+                    for m in ("learned", "obsshare"):
+                        jobs.append(dict(method=m, regime=r, seed=s, steps=steps, tag="disc", extra=dx))
+                jobs.append(dict(method="reflstate", regime="R5b4", seed=s, steps=steps, tag="disc", extra=dx))
     else:
         raise ValueError(name)
     return jobs
@@ -60,7 +92,8 @@ def main():
         while todo and len(running) < args.procs:
             run, j = todo.pop(0)
             cmd = [PY, os.path.join(HERE, "run_a10.py"), "--method", j["method"], "--regime", j["regime"],
-                   "--seed", str(j["seed"]), "--steps", str(j["steps"]), "--tag", j["tag"]]
+                   "--seed", str(j["seed"]), "--steps", str(j["steps"]), "--tag", j["tag"],
+                   "--p-move", str(j.get("p_move", 0.0))] + list(j.get("extra", []))
             err = open(os.path.join(OUT, "logs", run + ".stderr"), "a")
             p = subprocess.Popen(cmd, stdout=err, stderr=err, cwd=ROOT)
             running.append((run, p, time.time()))

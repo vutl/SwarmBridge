@@ -1,0 +1,188 @@
+2026-12-09 00:03:59 queue launcher start
+2026-12-09 00:03:59 started discpilot_learned_R1_s100 pid=27152 (procs=2, queued=3)
+2026-12-09 00:03:59 started discpilot_obsshare_R1_s100 pid=25548 (procs=2, queued=2)
+2026-12-09 00:15:39 started discpilot_nocomm_R0_s100 pid=27060 (procs=5, queued=67)
+2026-12-09 00:15:39 started discpilot_refc_R0_s100 pid=13148 (procs=5, queued=66)
+2026-12-09 00:15:39 started mp10_learned_R1_s0 pid=12508 (procs=5, queued=65)
+2026-12-09 00:22:50 finished discpilot_obsshare_R1_s100 rc=0 wall=1130s
+2026-12-09 00:22:50 started mp10_obsshare_R1_s0 pid=8956 (procs=5, queued=64)
+2026-12-09 00:25:09 queue launcher start (v2: reload + adopt)
+2026-12-09 00:25:10 adopted running: ['discpilot_learned_R1_s100', 'discpilot_nocomm_R0_s100', 'discpilot_refc_R0_s100', 'mp10_learned_R1_s0', 'mp10_obsshare_R1_s0']
+2026-12-09 00:26:53 adopted running: ['mp10_learned_R1_s0', 'mp10_obsshare_R1_s0']
+2026-12-09 00:26:53 started discpilot_learned_R1_s100 pid=19892 (procs=5, running=3, queued=67)
+2026-12-09 00:26:53 started discpilot_obsshare_R1_s100 pid=19732 (procs=5, running=4, queued=66)
+2026-12-09 00:26:53 started discpilot_nocomm_R0_s100 pid=13120 (procs=5, running=5, queued=65)
+2026-12-09 00:42:23 adopted running: ['mp10_obsshare_R1_s0']
+2026-12-09 00:42:23 started discpilot_refc_R0_s100 pid=20576 (procs=5, running=5, queued=64)
+2026-12-09 00:44:47 adopted running: []
+2026-12-09 00:44:47 started mp10_learned_R5b4_s0 pid=20460 (procs=5, running=5, queued=63)
+2026-12-09 01:10:15 finished mp10_learned_R5b4_s0 rc=0 wall=1528s
+2026-12-09 01:10:15 started mp10_obsshare_R5b4_s0 pid=8784 (procs=5, running=5, queued=62)
+2026-12-09 01:16:46 finished discpilot_nocomm_R0_s100 rc=0 wall=2992s
+2026-12-09 01:16:46 started mp10_reflstate_R5b4_s0 pid=22360 (procs=5, running=5, queued=61)
+2026-12-09 01:24:19 finished discpilot_obsshare_R1_s100 rc=0 wall=3445s
+2026-12-09 01:24:19 started mp10_learned_R3_s0 pid=28284 (procs=5, running=5, queued=60)
+2026-12-09 01:27:44 finished mp10_obsshare_R5b4_s0 rc=0 wall=1049s
+2026-12-09 01:27:45 started mp10_obsshare_R3_s0 pid=27404 (procs=5, running=5, queued=59)
+2026-12-09 01:33:34 finished discpilot_refc_R0_s100 rc=0 wall=3071s
+2026-12-09 01:33:34 started mp10_learned_R5b1_s0 pid=11564 (procs=5, running=5, queued=58)
+2026-12-09 01:34:35 finished mp10_reflstate_R5b4_s0 rc=0 wall=1069s
+2026-12-09 01:34:36 started mp10_obsshare_R5b1_s0 pid=28344 (procs=5, running=5, queued=57)
+2026-12-09 01:44:10 finished mp10_learned_R3_s0 rc=0 wall=1191s
+2026-12-09 01:44:10 finished mp10_obsshare_R3_s0 rc=0 wall=986s
+2026-12-09 01:44:11 started mp10_refc_R0_s0 pid=28132 (procs=5, running=4, queued=56)
+2026-12-09 01:44:11 started mp10_nocomm_R0_s0 pid=23768 (procs=5, running=5, queued=55)
+2026-12-09 01:51:21 finished mp10_obsshare_R5b1_s0 rc=0 wall=1006s
+2026-12-09 01:51:22 started mp10_learned_R1_s1 pid=28184 (procs=5, running=5, queued=54)
+2026-12-09 01:53:04 finished mp10_learned_R5b1_s0 rc=0 wall=1170s
+2026-12-09 01:53:05 started mp10_obsshare_R1_s1 pid=18000 (procs=5, running=5, queued=53)
+2026-12-09 01:56:09 finished mp10_nocomm_R0_s0 rc=0 wall=718s
+2026-12-09 01:56:09 started mp10_learned_R5b4_s1 pid=28548 (procs=5, running=5, queued=52)
+2026-12-09 01:59:14 finished mp10_refc_R0_s0 rc=0 wall=903s
+2026-12-09 01:59:14 started mp10_obsshare_R5b4_s1 pid=5652 (procs=5, running=5, queued=51)
+2026-12-09 02:11:57 finished mp10_obsshare_R1_s1 rc=0 wall=1132s
+2026-12-09 02:11:58 started mp10_reflstate_R5b4_s1 pid=28300 (procs=5, running=5, queued=50)
+2026-12-09 02:12:59 finished mp10_learned_R1_s1 rc=0 wall=1297s
+2026-12-09 02:12:59 started mp10_learned_R3_s1 pid=10880 (procs=5, running=5, queued=49)
+2026-12-09 02:19:31 finished mp10_obsshare_R5b4_s1 rc=0 wall=1216s
+2026-12-09 02:19:31 started mp10_obsshare_R3_s1 pid=4776 (procs=5, running=5, queued=48)
+2026-12-09 02:19:51 finished mp10_learned_R5b4_s1 rc=0 wall=1422s
+2026-12-09 02:19:52 started mp10_learned_R5b1_s1 pid=20012 (procs=5, running=5, queued=47)
+2026-12-09 02:21:14 finished discpilot_learned_R1_s100 rc=0 wall=6861s
+2026-12-09 02:21:14 started mp10_obsshare_R5b1_s1 pid=28064 (procs=5, running=5, queued=46)
+2026-12-09 02:32:55 finished mp10_reflstate_R5b4_s1 rc=0 wall=1257s
+2026-12-09 02:32:55 started mp10_refc_R0_s1 pid=11888 (procs=5, running=5, queued=45)
+2026-12-09 02:37:23 finished mp10_learned_R3_s1 rc=0 wall=1463s
+2026-12-09 02:37:23 started mp10_nocomm_R0_s1 pid=13628 (procs=5, running=5, queued=44)
+2026-12-09 02:40:28 finished mp10_obsshare_R3_s1 rc=0 wall=1257s
+2026-12-09 02:40:29 started mp10_learned_R1_s2 pid=8784 (procs=5, running=5, queued=43)
+2026-12-09 02:42:11 finished mp10_obsshare_R5b1_s1 rc=0 wall=1257s
+2026-12-09 02:42:12 started mp10_obsshare_R1_s2 pid=28016 (procs=5, running=5, queued=42)
+2026-12-09 02:44:56 finished mp10_learned_R5b1_s1 rc=0 wall=1504s
+2026-12-09 02:44:57 started mp10_learned_R5b4_s2 pid=28004 (procs=5, running=5, queued=41)
+2026-12-09 02:52:09 finished mp10_refc_R0_s1 rc=0 wall=1154s
+2026-12-09 02:52:10 started mp10_obsshare_R5b4_s2 pid=27760 (procs=5, running=5, queued=40)
+2026-12-09 02:52:30 finished mp10_nocomm_R0_s1 rc=0 wall=906s
+2026-12-09 02:52:30 started mp10_reflstate_R5b4_s2 pid=9320 (procs=5, running=5, queued=39)
+2026-12-09 03:02:27 finished mp10_obsshare_R1_s2 rc=0 wall=1215s
+2026-12-09 03:02:28 started mp10_learned_R3_s2 pid=24988 (procs=5, running=5, queued=38)
+2026-12-09 03:04:10 finished mp10_learned_R1_s2 rc=0 wall=1421s
+2026-12-09 03:04:11 started mp10_obsshare_R3_s2 pid=9368 (procs=5, running=5, queued=37)
+2026-12-09 03:08:59 finished mp10_learned_R5b4_s2 rc=0 wall=1442s
+2026-12-09 03:08:59 started mp10_learned_R5b1_s2 pid=22400 (procs=5, running=5, queued=36)
+2026-12-09 03:12:04 finished mp10_obsshare_R5b4_s2 rc=0 wall=1195s
+2026-12-09 03:12:05 started mp10_obsshare_R5b1_s2 pid=7552 (procs=5, running=5, queued=35)
+2026-12-09 03:23:24 finished mp10_obsshare_R3_s2 rc=0 wall=1154s
+2026-12-09 03:23:25 started mp10_refc_R0_s2 pid=24740 (procs=5, running=5, queued=34)
+2026-12-09 03:24:47 finished mp10_reflstate_R5b4_s2 rc=0 wall=1936s
+2026-12-09 03:24:47 started mp10_nocomm_R0_s2 pid=19200 (procs=5, running=5, queued=33)
+2026-12-09 03:25:28 finished mp10_learned_R3_s2 rc=0 wall=1380s
+2026-12-09 03:25:28 started mp05_learned_R1_s0 pid=15228 (procs=5, running=5, queued=32)
+2026-12-09 03:32:20 finished mp10_obsshare_R5b1_s2 rc=0 wall=1215s
+2026-12-09 03:32:20 started mp05_obsshare_R1_s0 pid=9636 (procs=5, running=5, queued=31)
+2026-12-09 03:32:40 finished mp10_learned_R5b1_s2 rc=0 wall=1421s
+2026-12-09 03:32:41 started mp05_learned_R5b4_s0 pid=16956 (procs=5, running=5, queued=30)
+2026-12-09 03:40:14 finished mp10_nocomm_R0_s2 rc=0 wall=927s
+2026-12-09 03:40:15 started mp05_obsshare_R5b4_s0 pid=21024 (procs=5, running=5, queued=29)
+2026-12-09 03:42:18 finished mp10_refc_R0_s2 rc=0 wall=1133s
+2026-12-09 03:42:18 started mp05_reflstate_R5b4_s0 pid=20168 (procs=5, running=5, queued=28)
+2026-12-09 03:53:00 finished mp05_learned_R1_s0 rc=0 wall=1652s
+2026-12-09 03:53:01 started mp05_learned_R3_s0 pid=26364 (procs=5, running=5, queued=27)
+2026-12-09 03:55:45 finished mp05_obsshare_R1_s0 rc=0 wall=1404s
+2026-12-09 03:55:45 started mp05_obsshare_R3_s0 pid=6616 (procs=5, running=5, queued=26)
+2026-12-09 03:58:09 finished mp05_learned_R5b4_s0 rc=0 wall=1528s
+2026-12-09 03:58:10 started mp05_learned_R5b1_s0 pid=7784 (procs=5, running=5, queued=25)
+2026-12-09 04:00:54 finished mp05_obsshare_R5b4_s0 rc=0 wall=1239s
+2026-12-09 04:00:54 started mp05_obsshare_R5b1_s0 pid=27380 (procs=5, running=5, queued=24)
+2026-12-09 04:02:57 finished mp05_reflstate_R5b4_s0 rc=0 wall=1239s
+2026-12-09 04:02:58 started mp05_refc_R0_s0 pid=24064 (procs=5, running=5, queued=23)
+2026-12-09 04:14:39 finished mp05_obsshare_R3_s0 rc=0 wall=1134s
+2026-12-09 04:14:40 started mp05_nocomm_R0_s0 pid=28352 (procs=5, running=5, queued=22)
+2026-12-09 04:17:03 finished mp05_learned_R3_s0 rc=0 wall=1443s
+2026-12-09 04:17:05 started mp05_learned_R1_s1 pid=28116 (procs=5, running=5, queued=21)
+2026-12-09 04:20:52 finished mp05_obsshare_R5b1_s0 rc=0 wall=1197s
+2026-12-09 04:20:52 started mp05_obsshare_R1_s1 pid=18364 (procs=5, running=5, queued=20)
+2026-12-09 04:22:35 finished mp05_learned_R5b1_s0 rc=0 wall=1465s
+2026-12-09 04:22:35 finished mp05_refc_R0_s0 rc=0 wall=1177s
+2026-12-09 04:22:36 started mp05_learned_R5b4_s1 pid=26476 (procs=5, running=4, queued=19)
+2026-12-09 04:22:36 started mp05_obsshare_R5b4_s1 pid=2952 (procs=5, running=5, queued=18)
+2026-12-09 04:28:05 finished mp05_nocomm_R0_s0 rc=0 wall=805s
+2026-12-09 04:28:06 started mp05_reflstate_R5b4_s1 pid=3280 (procs=5, running=5, queued=17)
+2026-12-09 04:39:23 finished mp05_obsshare_R1_s1 rc=0 wall=1111s
+2026-12-09 04:39:23 started mp05_learned_R3_s1 pid=28384 (procs=5, running=5, queued=16)
+2026-12-09 04:40:04 finished mp05_learned_R1_s1 rc=0 wall=1379s
+2026-12-09 04:40:04 started mp05_obsshare_R3_s1 pid=26868 (procs=5, running=5, queued=15)
+2026-12-09 04:42:48 finished mp05_learned_R5b4_s1 rc=0 wall=1213s
+2026-12-09 04:42:49 started mp05_learned_R5b1_s1 pid=3376 (procs=5, running=5, queued=14)
+2026-12-09 04:45:33 finished mp05_reflstate_R5b4_s1 rc=0 wall=1048s
+2026-12-09 04:45:34 started mp05_obsshare_R5b1_s1 pid=4428 (procs=5, running=5, queued=13)
+2026-12-09 04:53:48 finished mp05_obsshare_R5b4_s1 rc=0 wall=1872s
+2026-12-09 04:53:48 started mp05_refc_R0_s1 pid=26720 (procs=5, running=5, queued=12)
+2026-12-09 12:46:24 queue launcher start (v2: reload + adopt)
+2026-12-09 12:46:26 started discpilot_learned_R1_s100 pid=6544 (procs=5, running=1, queued=19)
+2026-12-09 12:46:26 started discpilot_obsshare_R1_s100 pid=21108 (procs=5, running=2, queued=18)
+2026-12-09 12:46:26 started discpilot_nocomm_R0_s100 pid=7916 (procs=5, running=3, queued=17)
+2026-12-09 12:46:26 started discpilot_refc_R0_s100 pid=21540 (procs=5, running=4, queued=16)
+2026-12-09 12:46:26 started mp05_learned_R3_s1 pid=5856 (procs=5, running=5, queued=15)
+2026-12-09 12:51:53 finished mp05_learned_R3_s1 rc=0 wall=327s
+2026-12-09 12:51:55 started mp05_learned_R5b1_s1 pid=19972 (procs=5, running=5, queued=14)
+2026-12-09 13:03:08 finished mp05_learned_R5b1_s1 rc=0 wall=673s
+2026-12-09 13:03:09 started mp05_obsshare_R5b1_s1 pid=8296 (procs=5, running=5, queued=13)
+2026-12-09 13:11:49 finished mp05_obsshare_R5b1_s1 rc=0 wall=520s
+2026-12-09 13:11:51 started mp05_refc_R0_s1 pid=9344 (procs=5, running=5, queued=12)
+2026-12-09 13:28:51 finished mp05_refc_R0_s1 rc=0 wall=1020s
+2026-12-09 13:28:53 started mp05_nocomm_R0_s1 pid=22496 (procs=5, running=5, queued=11)
+2026-12-09 13:45:56 finished mp05_nocomm_R0_s1 rc=0 wall=1023s
+2026-12-09 13:45:58 started mp05_learned_R1_s2 pid=16128 (procs=5, running=5, queued=10)
+2026-12-09 13:53:11 finished discpilot_nocomm_R0_s100 rc=0 wall=4005s
+2026-12-09 13:53:12 started mp05_obsshare_R1_s2 pid=15260 (procs=5, running=5, queued=9)
+2026-12-09 14:01:08 finished discpilot_refc_R0_s100 rc=0 wall=4482s
+2026-12-09 14:01:10 started mp05_learned_R5b4_s2 pid=6940 (procs=5, running=5, queued=8)
+2026-12-09 14:13:27 finished discpilot_obsshare_R1_s100 rc=0 wall=5221s
+2026-12-09 14:13:29 started mp05_obsshare_R5b4_s2 pid=3616 (procs=5, running=5, queued=7)
+2026-12-09 14:15:38 finished mp05_learned_R1_s2 rc=0 wall=1780s
+2026-12-09 14:15:40 started mp05_reflstate_R5b4_s2 pid=3628 (procs=5, running=5, queued=6)
+2026-12-09 14:17:27 finished mp05_obsshare_R1_s2 rc=0 wall=1454s
+2026-12-09 14:17:28 started mp05_learned_R3_s2 pid=2824 (procs=5, running=5, queued=5)
+2026-12-09 14:29:47 finished mp05_learned_R5b4_s2 rc=0 wall=1717s
+2026-12-09 14:29:48 started mp05_obsshare_R3_s2 pid=13740 (procs=5, running=5, queued=4)
+2026-12-09 14:35:55 finished mp05_obsshare_R5b4_s2 rc=0 wall=1346s
+2026-12-09 14:35:56 started mp05_learned_R5b1_s2 pid=6224 (procs=5, running=5, queued=3)
+2026-12-09 14:38:26 finished mp05_reflstate_R5b4_s2 rc=0 wall=1367s
+2026-12-09 14:38:28 started mp05_obsshare_R5b1_s2 pid=9504 (procs=5, running=5, queued=2)
+2026-12-09 14:42:45 finished mp05_learned_R3_s2 rc=0 wall=1517s
+2026-12-09 14:42:46 started mp05_refc_R0_s2 pid=3060 (procs=5, running=5, queued=1)
+2026-12-09 14:45:58 finished discpilot_learned_R1_s100 rc=0 wall=7172s
+2026-12-09 14:46:00 started mp05_nocomm_R0_s2 pid=22720 (procs=5, running=5, queued=0)
+2026-12-09 14:48:07 finished mp05_obsshare_R3_s2 rc=0 wall=1099s
+2026-12-09 14:48:09 started disc_learned_R1_s0 pid=10872 (procs=5, running=5, queued=32)
+2026-12-09 14:56:45 finished mp05_obsshare_R5b1_s2 rc=0 wall=1097s
+2026-12-09 14:56:46 started disc_obsshare_R1_s0 pid=20512 (procs=5, running=5, queued=31)
+2026-12-09 14:58:54 finished mp05_learned_R5b1_s2 rc=0 wall=1378s
+2026-12-09 14:58:54 finished mp05_nocomm_R0_s2 rc=0 wall=774s
+2026-12-09 14:58:55 started disc_nocomm_R0_s0 pid=10248 (procs=5, running=4, queued=30)
+2026-12-09 14:58:55 started disc_refc_R0_s0 pid=12896 (procs=5, running=5, queued=29)
+2026-12-09 15:01:04 finished mp05_refc_R0_s2 rc=0 wall=1097s
+2026-12-09 15:01:05 started disc_learned_R1_s1 pid=20560 (procs=5, running=5, queued=28)
+2026-12-09 17:08:29 finished disc_nocomm_R0_s0 rc=0 wall=7774s
+2026-12-09 17:08:31 started disc_obsshare_R1_s1 pid=7416 (procs=5, running=5, queued=27)
+2026-12-09 17:19:42 finished disc_refc_R0_s0 rc=0 wall=8447s
+2026-12-09 17:19:44 started disc_nocomm_R0_s1 pid=19820 (procs=5, running=5, queued=26)
+2026-12-09 17:45:23 finished disc_obsshare_R1_s0 rc=0 wall=10117s
+2026-12-09 17:45:25 started disc_refc_R0_s1 pid=17004 (procs=5, running=5, queued=25)
+2026-12-09 18:40:58 finished disc_learned_R1_s0 rc=0 wall=13969s
+2026-12-09 18:40:59 started disc_learned_R1_s2 pid=24868 (procs=5, running=5, queued=24)
+2026-12-09 18:54:38 finished disc_learned_R1_s1 rc=0 wall=14012s
+2026-12-09 18:54:39 started disc_obsshare_R1_s2 pid=21948 (procs=5, running=5, queued=23)
+2026-12-09 19:19:29 finished disc_nocomm_R0_s1 rc=0 wall=7185s
+2026-12-09 19:19:31 started disc_nocomm_R0_s2 pid=1460 (procs=5, running=5, queued=22)
+2026-12-09 19:43:35 finished disc_obsshare_R1_s1 rc=0 wall=9304s
+2026-12-09 19:43:37 started disc_refc_R0_s2 pid=22576 (procs=5, running=5, queued=21)
+2026-12-09 19:52:38 finished disc_refc_R0_s1 rc=0 wall=7634s
+2026-12-09 19:52:40 started disc_learned_R5b4_s0 pid=16816 (procs=5, running=5, queued=20)
+2026-12-09 20:18:26 queue launcher start (v2: reload + adopt)
+2026-12-09 20:18:27 started disc_learned_R1_s2 pid=20436 (procs=5, running=1, queued=24)
+2026-12-09 20:18:27 started disc_obsshare_R1_s2 pid=21444 (procs=5, running=2, queued=23)
+2026-12-09 20:18:27 started disc_nocomm_R0_s2 pid=11660 (procs=5, running=3, queued=22)
+2026-12-09 20:18:27 started disc_refc_R0_s2 pid=20820 (procs=5, running=4, queued=21)
+2026-12-09 20:18:27 started disc_learned_R5b4_s0 pid=6940 (procs=5, running=5, queued=20)

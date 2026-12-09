@@ -1,0 +1,18 @@
+2026-12-09 19:52:48 start disc_learned_R5b4_s0 args={'method': 'learned', 'regime': 'R5b4', 'seed': 0, 'steps': 40000000, 'n_envs': 128, 'eval_every': 250000, 'B': 76, 'hid': 64, 'lr': 0.0007, 'ent': 0.01, 'tag': 'disc', 'threads': 1, 'p_move': 0.0, 'env': 'disc', 'shared': 1, 'n_curve': 64, 'n_mb': 1, 'epochs': 4, 'n_eval': 500} code=ebd949c83c
+2026-12-09 19:52:49 eval env_steps=0 wall=1s ret=0.1875 succ=0.000 len=100.00 cov=0.19
+2026-12-09 19:54:57 eval env_steps=256000 wall=129s ret=0.5625 succ=0.000 len=100.00 cov=0.56
+2026-12-09 19:57:03 eval env_steps=512000 wall=255s ret=0.7188 succ=0.000 len=100.00 cov=0.72
+2026-12-09 19:58:04 it=50 env_steps=640000 sps=2028 train_ret=0.7422 pl=0.0001 vl=0.0670 ent=1.431
+2026-12-09 19:59:04 eval env_steps=755200 wall=376s ret=0.7266 succ=0.000 len=100.00 cov=0.72
+2026-12-09 20:01:18 eval env_steps=1011200 wall=510s ret=0.7812 succ=0.000 len=100.00 cov=0.78
+2026-12-09 20:03:38 eval env_steps=1254400 wall=650s ret=0.7188 succ=0.000 len=100.00 cov=0.72
+2026-12-09 20:03:53 it=100 env_steps=1280000 sps=1925 train_ret=0.5703 pl=0.0002 vl=0.0476 ent=1.430
+2026-12-09 20:06:09 eval env_steps=1510400 wall=801s ret=0.8906 succ=0.000 len=100.00 cov=0.89
+2026-12-09 20:08:33 eval env_steps=1753600 wall=945s ret=0.7969 succ=0.000 len=100.00 cov=0.80
+2026-12-09 20:10:04 it=150 env_steps=1920000 sps=1853 train_ret=0.5938 pl=-0.0002 vl=0.0467 ent=1.455
+2026-12-09 20:10:57 eval env_steps=2009600 wall=1089s ret=0.8359 succ=0.000 len=100.00 cov=0.83
+2026-12-09 20:13:26 eval env_steps=2252800 wall=1238s ret=0.7266 succ=0.000 len=100.00 cov=0.72
+2026-12-09 20:15:59 eval env_steps=2508800 wall=1391s ret=0.9219 succ=0.000 len=100.00 cov=0.92
+2026-12-09 20:16:30 it=200 env_steps=2560000 sps=1800 train_ret=0.7812 pl=-0.0000 vl=0.0700 ent=1.459
+2026-12-09 20:18:33 resumed at it=197 env_steps=2521600
+2026-12-09 20:18:58 it=200 env_steps=2560000 sps=1797 train_ret=0.7812 pl=-0.0000 vl=0.0700 ent=1.459

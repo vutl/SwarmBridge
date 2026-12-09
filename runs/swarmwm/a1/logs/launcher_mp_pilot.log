@@ -1,0 +1,18 @@
+2026-12-08 23:34:42 launcher start matrix=mp_pilot steps=4000000 todo=8/8 procs=6
+2026-12-08 23:34:42 started mppilot10_learned_R1_s100 pid=15840
+2026-12-08 23:34:42 started mppilot10_obsshare_R1_s100 pid=19848
+2026-12-08 23:34:42 started mppilot10_nocomm_R0_s100 pid=20960
+2026-12-08 23:34:42 started mppilot10_refc_R0_s100 pid=2064
+2026-12-08 23:34:42 started mppilot05_learned_R1_s100 pid=7164
+2026-12-08 23:34:42 started mppilot05_obsshare_R1_s100 pid=11400
+2026-12-08 23:52:52 finished mppilot10_nocomm_R0_s100 rc=0 wall=1090s
+2026-12-08 23:52:52 started mppilot05_nocomm_R0_s100 pid=27096
+2026-12-08 23:56:42 finished mppilot10_refc_R0_s100 rc=0 wall=1320s
+2026-12-08 23:56:42 started mppilot05_refc_R0_s100 pid=14604
+2026-12-08 23:59:02 finished mppilot10_obsshare_R1_s100 rc=0 wall=1460s
+2026-12-08 23:59:07 finished mppilot05_obsshare_R1_s100 rc=0 wall=1465s
+2026-12-09 00:03:02 finished mppilot10_learned_R1_s100 rc=0 wall=1700s
+2026-12-09 00:05:12 finished mppilot05_learned_R1_s100 rc=0 wall=1830s
+2026-12-09 00:07:52 finished mppilot05_nocomm_R0_s100 rc=0 wall=900s
+2026-12-09 00:15:52 finished mppilot05_refc_R0_s100 rc=0 wall=1150s
+2026-12-09 00:15:52 ALL DONE

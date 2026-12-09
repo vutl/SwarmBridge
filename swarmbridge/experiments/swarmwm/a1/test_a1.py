@@ -71,6 +71,68 @@ def test_env_time_limit():
     assert env.done.all() and (env.ep_len == 20).all()
 
 
+# ------------------------------------------------------------------ moving prey (A1-1a)
+def test_moving_prey_p0_equals_static():
+    a, b = PredPrey(32), PredPrey(32, p_move=0.0)
+    a.reset(np.arange(32)); b.reset(np.arange(32))
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        act = rng.integers(0, 5, (32, 3))
+        oa, ra, _ = a.step(act); ob, rb, _ = b.step(act)
+        assert np.array_equal(oa, ob) and np.array_equal(ra, rb) and np.array_equal(a.prey, b.prey)
+
+
+def test_moving_prey_rate_bounds_crn():
+    for pm in (0.5, 1.0):
+        env = PredPrey(400, p_move=pm)
+        env.reset(np.arange(400))
+        moves = []
+        for t in range(20):
+            before = env.prey.copy()
+            alive = ~env.done
+            env.step(np.full((400, 3), 4))
+            assert (env.prey >= 0).all() and (env.prey <= 4).all()
+            step = np.abs(env.prey - before).sum(1)
+            assert (step <= 1).all()
+            moves.append(env.prey_moves[alive, t] != 4)
+        frac = np.concatenate(moves).mean()
+        assert abs(frac - pm) < 0.02, (pm, frac)
+        env2 = PredPrey(400, p_move=pm)
+        env2.reset(np.arange(400))
+        assert np.array_equal(env.prey_moves, env2.prey_moves)
+
+
+def test_moving_prey_capture_by_prey_move():
+    env = PredPrey(1, p_move=1.0)
+    env.reset([0])
+    env.pos[0] = [[2, 2], [4, 4], [4, 0]]
+    env.prey[0] = [2, 3]
+    env.prey_moves[0, 0] = 3                            # prey moves left onto agent 0, which stays
+    o, r, _ = env.step(np.array([[4, 4, 4]]))
+    assert env.reached[0].tolist() == [True, False, False] and r[0, 0] == 0 and o[0, 0, 25] == 1
+    env.prey_moves[0, 1] = 1                            # prey moves away; agent 0 stays frozen, latched
+    o, r, _ = env.step(np.array([[1, 4, 4]]))
+    assert env.pos[0, 0].tolist() == [2, 2] and env.reached[0, 0] and r[0, 0] == 0 and o[0, 0, 25] == 0
+
+
+def test_reflstate_inputs_are_current_ge_state():
+    torch.manual_seed(3)
+    a = Agent("obsshare", 3, 27, linkstate=True)
+    ro = rollout(a, "R5b4", np.arange(8), p_move=1.0)
+    ok, bad = draw_traces(REGIMES["R5b4"], np.arange(8), 20, 3)
+    assert np.array_equal(ro["bad"], bad)
+    o = torch.from_numpy(ro["obs"])
+    f = a.inbox(5, o[:, 5], [o[:, k] for k in range(5)], torch.from_numpy(ro["held"]),
+                torch.from_numpy(ro["conf"]), torch.from_numpy(bad.astype(np.float32)))
+    f = f.reshape(8, 3, 2, -1)
+    # receiver 0, first slot = teammate 1: incoming 1->0, outgoing 0->1
+    assert np.allclose(f[:, 0, 0, -2].numpy(), bad[:, 5, 1, 0]) and np.allclose(f[:, 0, 0, -1].numpy(), bad[:, 5, 0, 1])
+    lg, v = a.unroll(o, torch.from_numpy(ro["act"]), torch.from_numpy(ro["held"]), torch.from_numpy(ro["conf"]),
+                     torch.from_numpy(bad.astype(np.float32)))
+    lp = torch.distributions.Categorical(logits=lg).log_prob(torch.from_numpy(ro["act"])).detach().numpy()
+    assert np.allclose(lp, ro["logp"], atol=1e-5)
+
+
 # ------------------------------------------------------------------ channel statistics
 def _loss_stats(reg, n=4000, T=20, N=3):
     ok, bad = draw_traces(reg, np.arange(n), T, N)

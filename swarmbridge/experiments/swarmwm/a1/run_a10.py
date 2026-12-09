@@ -33,14 +33,14 @@ ALL_REGIMES = ["R0", "R1", "R3", "R5b4", "R5b1"]
 
 def code_hash():
     h = hashlib.sha1()
-    for f in ["predprey.py", "channel.py", "agents.py", "run_a10.py"]:
+    for f in ["predprey.py", "channel.py", "agents.py", "run_a10.py", "discovery.py"]:
         h.update(open(os.path.join(HERE, f), "rb").read())
     return h.hexdigest()[:10]
 
 
-def evaluate(agent, regime, seeds, seed_torch=12345):
+def evaluate(agent, regime, seeds, seed_torch=12345, p_move=0.0, **envk):
     torch.manual_seed(seed_torch)
-    ro = rollout(agent, regime, seeds)
+    ro = rollout(agent, regime, seeds, p_move=p_move, **envk)
     m = episode_metrics(ro, agent)
     res = {}
     for k, v in m.items():
@@ -54,7 +54,7 @@ def evaluate(agent, regime, seeds, seed_torch=12345):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["nocomm", "obsshare", "learned", "refc"])
+    ap.add_argument("--method", required=True, choices=["nocomm", "obsshare", "learned", "refc", "reflstate"])
     ap.add_argument("--regime", default="R0")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=3_000_000, help="env-step budget")
@@ -66,6 +66,13 @@ def main():
     ap.add_argument("--ent", type=float, default=0.01)
     ap.add_argument("--tag", default="screen")
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--p-move", type=float, default=0.0, help="moving-prey probability (A1-1a); 0 = IC3Net static")
+    ap.add_argument("--env", default="pp", choices=["pp", "disc"], help="pp = Predator-Prey, disc = Discovery-lite")
+    ap.add_argument("--shared", type=int, default=1, help="Discovery-lite shared_reward (BenchMARL config: 1)")
+    ap.add_argument("--n-curve", type=int, default=128)
+    ap.add_argument("--n-mb", type=int, default=4, help="PPO minibatches per epoch")
+    ap.add_argument("--epochs", type=int, default=4)
+    ap.add_argument("--n-eval", type=int, default=500)
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
 
@@ -85,8 +92,15 @@ def main():
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    agent = Agent(args.method, 3, 27, B=args.B, hid=args.hid)
-    ppo = PPO(agent, lr=args.lr, ent=args.ent)
+    core = "obsshare" if args.method == "reflstate" else args.method
+    if args.env == "pp":
+        agent = Agent(core, 3, 27, B=args.B, hid=args.hid, linkstate=args.method == "reflstate")
+        envk = {}
+    else:
+        agent = Agent(core, 5, 19, B=args.B, hid=args.hid, linkstate=args.method == "reflstate", env="disc")
+        envk = dict(env_name="disc", env_kw=dict(shared_reward=bool(args.shared)))
+    curve_seeds, eval_seeds = CURVE_SEEDS[:args.n_curve], np.arange(20000, 20000 + args.n_eval)
+    ppo = PPO(agent, lr=args.lr, ent=args.ent, n_mb=args.n_mb, epochs=args.epochs)
     it, env_steps, wall_prev, curve = 0, 0, 0.0, []
     if os.path.exists(ck_path):
         ck = torch.load(ck_path, weights_only=False)
@@ -112,17 +126,17 @@ def main():
 
     while True:
         if env_steps >= next_eval:
-            ev = evaluate(agent, args.regime, CURVE_SEEDS, seed_torch=777)
+            ev = evaluate(agent, args.regime, curve_seeds, seed_torch=777, p_move=args.p_move, **envk)
             row = dict(env_steps=env_steps, wall=wall_prev + time.time() - t0, ret=ev["ret"],
-                       success=ev["success"], ep_len=ev["ep_len"])
+                       success=ev["success"], ep_len=ev["ep_len"], covered=ev["covered"])
             curve.append(row)
             log(f"eval env_steps={env_steps} wall={row['wall']:.0f}s ret={ev['ret']:.4f} "
-                f"succ={ev['success']:.3f} len={ev['ep_len']:.2f}")
+                f"succ={ev['success']:.3f} len={ev['ep_len']:.2f} cov={ev['covered']:.2f}")
             next_eval += args.eval_every
         if env_steps >= args.steps:
             break
         seeds = base + it * args.n_envs + np.arange(args.n_envs)
-        ro = rollout(agent, args.regime, seeds)
+        ro = rollout(agent, args.regime, seeds, p_move=args.p_move, **envk)
         stats = ppo.update(ro)
         env_steps += int(ro["ep_len"].sum())
         it += 1
@@ -137,7 +151,7 @@ def main():
     wall = wall_prev + time.time() - t0
     save_ck(final=True)
     regs = ALL_REGIMES if agent.uses_link else [args.regime]
-    final = {r: evaluate(agent, r, EVAL_SEEDS) for r in regs}
+    final = {r: evaluate(agent, r, eval_seeds, p_move=args.p_move, **envk) for r in regs}
     out = dict(run=run, method=args.method, regime=args.regime, seed=args.seed, args=vars(args),
                code=code_hash(), env_steps=env_steps, iters=it, wall_s=wall, sps=env_steps / wall,
                curve=curve, final=final, train_regime_final=final[args.regime])

@@ -328,3 +328,33 @@ are lower bounds for a policy trained at that level.
 - Reproduce:
   - `.venv\Scripts\python.exe swarmbridge\experiments\swarmwm\a1\launch_a10.py --matrix screen --steps 4000000 --procs 6`
   - then `analyse_a10.py` and `posthoc_eval.py`.
+
+## 8. Pre-declared follow-up A1-1a: moving prey (written 08/12, before any moving-prey run)
+
+Question: does information staleness open headroom for the link mechanism?
+
+Variant (ours, labelled "PP-moving"; the IC3Net code raises NotImplementedError for moving prey):
+- Same as §1a except the prey moves.
+- Each step, after the predators move, the prey moves with probability p_move to a uniformly chosen neighbour
+  (up / right / down / left, clipped at the border); otherwise it stays.
+- p_move ∈ {0.5, 1.0}. Prey moves are pre-drawn from the episode seed (CRN across methods).
+- Capture = a predator and the prey share a cell, after the predator move or after the prey move.
+- A captured predator is frozen, as in IC3Net (`reached_prey` latch): reward 0 from then on.
+- Episode ends when all 3 have captured, or at 20 steps. Reward and observation as in §1a.
+
+Arms and seeds:
+- Methods as in A1-0: nocomm (R0); obsshare and learned (R1, R3, R5b4, R5b1, TR-match, plus R1 zero-shot);
+  REF-C.
+- REF-L-state for obsshare in R5b4: true current GE state of both directions of every teammate link as extra
+  inputs.
+- Pilot seed 100 picks the best comm family and the budget (4M, or less only if the pilot curves are flat by then).
+- Confirmatory seeds 0–2; 500 held-out episodes.
+
+Rules: D1 / D2 / GO exactly as in the protocol (Rev. 1), with the Welch interval for decisions.
+
+Pre-declared expectations (the screen tests them; they are not claims):
+- E1: D1 still passes.
+- E2: retention under R5b4 is lower than for the static prey (0.85), most at p_move = 1.0.
+- E3: the burst cost (J_R5b1 − J_R5b4) and the REF-L-state gap grow with p_move.
+- If REF-L-state − best baseline ≥ 0.2 ΔV in R5b4 at either p_move, that is a GO for the link mechanism on this
+  variant. If it is < 0.1 ΔV with retention ≥ 0.8, staleness at this scale does not open headroom.

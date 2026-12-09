@@ -1,0 +1,306 @@
+{
+ "run": "discpilot_obsshare_R1_s100",
+ "method": "obsshare",
+ "regime": "R1",
+ "seed": 100,
+ "args": {
+  "method": "obsshare",
+  "regime": "R1",
+  "seed": 100,
+  "steps": 5000000,
+  "n_envs": 128,
+  "eval_every": 250000,
+  "B": 76,
+  "hid": 64,
+  "lr": 0.0007,
+  "ent": 0.01,
+  "tag": "discpilot",
+  "threads": 1,
+  "p_move": 0.0,
+  "env": "disc",
+  "shared": 1,
+  "n_curve": 64,
+  "n_mb": 1,
+  "epochs": 4,
+  "n_eval": 500
+ },
+ "code": "ebd949c83c",
+ "env_steps": 5004800,
+ "iters": 391,
+ "wall_s": 1099.5628242492676,
+ "sps": 4551.627146377065,
+ "curve": [
+  {
+   "env_steps": 0,
+   "wall": 0.49648356437683105,
+   "ret": 0.1875,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.1875
+  },
+  {
+   "env_steps": 256000,
+   "wall": 60.58028292655945,
+   "ret": 0.609375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.609375
+  },
+  {
+   "env_steps": 512000,
+   "wall": 119.73382043838501,
+   "ret": 0.609375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.609375
+  },
+  {
+   "env_steps": 755200,
+   "wall": 173.5419111251831,
+   "ret": 0.4375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.4375
+  },
+  {
+   "env_steps": 1011200,
+   "wall": 228.29930019378662,
+   "ret": 0.5,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.5
+  },
+  {
+   "env_steps": 1254400,
+   "wall": 275.4899833202362,
+   "ret": 0.453125,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.453125
+  },
+  {
+   "env_steps": 1510400,
+   "wall": 326.4537663459778,
+   "ret": 0.5625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.5625
+  },
+  {
+   "env_steps": 1753600,
+   "wall": 373.6104245185852,
+   "ret": 0.609375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.609375
+  },
+  {
+   "env_steps": 2009600,
+   "wall": 423.5318531990051,
+   "ret": 0.359375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.359375
+  },
+  {
+   "env_steps": 2252800,
+   "wall": 471.55099534988403,
+   "ret": 0.625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.625
+  },
+  {
+   "env_steps": 2508800,
+   "wall": 521.4256205558777,
+   "ret": 0.640625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.640625
+  },
+  {
+   "env_steps": 2752000,
+   "wall": 568.5609021186829,
+   "ret": 0.8125,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.8125
+  },
+  {
+   "env_steps": 3008000,
+   "wall": 618.1631500720978,
+   "ret": 0.84375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 0.84375
+  },
+  {
+   "env_steps": 3251200,
+   "wall": 666.7657244205475,
+   "ret": 1.4375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.4375
+  },
+  {
+   "env_steps": 3507200,
+   "wall": 725.9535081386566,
+   "ret": 1.703125,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.703125
+  },
+  {
+   "env_steps": 3750400,
+   "wall": 787.1774518489838,
+   "ret": 1.40625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.40625
+  },
+  {
+   "env_steps": 4006400,
+   "wall": 849.9903385639191,
+   "ret": 1.9375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.921875
+  },
+  {
+   "env_steps": 4262400,
+   "wall": 913.8200042247772,
+   "ret": 1.90625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.890625
+  },
+  {
+   "env_steps": 4505600,
+   "wall": 976.5143139362335,
+   "ret": 1.9609375,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.9375
+  },
+  {
+   "env_steps": 4761600,
+   "wall": 1039.5618968009949,
+   "ret": 1.9140625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 1.890625
+  },
+  {
+   "env_steps": 5004800,
+   "wall": 1099.5628242492676,
+   "ret": 2.1640625,
+   "success": 0.0,
+   "ep_len": 100.0,
+   "covered": 2.15625
+  }
+ ],
+ "final": {
+  "R0": {
+   "ret": 0.7960000038146973,
+   "ret_se": 0.03999959968093546,
+   "ep_len": 100.0,
+   "ep_len_se": 0.0,
+   "success": 0.0,
+   "success_se": 0.0,
+   "covered": 0.792,
+   "covered_se": 0.03975717880500408,
+   "bits_total_per_agent_step": 87.0,
+   "bits_payload_per_agent_step": 76.0,
+   "bits_header_per_agent_step": 11.0,
+   "delivered_frac": 0.0,
+   "age_mean": NaN,
+   "age_p90": NaN,
+   "held_frac": 0.0
+  },
+  "R1": {
+   "ret": 2.375,
+   "ret_se": 0.0705528540869554,
+   "ep_len": 100.0,
+   "ep_len_se": 0.0,
+   "success": 0.0,
+   "success_se": 0.0,
+   "covered": 2.348,
+   "covered_se": 0.06979638293020836,
+   "bits_total_per_agent_step": 87.0,
+   "bits_payload_per_agent_step": 76.0,
+   "bits_header_per_agent_step": 11.0,
+   "delivered_frac": 1.0,
+   "age_mean": 1.0,
+   "age_p90": 1.0,
+   "held_frac": 0.99
+  },
+  "R3": {
+   "ret": 2.4140000343322754,
+   "ret_se": 0.07259303026406962,
+   "ep_len": 100.0,
+   "ep_len_se": 0.0,
+   "success": 0.0,
+   "success_se": 0.0,
+   "covered": 2.39,
+   "covered_se": 0.07176419859791372,
+   "bits_total_per_agent_step": 87.0,
+   "bits_payload_per_agent_step": 76.0,
+   "bits_header_per_agent_step": 11.0,
+   "delivered_frac": 0.7004757575757575,
+   "age_mean": 1.4211259961144562,
+   "age_p90": 2.0,
+   "held_frac": 0.985705
+  },
+  "R5b4": {
+   "ret": 2.3940000534057617,
+   "ret_se": 0.07052287140972109,
+   "ep_len": 100.0,
+   "ep_len_se": 0.0,
+   "success": 0.0,
+   "success_se": 0.0,
+   "covered": 2.364,
+   "covered_se": 0.06969018182560417,
+   "bits_total_per_agent_step": 87.0,
+   "bits_payload_per_agent_step": 76.0,
+   "bits_header_per_agent_step": 11.0,
+   "delivered_frac": 0.6996555555555556,
+   "age_mean": 2.120487458275187,
+   "age_p90": 5.0,
+   "held_frac": 0.978135
+  },
+  "R5b1": {
+   "ret": 2.4110000133514404,
+   "ret_se": 0.07342984230747003,
+   "ep_len": 100.0,
+   "ep_len_se": 0.0,
+   "success": 0.0,
+   "success_se": 0.0,
+   "covered": 2.376,
+   "covered_se": 0.07188590380827568,
+   "bits_total_per_agent_step": 87.0,
+   "bits_payload_per_agent_step": 76.0,
+   "bits_header_per_agent_step": 11.0,
+   "delivered_frac": 0.7004131313131313,
+   "age_mean": 1.304466375528153,
+   "age_p90": 2.0,
+   "held_frac": 0.98693
+  }
+ },
+ "train_regime_final": {
+  "ret": 2.375,
+  "ret_se": 0.0705528540869554,
+  "ep_len": 100.0,
+  "ep_len_se": 0.0,
+  "success": 0.0,
+  "success_se": 0.0,
+  "covered": 2.348,
+  "covered_se": 0.06979638293020836,
+  "bits_total_per_agent_step": 87.0,
+  "bits_payload_per_agent_step": 76.0,
+  "bits_header_per_agent_step": 11.0,
+  "delivered_frac": 1.0,
+  "age_mean": 1.0,
+  "age_p90": 1.0,
+  "held_frac": 0.99
+ }
+}

@@ -23,7 +23,7 @@ public static class PT {
 $log = "C:\Users\USER\Documents\SwarmBridge\runs\swarmwm\a1\logs\no_throttle.log"
 $done = @{}
 while ($true) {
-  $ps = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'a1.(run|launch)_a10[.]py' }
+  $ps = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'a1.(run_a10|launch_a10|launch_queue)[.]py' }
   if (-not $ps) { Add-Content $log "$(Get-Date -Format s) no workers left, exit"; break }
   foreach ($p in $ps) {
     if (-not $done.ContainsKey($p.ProcessId)) {
