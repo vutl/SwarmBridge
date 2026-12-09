@@ -512,6 +512,26 @@ def run_arm_dispatch(S, arm, seed):
 
 C2.run_arm = run_arm_dispatch
 
+_orig_scene_job = C2.scene_job
+
+
+def scene_job_oof(args):
+    """ISWM_MODEL_MAP (objt_oof.py scene_map.json): per-scene out-of-fold OBJ-T model and its fold normalisation."""
+    if os.environ.get("ISWM_MODEL_MAP"):
+        import json
+        smap = json.load(open(os.environ["ISWM_MODEL_MAP"]))["scene_map"]
+        name = args[0]
+        if name not in smap:
+            raise KeyError(f"{name} not in ISWM_MODEL_MAP (out-of-fold model required)")
+        base = os.path.dirname(os.path.abspath(os.environ["ISWM_MODEL_MAP"]))
+        pt, nz = (os.path.join(base, x) for x in smap[name])     # paths relative to the map file
+        z = np.load(nz)
+        args = args[:6] + (pt, (z["mean"], z["std"])) + args[8:]
+    return _orig_scene_job(args)
+
+
+C2.scene_job = scene_job_oof
+
 CAPS = ("N1", "N2", "N4", "N8", "Ninf")
 QS = ("Q0", "Q1", "Q2", "Q3", "Q4", "Q7", "Q8", "Q7g", "Q8g")
 DELAYS = ("d1", "d2", "rd")

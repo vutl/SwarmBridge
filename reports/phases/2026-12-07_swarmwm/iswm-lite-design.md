@@ -229,3 +229,42 @@ receipts, poses or footprints are used. Nothing extra needs to be charged in pha
 - OBJ-T is trained on the same train scenes, so its in-sample variance features are optimistic on train logs. Correction (review of e489a01f): out-of-fold OBJ-T predictions within the train split (scene-grouped folds), with normalisation, calibration and model selection inside training folds. A val cross-fit is at most a separately labelled diagnostic; val scenes are not used to fit heads in the primary protocol.
 - A val cross-fit (heads trained on val folds, evaluated on held-out val scenes) is the phase-2 robustness check,
   together with Q-GRU and Q-Transformer.
+
+## Revision 3 (09/12 evening): after closed-loop r0 and the review of e489a01f
+
+The offline gain did not transfer to the closed loop (iswm-qc-phase1.md §2). Three hypotheses are tested, all on
+train scenes only. Val is used only for closed-loop evaluation. Test stays untouched.
+
+1. **Receiver geometry (phase 1b).**
+   - Receiver i broadcasts a footprint summary of its own set at f − D_hat: centroid, covariance and track count,
+     costing FP_BITS = 72 per link-frame.
+   - Features fp_dm / fp_dc / fp_n.
+   - The cost is charged in the closed loop for fp heads.
+2. **Counterfactual target (phase 1b).**
+   - Paired send/no-send labels at realised arrival, using the v2 `rx_fused` with privileged future in the labels
+     only:
+     - Ucf: delivering the message alone makes the GT car covered;
+     - FPcf: it adds an unmatched false track.
+   - Arm Lcf ranks by p(ucf) − p(fpcf).
+   - In a smoke scene only about 51% of U = Y·M candidates satisfy Ucf. Same-frame redundancy with other senders
+     is not yet in the label.
+3. **Out-of-fold physical predictions (phase 1c).**
+   - OBJ-T is trained on 5 scene-grouped folds of the train split (`objt_oof.py`).
+   - The train-scene logs use the model of the fold that excludes each scene (`ISWM_MODEL_MAP`).
+   - Heads therefore see the feature distribution of unseen scenes.
+   - The val closed loop keeps the full-train OBJ-T.
+
+**Also changed.**
+- `qc_train2.py`:
+  - PR-AUC, lift@K and reliability bins;
+  - normalisation inside training folds;
+  - 3 MLP seeds;
+  - direct U vs Q×C under reduced training data, held-out delay and held-out logging policy.
+- Matched-rate families now separate model variants. The r0 Lq/Lqc curves had pooled LR and MLP points, and the
+  re-analysis is running.
+
+**Decision rule** (descriptive; carried over from the review):
+- If fp / Ucf heads beat Q3 in the closed loop at matched rate (including the footprint bits), the learned
+  receiver model has a contribution.
+- If they beat Q3 only offline, the remaining gap is a decision-interaction problem: redundancy across senders and
+  joint selection. That moves the work toward joint (set-level) selection, not bigger heads.
