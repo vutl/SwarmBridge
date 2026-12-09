@@ -216,7 +216,7 @@ receipts, poses or footprints are used. Nothing extra needs to be charged in pha
 **Distribution shift.**
 - Offline vs closed-loop metrics are reported separately.
 - Leave-one-policy-out provides the offline shift test.
-- One DAgger round: log the Lqc and Lu policies (heads r0) on train scenes, retrain r1 on the union, rerun the val
+- One DAgger-inspired on-policy dataset aggregation round (not full DAgger imitation learning): log the Lqc and Lu policies (heads r0) on train scenes, retrain r1 on the union, rerun the val
   learned arms.
 
 **In-frame sender order audit.**
@@ -226,6 +226,6 @@ receipts, poses or footprints are used. Nothing extra needs to be charged in pha
   influence it. Senders are effectively simultaneous.
 
 **Known limitation.**
-- OBJ-T is trained on the same train scenes, so its in-sample variance features are optimistic on train logs.
+- OBJ-T is trained on the same train scenes, so its in-sample variance features are optimistic on train logs. Correction (review of e489a01f): out-of-fold OBJ-T predictions within the train split (scene-grouped folds), with normalisation, calibration and model selection inside training folds. A val cross-fit is at most a separately labelled diagnostic; val scenes are not used to fit heads in the primary protocol.
 - A val cross-fit (heads trained on val folds, evaluated on held-out val scenes) is the phase-2 robustness check,
   together with Q-GRU and Q-Transformer.
