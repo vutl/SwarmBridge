@@ -17,6 +17,10 @@ UAV3D tracking metric (AMOTA)?
   +0.003 AMOTA. Coasting boxes are rare and mostly false positives in every arm, so their better position matters little.
 - **G-W2 verdict: weak PASS on identity, not on AMOTA.** Consistent and significant, but small. Every arm costs
   2-3x the Kalman tracker's CPU time per frame.
+- **The classical baseline W1-0 is not a learned-model result.** Its large margin over the PubTracker pattern (official,
+  all 5 UAVs: AMOTA +0.055 to +0.077, IDS about 300 vs 1,300-1,500 per UAV; section 2a) belongs to the classical
+  tracker. Learned-predictor effects are only the differences against W1-0 at matched max_miss, scoring and
+  detections (section 4.7).
 
 ## 1. Setup
 
@@ -128,15 +132,18 @@ recomputed exactly on scene resamples. Tests (`w1/test_w1.py`, all pass):
 - Largest absolute difference over all metrics (AMOTA, AMOTP, MOTA, MOTP, recall, IDS, FRAG, TP, FP, FN, GT): ≤ 3e-13.
   The fast evaluator is therefore the official metric, computed faster, with per-scene accumulators. Details: `runs/swarmwm/w1/xcheck_partial_val30.json`,
   `official_partial_val30.json`.
-- The remaining official runs are still running in the main session's guard job: the other UAVs, the 6-scene subset
-  and the pooled official TrackingEvaluation. See 6.
+- Update 09/12: the official per-UAV runs for all 5 UAVs, the 6-scene subset and the pooled official evaluation of
+  W1-0 have now finished. They match the fast evaluator on every UAV (≤ 3e-13, apart from one threshold tie worth 1.2e-5 AMOTA); see
+  section 2a. The pooled official run of
+  PubTracker was still running when this was written.
 
 **Reference tracker.** PubTracker follows the `uav3d_comm/track_run.py` pattern: CenterPoint greedy matching, max_age 3,
 dt = reconstructed time step, the same thresholded detections. On the same detections and evaluator, W1-0 has a
 higher AMOTA than PubTracker (UAV0 0.796 vs 0.722; UAV1 0.774 vs 0.697, official). Pooled over the 5 UAVs (fast
 evaluator) it is 0.751 vs 0.693, with 1,684 vs 7,066 ID switches at the best-MOTA threshold.
 The detector's velocity is ≈ 0, so PubTracker's motion compensation does nothing. The Kalman baseline is therefore
-a strong baseline, not a weak one.
+a strong baseline, not a weak one. W1-0 is a classical tracker and has no learned component. Its margin over
+PubTracker is not an OBJ-T result (see 2a and 4.7).
 
 **Bootstrap.** Scene bootstrap: draw 30 scenes with replacement; all 5 UAVs of a drawn scene enter with its
 multiplicity. Differences are paired (same draws for both arms). Three kinds are reported:
@@ -148,6 +155,91 @@ multiplicity. Differences are paired (same draws for both arms). Three kinds are
    MOTA_all = 1 − (FN + IDS + FP)/GT.
 
 Why 2 and 3 are added: the full bootstrap of an AMOTA *difference* is lumpy (see 4.3).
+
+## 2a. Official per-UAV results, all 5 UAVs (09/12)
+
+**What was run.** `runs/swarmwm/scripts/w1_official_resume.sh` restarted `w1_official.sh tuned` after the machine
+shutdown. Log: `runs/swarmwm/logs/w1_official_resume.log` (parse the `OFFICIAL ...` and `POOLED ...` lines). Steps:
+1. GT export from the trimmed val DB. It is again identical to the full-DB export (`True`, 27,663 GT boxes).
+2. PubTracker pattern on the thresholded detections of each UAV (600 samples = 30 scenes x 20).
+3. Official TrackingEval, one call per file, 30 val scenes: `pub`, `W1-0` and `W1-0d` for UAV0-4 (15 calls).
+   Output: `runs/swarmwm/w1/official_val30.json`. Per-file metric details stay in WSL,
+   `~/work/swarmwm/w1/official_val/<arm>_uav<k>/`.
+4. **The second, shorter pass (120 samples) is the 6-scene subset**, `scenes_val_pub6.txt` (scene_0001, 0025, 0263,
+   0501, 0525, 0763), UAV0 only, 6 x 20 = 120 samples and 5,739 GT boxes. It runs the same three arms again.
+   The recall thresholds are recomputed on this smaller score set, so it checks the evaluator a second time on a
+   different score distribution. It is not a separate result. Output: `runs/swarmwm/w1/official_val6.json`.
+5. Official pooled TrackingEvaluation (each (scene, UAV) is its own accumulator). W1-0 is done; PubTracker was still
+   running when this section was written (the W1-0 pooled call took 158 min).
+6. The cross-check files `xcheck_val30.json`, `xcheck_val6.json` and `official_pooled.json` are written only when the
+   script ends. They did not exist yet when this was written.
+
+The official runs cover PubTracker, W1-0 (train-tuned max_miss 1) and W1-0d (train-tuned max_miss 2) only.
+**No learned arm was run through the official evaluator.**
+
+**Official numbers, val, 30 scenes.** Recall, IDS, FRAG, FP and FN are at the best-MOTA threshold, as in the official
+summary. "eval" is the wall time of one official call.
+
+| UAV | Arm | AMOTA | AMOTP (m) | MOTA | Recall | IDS | FRAG | FP | FN | eval (min) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | PubTracker | 0.7219 | 0.866 | 0.669 | 0.781 | 1441 | 301 | 1665 | 6055 | 13.1 |
+| 0 | W1-0 (mm 1) | 0.7957 | 0.770 | 0.725 | 0.787 | 309 | 164 | 1417 | 5895 | 13.3 |
+| 0 | W1-0d (mm 2) | 0.7827 | 0.803 | 0.730 | 0.787 | 330 | 172 | 1250 | 5884 | 12.5 |
+| 1 | PubTracker | 0.6972 | 0.923 | 0.646 | 0.753 | 1331 | 302 | 1628 | 6822 | 13.5 |
+| 1 | W1-0 (mm 1) | 0.7744 | 0.822 | 0.708 | 0.786 | 348 | 190 | 1810 | 5909 | 13.5 |
+| 1 | W1-0d (mm 2) | 0.7739 | 0.821 | 0.704 | 0.786 | 348 | 213 | 1926 | 5913 | 13.4 |
+| 2 | PubTracker | 0.6944 | 0.956 | 0.646 | 0.756 | 1392 | 328 | 1668 | 6744 | 14.6 |
+| 2 | W1-0 (mm 1) | 0.7516 | 0.897 | 0.698 | 0.763 | 272 | 172 | 1509 | 6565 | 13.6 |
+| 2 | W1-0d (mm 2) | 0.7527 | 0.896 | 0.694 | 0.762 | 287 | 203 | 1607 | 6584 | 10.9 |
+| 3 | PubTracker | 0.6733 | 0.942 | 0.626 | 0.728 | 1257 | 337 | 1549 | 7533 | 9.4 |
+| 3 | W1-0 (mm 1) | 0.7282 | 0.874 | 0.676 | 0.741 | 334 | 196 | 1468 | 7170 | 11.6 |
+| 3 | W1-0d (mm 2) | 0.7299 | 0.874 | 0.675 | 0.741 | 344 | 202 | 1477 | 7172 | 13.1 |
+| 4 | PubTracker | 0.6633 | 0.981 | 0.614 | 0.737 | 1509 | 394 | 1906 | 7262 | 11.5 |
+| 4 | W1-0 (mm 1) | 0.7196 | 0.919 | 0.662 | 0.745 | 438 | 258 | 1872 | 7049 | 12.0 |
+| 4 | W1-0d (mm 2) | 0.7209 | 0.919 | 0.659 | 0.720 | 368 | 228 | 1320 | 7732 | 11.6 |
+| mean of 5 | PubTracker | 0.6900 | 0.934 | 0.640 | 0.751 | 1386 | 332 | 1683 | 6883 | |
+| mean of 5 | W1-0 (mm 1) | 0.7539 | 0.856 | 0.694 | 0.764 | 340 | 196 | 1615 | 6518 | |
+| mean of 5 | W1-0d (mm 2) | 0.7520 | 0.863 | 0.692 | 0.759 | 335 | 204 | 1516 | 6657 | |
+| pooled, official | W1-0 (mm 1) | 0.7508 | 0.863 | 0.695 | 0.764 | 1684 | 977 | 7877 | 32613 | 158 |
+| pooled, fast | PubTracker | 0.6932 | 0.927 | 0.641 | 0.757 | 7066 | 1714 | 8994 | 33632 | (running) |
+| pooled, fast | W1-0d (mm 2) | 0.7521 | 0.863 | 0.693 | 0.764 | 1763 | 1055 | 8136 | 32603 | not run |
+
+- "Mean of 5" averages the per-UAV values. "Pooled" uses one common set of thresholds over all 150 (scene, UAV)
+  units. This is why pooled AMOTA (0.7508) and mean AMOTA (0.7539) of W1-0 differ.
+- These per-UAV values are at the train-tuned max_miss (W1-0 at 1). Section 3.3 lists W1-0 per UAV at max_miss 2
+  (0.785 / 0.780 / 0.755 / 0.736 / 0.708). The two sets are different operating points, not a discrepancy.
+- W1-0 minus PubTracker, per UAV: AMOTA +0.074 / +0.077 / +0.057 / +0.055 / +0.056; IDS −1132 / −983 / −1120 /
+  −923 / −1071 (−71% to −80%); FRAG −112 to −156. W1-0d minus W1-0 is −0.013 on UAV0 and between −0.001 and +0.002 on
+  UAV1-4.
+
+**6-scene subset (UAV0, 120 samples, official).**
+
+| Arm | AMOTA | AMOTP (m) | MOTA | Recall | IDS | FRAG | FP | FN | eval (min) |
+|---|---|---|---|---|---|---|---|---|---|
+| PubTracker | 0.7187 | 0.866 | 0.668 | 0.774 | 246 | 69 | 366 | 1295 | 1.6 |
+| W1-0 (mm 1) | 0.7911 | 0.769 | 0.712 | 0.789 | 60 | 40 | 379 | 1213 | 1.8 |
+| W1-0d (mm 2) | 0.7819 | 0.802 | 0.719 | 0.812 | 79 | 47 | 453 | 1081 | 1.7 |
+
+**Consistency with the fast evaluator.** The fast per-UAV values for the same files are in
+`xcheck_partial_val30.json` (written on 08/12, before these official runs). Comparison over AMOTA, AMOTP, MOTA, MOTP,
+recall, IDS, FRAG, TP, FP, FN and GT:
+- W1-0 and W1-0d, all 5 UAVs: largest absolute difference ≤ 2.1e-13.
+- PubTracker UAV0, 1, 3, 4: ≤ 2.7e-13.
+- PubTracker UAV2: AMOTA differs by 1.2e-5 (official 0.694386, fast 0.694374). All counts at the best-MOTA
+  threshold and AMOTP agree to ≤ 1.3e-13. The difference comes from one of the 40 recall thresholds (index 37):
+  MOTAR is 0.98726 official vs 0.98678 fast. At that index the interpolated threshold equals a TP track score
+  (0.8271196) to all printed digits, so one track sits exactly on the threshold. The most likely cause is a
+  last-bit floating-point difference in the track-mean score. This was not traced further.
+- Pooled W1-0: official vs fast ≤ 1.2e-13 on every metric (AMOTA 0.750844, IDS 1,684 in both).
+- 6-scene subset (fast values computed here with `xcheck.py` into a scratch file, same arguments as the script):
+  W1-0 and PubTracker ≤ 1.6e-13; W1-0d AMOTA 1.2e-7 and AMOTP 3.9e-7, again a threshold-tie effect of this size.
+
+So the per-UAV official numbers agree with the earlier statement: the fast evaluator gives the official metric. The
+only exceptions are threshold ties of size ≤ 1.2e-5 AMOTA, far below any difference discussed in this report.
+
+**Latency.** PubTracker runs at 1.8-2.3 ms per frame (official env, log above). W1-0 runs at 6-9 ms per frame
+(section 4.5 and the val runs). Both are far below the frame interval. The timing came from different processes
+under different CPU load, so only the order of magnitude should be compared.
 
 ## 3. Results — val, pooled over 5 UAVs
 
@@ -288,6 +380,47 @@ The two seeds agree to ≤ 0.0005 AMOTA.
 - **Reading:** "a better predictor gives a better tracker on identity". This is a modest downstream benefit, not
   a large one. The learned coasting route is not worth pursuing on its own.
 
+**4.7 Two separate improvements: the classical tracker and the learned predictor (added 09/12 after review).**
+
+W1-0 is the **classical** constant-velocity Kalman tracker with Hungarian / Mahalanobis association and a train-tuned
+max_miss. It contains no learned component. Its margin over the PubTracker pattern is large:
+- per UAV, official: AMOTA +0.055 to +0.077, IDS about 270-440 vs 1,260-1,510 (−71% to −80%);
+- pooled: AMOTA 0.751 vs 0.693, IDS 1,684 vs 7,066 at the best-MOTA threshold.
+
+This shows that the tracker baseline is strong. **It is not a contribution of OBJ-T or of any learned predictor.** It
+comes from the classical design: Mahalanobis gating and Hungarian assignment instead of greedy centre matching, a
+Kalman velocity estimate (the detector's own velocity is ≈ 0), and max_miss tuned on train scenes. PubTracker and W1-0
+also differ in track management and in the matching rule. So this comparison is not a matched test of any one
+component.
+
+The learned-predictor effect must be read against W1-0 only, with max_miss matched, the same scoring protocol (fast
+evaluator = official metric, same thresholds rule) and the same detector inputs. Section 3 does this. Restated, at
+matched max_miss 2:
+
+| Arm | Learned part | AMOTA | ΔAMOTA vs W1-0, fixed thr | IDS at best-MOTA thr | ΔIDS vs W1-0, all tracks (% of 4,471) | ms/frame (4.5) | mean / p95 ms, arm vs W1-0 in the same val run | ratio |
+|---|---|---|---|---|---|---|---|---|
+| **W1-0** | none (classical) | 0.7555 | — | 1703 | — | 6.1 | — | 1 |
+| W1-1 | GRU coasting | 0.7573 | +0.0017 [+0.0013, +0.0022] | 1604 | −95 [−153, −26] (−2%) | 12.2 | 13.1 / 35 vs 8.9 / 24 | 1.5x |
+| W1-2 | OBJ-T coasting | 0.7583 | +0.0028 [+0.0022, +0.0034] | 1586 | −161 [−225, −99] (−4%) | 13.2 | 18.9 / 50 vs 7.9 / 24 | 2.4x |
+| W1-3 | OBJ-T association | 0.7609 | +0.0054 [+0.0035, +0.0072] | 1598 | −1032 [−1577, −535] (−23%) | 17.1 | 20.9 / 54 vs 7.9 / 24 | 2.6x |
+| W1-4 | calibrated association (Laplace gate, c = 1.128) | 0.7585 | +0.0030 [+0.0009, +0.0047] | 1419 | −1003 [−1558, −503] (−22%) | 18.6 | 22.6 / 60 vs 7.7 / 22 | 2.9x |
+| W1-5 | association + coasting | 0.7631 | +0.0076 [+0.0052, +0.0098] | 1523 | −1071 [−1630, −564] (−24%) | 16.9 | 17.2 / 46 vs 7.7 / 22 | 2.2x |
+
+- The "ms/frame (4.5)" column is the post-hoc measurement from 4.5. The next two columns come from the `latency`
+  field of `val_p{1,2,3}_s0.json`, where each learned arm and W1-0 ran in the same process. The ratio uses those
+  same-run means. All timings were taken with 2-3 other jobs on the 6 WSL CPUs.
+- **Conclusion.** Learned association improves identity consistency: all-track ID switches fall by about 23%
+  (−1,000 of 4,471), with CIs far from 0, on both model seeds (3.5). The AMOTA gain is small, +0.005 to +0.008 for the
+  association arms (W1-3, W1-5), below one AMOTA quantisation step. It costs 2-3x the inference time of W1-0. Learned
+  coasting alone is small (+0.002 to +0.003 AMOTA, −2% to −4% IDS).
+- At the best-MOTA threshold the IDS reduction is smaller (1703 → 1598 for W1-3, −6%; 1419 for W1-4, −17%) than over
+  all tracks. This suggests that much of the all-track reduction involves tracks below that score threshold. It
+  was not checked directly.
+- **Do not merge these two results into one contribution.** "Our tracker beats PubTracker by +0.06 AMOTA" is a
+  statement about the classical baseline. "A learned predictor improves the tracker" is supported only at the size of
+  the learned-vs-W1-0 rows above: an identity gain of about −23% IDS, and an AMOTA gain roughly 8-10x smaller than
+  the classical margin (+0.0054 to +0.0076 vs +0.058 pooled).
+
 ## 5. Limitations
 
 - Per-UAV tracking only. No cross-UAV fusion and no link. Every UAV's GT is the whole ±102.4 m area around UAV0, as in
@@ -299,15 +432,20 @@ The two seeds agree to ≤ 0.0005 AMOTA.
   FP / threshold trade-off for all full-output arms.
 - Only one detector (the fine-tuned per-UAV decoder) and one detection threshold (0.3).
 - Latency was measured under CPU contention. Ratios between arms are more reliable than absolute ms.
-- Official-evaluator cross-check: only part of the per-UAV runs had finished when this report was written (see 2 and 6).
+- Official-evaluator cross-check: done per UAV for PubTracker, W1-0 and W1-0d (section 2a). The learned arms were
+  scored only with the fast evaluator. It matches the official one on all 18 official files, up to threshold ties of
+  ≤ 1.2e-5 AMOTA.
 
 ## 6. What is not done / next steps
 
-- **Official runs still in progress.** The main session's guard job (`runs/swarmwm/scripts/w1_guard.sh` →
-  `w1_official.sh tuned`) is running the official runs. Each official TrackingEval call takes ~13 min.
-  - Not yet reported here: per-UAV official numbers for UAV1-4 (W1-0, W1-0d, PubTracker UAV2-4), the 6-scene subset,
-    and the pooled official TrackingEvaluation.
-  - When it ends, `runs/swarmwm/w1/xcheck_val30.json` and `xcheck_val6.json` compare them with the fast evaluator.
+- **Official runs (status 09/12, 20:00).** Per-UAV official numbers for all 5 UAVs and the 6-scene subset are done
+  (section 2a). Still missing:
+  - the pooled official PubTracker run (running in `w1_official_resume.sh`; the W1-0 pooled call took 158 min);
+  - `official_pooled.json`, `xcheck_val30.json` and `xcheck_val6.json`, written when the script ends;
+  - **official runs of the learned arms** (W1-1 ... W1-5). They were never part of `w1_official.sh`. Their numbers
+    are fast-evaluator only. Given the agreement above this is the same metric, but if a paper table cites official
+    numbers for learned arms, run at least W1-3 and W1-5 (mm 2) per UAV through `official.py eval` (~13 min per file).
+  - the pooled official W1-0d run (not scheduled; fast pooled value only).
 - W1-4 was done (train calibration). A **joint uncertainty-aware cost** (Mahalanobis with the learned scale plus the
   KF covariance) was not tried.
 - A compute-matched classical baseline (IMM / CV + CT multi-model KF) is needed before any "matched compute" claim.
@@ -332,4 +470,6 @@ Results (`runs/swarmwm/w1/`):
 - `val_p{1,2,3}_s0.json` (all arms, mm tuned / 2 / 6, full bootstrap, per UAV, coasting diagnostics);
 - `posthoc_p{1,2}.json`;
 - `official_partial_val30.json`, `xcheck_partial_val30.json`;
+- `official_val30.json` (official per-UAV, 15 files), `official_val6.json` (6-scene subset, UAV0); to come:
+  `official_pooled.json`, `xcheck_val30.json`, `xcheck_val6.json`;
 - scene lists.

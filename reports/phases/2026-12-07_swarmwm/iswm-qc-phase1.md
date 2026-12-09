@@ -65,6 +65,18 @@ cross-fit.
 
 ## 2. Closed loop on UAV3D val, heads r0 (`runs/swarmwm/w0/iswm_qc_val_r0.json`)
 
+> **Correction pending (09/12 evening).** In this run, `family()` pooled the LR variants (`-mlr`) with the MLP arms of
+> the same rule. As a result, the matched-rate curves for **Lq and Lqc** mixed LR and MLP points, and so did every
+> contrast that involves Lq or Lqc, including the learned factorial.
+>
+> Not affected:
+> - Lu, L3c and Lc0 (no LR variants);
+> - all oracle arms (Q0, Q0g, Q3, Q7x, Q7xg);
+> - the oracle factorial.
+>
+> The fix is in iswm.py, and a re-analysis from the dump (`iswm_qc_val_r0fix.json`) is running. The Lq and Lqc rows
+> below are provisional until it lands.
+
 **Setup.**
 - 30 val scenes, 120 arms, 300 scene-bootstrap draws.
 - P, the receiver and the codec are fixed.

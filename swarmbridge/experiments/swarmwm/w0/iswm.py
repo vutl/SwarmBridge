@@ -31,25 +31,31 @@ C = C2.C
 NF = C2.NF
 DEF_THR = {"Q0": 0.0, "Q1": 1.0, "Q2": 0.5, "Q3": C2.CHI2_99, "Q4": 0.5, "Q7": 0.5, "Q8": 0.5, "Q7g": 0.5, "Q8g": 0.5,
            "Q0g": 0.0, "Q1g": 1.0, "Q1r": 1.0, "Q7p": 0.5, "Q7x": 0.5, "Q7xg": 0.5, "Q8c": 0.0, "Q8x": 0.5, "Q8xg": 0.5,
-           "Lq": 0.02, "Lqc": 0.02, "Lu": 0.02, "Lc0": 0.0, "L3c": C2.CHI2_99}
-LEARNED = ("Lq", "Lqc", "Lu", "Lc0", "L3c")
+           "Lq": 0.02, "Lqc": 0.02, "Lu": 0.02, "Lcf": 0.02, "Lc0": 0.0, "L3c": C2.CHI2_99}
+LEARNED = ("Lq", "Lqc", "Lu", "Lc0", "L3c", "Lcf")
+FP_BITS = 72          # receiver footprint summary broadcast: centroid 2x12 b, covariance 3x12 b, track count 12 b
 FEAT_NAMES = ["hits", "age_fr", "miss_fr", "det_score", "log_objt_var", "log_kf_tr", "speed", "n_own_10m", "n_own_30m",
               "ever_sent", "fr_since_sent", "q1_dev", "log_q3_d2", "q2_gated", "d_rep_min", "age_rep_near", "n_rep",
-              "t_since_rx", "n_other_near", "d_hat", "f_cap"]
+              "t_since_rx", "n_other_near", "d_hat", "f_cap",
+              "fp_dm", "fp_dc", "fp_n"]   # receiver footprint summary features (charged FP_BITS per link-frame when used)
 _HEADS = {}
 
 
 def heads():
     """learned Q/C/U heads (npz from qc_train.py): keys mu, sd, <kind>_<head>_W<k>/_b<k> (k = layer)."""
     if not _HEADS and os.environ.get("ISWM_HEADS"):
-        z = np.load(os.environ["ISWM_HEADS"])
-        _HEADS.update({k: z[k] for k in z.files})
+        for fn in os.environ["ISWM_HEADS"].split(","):     # several head files may be merged (distinct kinds)
+            z = np.load(fn)
+            _HEADS.update({k: z[k] for k in z.files})
     return _HEADS
 
 
 def head_prob(kind, h, x):
     H = heads()
-    a = (x - H["mu"]) / H["sd"]
+    if f"{kind}_mu" in H:                                    # per-kind normalisation and feature subset (qc_train2)
+        a = (x[H[f"{kind}_feat_idx"]] - H[f"{kind}_mu"]) / H[f"{kind}_sd"]
+    else:                                                    # qc_train r0/r1 files: global mu/sd on the first 21
+        a = (x[:21] - H["mu"]) / H["sd"]
     k = 0
     while f"{kind}_{h}_W{k}" in H:
         a = a @ H[f"{kind}_{h}_W{k}"] + H[f"{kind}_{h}_b{k}"]
@@ -243,6 +249,15 @@ def run_arm_q(S, arm, seed):
                     rep_age = np.array([T[f] - v_[3] for v_ in table[(j, i)].values() if T[f] - v_[3] <= C2.MEM_S])
                     do_log = log_frac > 0 and np.random.default_rng((seed, f, j, i, 7)).random() < log_frac
                     link_rows = []
+                    # receiver footprint summary as broadcast by i at f - D_hat (centroid, covariance, count of its own set)
+                    Pi = np.array([e_[0] for e_ in own(i, max(f - D_hat, 0))]).reshape(-1, 2)
+                    if len(Pi) >= 2:
+                        fp_c = Pi.mean(0)
+                        fp_S = np.cov(Pi.T) + 4.0 * np.eye(2)
+                        fp_Si = np.linalg.inv(fp_S)
+                        fp_r = math.sqrt(float(np.trace(fp_S)))
+                    else:
+                        fp_c = None
                 rec_now = [e[0] for e in last_est.get(i, [])] if q in ("Q7", "Q7g", "Q7p") else None
                 known_fut = None
                 cand = []
@@ -370,6 +385,12 @@ def run_arm_q(S, arm, seed):
                                       math.log1p(min(d2q3, 1e4)), float(gated(pq, var, rep)), d_rep, a_rep, float(len(rep)),
                                       float(min(T[f] - last_rx[(j, i)], 5.0)) if (j, i) in last_rx else 5.0,
                                       float(n_oth), float(1 if cfg["delay"] == "rd" else D), float(min(f, 5))], float)
+                        if fp_c is not None:
+                            dd_ = pq - fp_c
+                            x = np.r_[x, min(math.sqrt(float(dd_ @ fp_Si @ dd_)), 20.0), min(float(np.linalg.norm(dd_)) / fp_r, 20.0),
+                                      float(len(Pi))]
+                        else:
+                            x = np.r_[x, 20.0, 20.0, float(len(Pi))]
                         if q in LEARNED:
                             kind = cfg["model"]
                             if q == "Lq":
@@ -382,13 +403,25 @@ def run_arm_q(S, arm, seed):
                                 s = stale if head_prob(kind, "c", x) >= 0.5 else -1.0
                             elif q == "L3c":
                                 s = d2q3 if head_prob(kind, "c", x) >= 0.5 else 0.0
+                            elif q == "Lcf":                # counterfactual delivered-coverage gain minus false-track risk
+                                s = head_prob(kind, "ucf", x) - head_prob(kind, "fpcf", x)
                         if do_log:
                             g_now = gt_pos(S, f, gid) if gid >= 0 else None
                             Yv = 1.0 if g_now is not None else 0.0
                             Kn = K("now")
                             Mv = (0.0 if covers(Kn, g_now) else 1.0) if g_now is not None else -1.0
                             Mp = 0.0 if covers(Kn, pq) else 1.0
-                            link_rows.append([seed, f, j, i, tid] + list(x) + [Yv, Mv, Mp, 0.0])
+                            # paired send/no-send label at realised arrival (privileged future, labels only): does delivering
+                            # this message alone make the GT car covered at f+D (valid), or add an unmatched false track
+                            if f + D < NF:
+                                Kf = K("fut_priv")
+                                m2 = pq + vq * (T[f + D] - T[f])
+                                g2 = gt_pos(S, f + D, gid) if gid >= 0 else None
+                                Ucf = 1.0 if (g2 is not None and not covers(Kf, g2) and np.linalg.norm(m2 - g2) <= 2.0) else 0.0
+                                FPcf = 1.0 if (Yv == 0 and not covers(Kf, m2)) else 0.0
+                            else:
+                                Ucf = FPcf = -1.0
+                            link_rows.append([seed, f, j, i, tid] + list(x[:21]) + [Yv, Mv, Mp, 0.0] + list(x[21:24]) + [Ucf, FPcf])
                     if s > cfg["thr"] or (q in ("Q0", "Q0g", "Lc0") and s >= 0):
                         cand.append((s, tid, p, v, std, pq, vq, var, gid))
                 cand.sort(key=lambda x: -x[0])
@@ -402,8 +435,10 @@ def run_arm_q(S, arm, seed):
                 if need_feat and do_log and link_rows:
                     sent_ids = {c_[1] for c_ in cand}
                     for r_ in link_rows:
-                        r_[-1] = 1.0 if r_[4] in sent_ids else 0.0
+                        r_[29] = 1.0 if r_[4] in sent_ids else 0.0
                     out["log"].extend(link_rows)
+                if q in LEARNED and "fp" in cfg["model"]:
+                    out["bits"] += FP_BITS          # footprint summary i -> j (charged even when j sends nothing)
                 if not items:
                     continue
                 for k in range(0, len(items), 255):
@@ -518,8 +553,10 @@ C2.DEFAULT_ARMS = q2_arms if GRID == "v2" else q_arms
 
 
 def family(arm):
+    """(rule incl. model/order variant, delay): Lq-d1-N4 -> ("Lq", "d1"), Lq-d1-N4-mlr -> ("Lq-mlr", "d1").
+    Fixed 09/12: variants were pooled into one family before (r0 Lq/Lqc curves mixed LR and MLP points)."""
     p = arm.split("-")
-    return p[0], p[1]
+    return p[0] + "".join("-" + x for x in p[2:] if x == "ro" or x.startswith("m")), p[1]
 
 
 RATES = tuple(float(x) for x in os.environ.get("ISWM_RATES", "1.5,3.0,6.0").split(","))
