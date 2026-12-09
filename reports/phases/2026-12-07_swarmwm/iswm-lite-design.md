@@ -159,3 +159,73 @@ Reported separately, so a good head with a bad decision rule (or vice versa) can
 2. Classical arms Q0–Q4 with rate sweeps; Pareto frontiers.
 3. Logging on train scenes; Q5/Q6 training; calibration on reserved scenes; head-quality metrics.
 4. Downstream evaluation at matched bits; contrasts; AMOTA for the final arms.
+
+## Revision 2 (09/12): learned Q/C phase 1, after the review of 0b886f7b (GO)
+
+**Targets.**
+- C = P(Y=1 | H), where Y = the sender track is valid (associated with a GT car present at f). Trained on all rows.
+- Q = P(M=1 | Y=1, H), where M = the receiver's current fused set (`rx_fused`, the same object as Q7x) does not cover
+  that GT car. Trained on rows with Y=1.
+- Q·C therefore estimates P(Y=1, M=1 | H). The direct joint head U = P(Y=1, M=1 | H) is the unfactorised baseline.
+
+**Features.** 21 per (sender j, track k, receiver i, frame f). All are causal and sender-side (`FEAT_NAMES` in
+iswm.py):
+- Own track state: hits, age, frames since the last detection, last detection score, OBJ-T variance, KF covariance,
+  speed, own-track density.
+- Link history: ever sent, frames since the last send, Q1 deviation, Q3 Mahalanobis distance, Q2 gate.
+- What j has received from i: distance to and age of the nearest i-report, number of i-reports, time since the last
+  packet from i.
+- Other: teammates' reports near k, D_hat, frame index.
+
+**Metadata cost.** No feature uses information the sender has not already received over the charged links. No
+receipts, poses or footprints are used. Nothing extra needs to be charged in phase 1.
+
+**Data.**
+- Train scenes, stride 2: 70 of 140, spread over the towns. Whole link-frames are subsampled at 10%.
+- Logging policies: Q0-N4, Q1-t2-N4, Q3-N4, each at d1 and rd.
+- Logger: `ISWM_LOG_FRAC` → `COV2_LOG_OUT` npz, kept outside git.
+
+**Trainer (`qc_train.py`).**
+- Models: LR and MLP (2×64).
+- Offline evaluation: 5-fold scene-grouped cross-fit, plus leave-one-logging-policy-out.
+- Metrics: AUC, Brier, NLL, ECE, and P@K / hit@1 of truly-missing valid objects within a link-frame (the decision
+  the scheduler takes).
+- Baselines: Q3, Q1 deviation, staleness, Q2 gate.
+
+**Closed loop (val, `qc_chain.sh`).**
+
+| Arm | Rule |
+|---|---|
+| Lq | rank by q (Q5 only) |
+| Lqc | rank by q·c |
+| Lu | rank by the joint head u |
+| Lc0 | periodic, filtered by c ≥ 0.5 |
+| L3c | Q3 eligibility and ranking, filtered by c ≥ 0.5 |
+
+- Learned arms use threshold 0.02 (the base rate of U is about 5%), so cap N is the rate knob.
+- Arms run alongside Q0, Q0g, Q3, Q7x and Q7xg at caps N1–Ninf, d1 and rd. LR variants of Lq and Lqc are included.
+- The comparisons named in the review are Q5+C (Lqc) vs Q3+C (L3c), Lq vs Q3, Lu vs Lqc, and the oracle Q7xg.
+- Oracle-gap recovery η = (AP_L − AP_Q3)/(AP_Q7x − AP_Q3) is descriptive only.
+
+**Interaction.**
+- `ISWM_FACTORIAL` computes I = J_QC − J_Q − J_C + J_0 at matched rate, with a direct scene bootstrap of the
+  interaction term.
+- The tuple (Q0, Q0g, Q7x, Q7xg) gives the oracle factorial; (Q0, Lc0, Lq, Lqc) gives the learned one.
+- The interaction is not claimed until this test is in.
+
+**Distribution shift.**
+- Offline vs closed-loop metrics are reported separately.
+- Leave-one-policy-out provides the offline shift test.
+- One DAgger round: log the Lqc and Lu policies (heads r0) on train scenes, retrain r1 on the union, rerun the val
+  learned arms.
+
+**In-frame sender order audit.**
+- The `-ro` suffix randomises sender order per frame.
+- At d ≥ 1 it is identical to fixed order by construction: smoke test Q3-d1-N4 vs Q3-d1-N4-ro gives bit-identical
+  metrics. A sender only sees packets that have already arrived, so same-frame sends of other senders cannot
+  influence it. Senders are effectively simultaneous.
+
+**Known limitation.**
+- OBJ-T is trained on the same train scenes, so its in-sample variance features are optimistic on train logs.
+- A val cross-fit (heads trained on val folds, evaluated on held-out val scenes) is the phase-2 robustness check,
+  together with Q-GRU and Q-Transformer.

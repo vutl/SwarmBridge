@@ -361,6 +361,8 @@ def scene_job(args):
         res[arm] = dict(recs=np.array(recs, float).reshape(-1, 4), n_gt=dict(n_gt), bits=o["bits"], n_pkts=o["n_pkts"],
                         id_collisions=o["id_collisions"], disc=np.array(disc, float).reshape(-1, 2),
                         reacq=np.array(reacq, float).reshape(-1, 2), rx_time=5 * (T[NF - 1] - T[0]), frames=5 * NF)
+        if o.get("log") is not None:
+            res[arm]["log"] = o["log"]
     return si, res
 
 
@@ -475,6 +477,7 @@ def main():
     norm = (Ftr.mean(0), Ftr.std(0) + 1e-3)
     del Ftr
     names = [n for n in sorted(gt) if n in tb]
+    names = names[::int(os.environ.get("COV2_SCENE_STRIDE", "1"))]   # stride spreads scenes over towns
     if a.max_scenes:
         names = names[:a.max_scenes]
     D = [C.load_dets(a.det_root, j, 0.3, tok2sf) for j in range(5)]
@@ -492,6 +495,18 @@ def main():
             for si, r in pool.imap_unordered(scene_job, jobs):
                 per[si] = r
                 print(f"scene {len(per)}/{len(names)} {time.time() - t0:.0f}s", flush=True)
+    if os.environ.get("COV2_LOG_OUT"):                  # candidate feature logs (iswm ISWM_LOG_FRAC) -> npz, not json
+        la, lr = [], []
+        for s_ in sorted(per):
+            for k_, arm_ in enumerate(arms):
+                L_ = per[s_].get(arm_, {}).pop("log", None)
+                if L_:
+                    lr.append(np.asarray(L_, np.float32))
+                    la.append(np.full(len(L_), k_, np.int16))
+        if lr:
+            np.savez_compressed(os.environ["COV2_LOG_OUT"], rows=np.concatenate(lr), arm=np.concatenate(la),
+                                arms=np.array(arms))
+            print(f"log rows {sum(len(x) for x in lr)} -> {os.environ['COV2_LOG_OUT']}", flush=True)
     if a.dump:
         import gzip, pickle
         pickle.dump(per, gzip.open(a.dump, "wb"))

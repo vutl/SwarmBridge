@@ -30,7 +30,33 @@ import coverage2 as C2  # noqa: E402
 C = C2.C
 NF = C2.NF
 DEF_THR = {"Q0": 0.0, "Q1": 1.0, "Q2": 0.5, "Q3": C2.CHI2_99, "Q4": 0.5, "Q7": 0.5, "Q8": 0.5, "Q7g": 0.5, "Q8g": 0.5,
-           "Q0g": 0.0, "Q1g": 1.0, "Q1r": 1.0, "Q7p": 0.5, "Q7x": 0.5, "Q7xg": 0.5, "Q8c": 0.0, "Q8x": 0.5, "Q8xg": 0.5}
+           "Q0g": 0.0, "Q1g": 1.0, "Q1r": 1.0, "Q7p": 0.5, "Q7x": 0.5, "Q7xg": 0.5, "Q8c": 0.0, "Q8x": 0.5, "Q8xg": 0.5,
+           "Lq": 0.02, "Lqc": 0.02, "Lu": 0.02, "Lc0": 0.0, "L3c": C2.CHI2_99}
+LEARNED = ("Lq", "Lqc", "Lu", "Lc0", "L3c")
+FEAT_NAMES = ["hits", "age_fr", "miss_fr", "det_score", "log_objt_var", "log_kf_tr", "speed", "n_own_10m", "n_own_30m",
+              "ever_sent", "fr_since_sent", "q1_dev", "log_q3_d2", "q2_gated", "d_rep_min", "age_rep_near", "n_rep",
+              "t_since_rx", "n_other_near", "d_hat", "f_cap"]
+_HEADS = {}
+
+
+def heads():
+    """learned Q/C/U heads (npz from qc_train.py): keys mu, sd, <kind>_<head>_W<k>/_b<k> (k = layer)."""
+    if not _HEADS and os.environ.get("ISWM_HEADS"):
+        z = np.load(os.environ["ISWM_HEADS"])
+        _HEADS.update({k: z[k] for k in z.files})
+    return _HEADS
+
+
+def head_prob(kind, h, x):
+    H = heads()
+    a = (x - H["mu"]) / H["sd"]
+    k = 0
+    while f"{kind}_{h}_W{k}" in H:
+        a = a @ H[f"{kind}_{h}_W{k}"] + H[f"{kind}_{h}_b{k}"]
+        if f"{kind}_{h}_W{k + 1}" in H:
+            a = np.maximum(a, 0.0)
+        k += 1
+    return float(1.0 / (1.0 + np.exp(-a.reshape(-1)[0])))
 FRAME_S = 0.42
 
 # keep the GT per frame on the scene object (Q7/Q8 only)
@@ -47,9 +73,13 @@ C.Scene.__init__ = _init
 
 def parse_q(arm):
     p = arm.split("-")
-    cfg = dict(q=p[0], delay=p[1], cap=math.inf, thr=DEF_THR[p[0]], refresh=5)
+    cfg = dict(q=p[0], delay=p[1], cap=math.inf, thr=DEF_THR[p[0]], refresh=5, ro=False, model="mlp")
     for x in p[2:]:
-        if x.startswith("r"):
+        if x == "ro":
+            cfg["ro"] = True
+        elif x.startswith("m"):
+            cfg["model"] = x[1:]
+        elif x.startswith("r"):
             cfg["refresh"] = int(x[1:])
         elif x.startswith("N"):
             cfg["cap"] = math.inf if x[1:] == "inf" else int(x[1:])
@@ -77,6 +107,11 @@ def run_arm_q(S, arm, seed):
     table = collections.defaultdict(dict)                # (receiver, sender) -> tid -> (p, v, var, t)
     inflight = collections.defaultdict(list)
     last_est = {}                                        # receiver -> fused set at the previous frame
+    last_rx = {}                                         # (receiver, sender) -> time of the last packet received
+    log_frac = float(os.environ.get("ISWM_LOG_FRAC", "0"))
+    need_feat = log_frac > 0 or q in LEARNED
+    if log_frac > 0:
+        out["log"] = []
     own_cache = {}
 
     def own(i, f):
@@ -167,9 +202,13 @@ def run_arm_q(S, arm, seed):
         return res
 
     for f in range(NF):
-        for j in range(5):
+        order = np.random.default_rng((seed, f, 99)).permutation(5) if cfg["ro"] else range(5)
+        for j in order:
             live = S.live(j, f)
             ids = [tid % (1 << C2.ID_BITS) for tid, sn in live.items() if sn["hits"] >= 2]
+            if need_feat:
+                ownP = np.array([sn_["m"][:2] for sn_ in live.values()]).reshape(-1, 2)
+                rep_pos = {o_: np.array([r_[0] for r_ in reports_from(j, o_, f)]).reshape(-1, 2) for o_ in range(5) if o_ != j}
             out["id_collisions"] += len(ids) - len(set(ids))
             for i in range(5):
                 if i == j:
@@ -199,7 +238,11 @@ def run_arm_q(S, arm, seed):
                         else:                      # causal continuation: no future own observations
                             kcache[(kind, d)] = rx_fused(i, f, f + d, own_noobs(i, f, f + d))
                     return kcache[(kind, d)]
-                rep = reports_from(j, i, f) if q in ("Q2", "Q3", "Q4") else None
+                rep = reports_from(j, i, f) if (q in ("Q2", "Q3", "Q4") or need_feat) else None
+                if need_feat:
+                    rep_age = np.array([T[f] - v_[3] for v_ in table[(j, i)].values() if T[f] - v_[3] <= C2.MEM_S])
+                    do_log = log_frac > 0 and np.random.default_rng((seed, f, j, i, 7)).random() < log_frac
+                    link_rows = []
                 rec_now = [e[0] for e in last_est.get(i, [])] if q in ("Q7", "Q7g", "Q7p") else None
                 known_fut = None
                 cand = []
@@ -301,7 +344,52 @@ def run_arm_q(S, arm, seed):
                         else:
                             s = 0.0 if covers(known_at(i, f2, (j, tid)), g2) else 1.0
                         s += 1e-3 * min(stale, 100) if s > 0 else 0.0
-                    if s > cfg["thr"] or (q in ("Q0", "Q0g") and s >= 0):
+                    if need_feat:
+                        beliefs = list(rep)
+                        if prev is not None:
+                            dtb = T[f] - prev[2]
+                            beliefs.append((prev[0] + prev[1] * dtb, prev[4] + (1.5 ** 2) * dtb ** 4 / 4 + (0.5 * dtb) ** 2))
+                        d2q3 = min(float(((pq - y) ** 2 / (var + yv + 2 * C2.REG_VAR)).sum()) for y, yv in beliefs) if beliefs else 1e6
+                        h = sn["tr"].hist[:sn["nh"]]
+                        lastdet = [e for e in h if e[3] == 1]
+                        P_ = sn["P"]
+                        if len(rep):
+                            dr = np.linalg.norm(rep_pos[i] - pq, axis=1)
+                            kmin = int(np.argmin(dr))
+                            d_rep, a_rep = float(min(dr[kmin], 50.0)), float(rep_age[kmin]) if kmin < len(rep_age) else 5.0
+                        else:
+                            d_rep, a_rep = 50.0, 5.0
+                        n_oth = sum(1 for o_, A_ in rep_pos.items() if o_ != i and len(A_) and np.min(np.linalg.norm(A_ - pq, axis=1)) < 4.0)
+                        dn = np.linalg.norm(ownP - sn["m"][:2], axis=1) if len(ownP) else np.zeros(0)
+                        x = np.array([sn["hits"], sn["nh"], sn["nh"] - 1 - max((k_ for k_, e in enumerate(h) if e[3] == 1), default=0),
+                                      lastdet[-1][4] if lastdet else 0.0, math.log(float(np.mean(var)) + 1e-6),
+                                      math.log(P_[0, 0] + P_[1, 1] + 1e-6), float(np.linalg.norm(vq)),
+                                      float((dn < 10).sum() - 1), float((dn < 30).sum() - 1),
+                                      float(prev is not None), float(min(stale, 20)),
+                                      float(min(np.linalg.norm(prev[0] + prev[1] * (T[f] - prev[2]) - pq), 20.0)) if prev else 20.0,
+                                      math.log1p(min(d2q3, 1e4)), float(gated(pq, var, rep)), d_rep, a_rep, float(len(rep)),
+                                      float(min(T[f] - last_rx[(j, i)], 5.0)) if (j, i) in last_rx else 5.0,
+                                      float(n_oth), float(1 if cfg["delay"] == "rd" else D), float(min(f, 5))], float)
+                        if q in LEARNED:
+                            kind = cfg["model"]
+                            if q == "Lq":
+                                s = head_prob(kind, "q", x)
+                            elif q == "Lqc":
+                                s = head_prob(kind, "q", x) * head_prob(kind, "c", x)
+                            elif q == "Lu":
+                                s = head_prob(kind, "u", x)
+                            elif q == "Lc0":
+                                s = stale if head_prob(kind, "c", x) >= 0.5 else -1.0
+                            elif q == "L3c":
+                                s = d2q3 if head_prob(kind, "c", x) >= 0.5 else 0.0
+                        if do_log:
+                            g_now = gt_pos(S, f, gid) if gid >= 0 else None
+                            Yv = 1.0 if g_now is not None else 0.0
+                            Kn = K("now")
+                            Mv = (0.0 if covers(Kn, g_now) else 1.0) if g_now is not None else -1.0
+                            Mp = 0.0 if covers(Kn, pq) else 1.0
+                            link_rows.append([seed, f, j, i, tid] + list(x) + [Yv, Mv, Mp, 0.0])
+                    if s > cfg["thr"] or (q in ("Q0", "Q0g", "Lc0") and s >= 0):
                         cand.append((s, tid, p, v, std, pq, vq, var, gid))
                 cand.sort(key=lambda x: -x[0])
                 if cfg["cap"] != math.inf:
@@ -311,6 +399,11 @@ def run_arm_q(S, arm, seed):
                     st[tid] = (pq, vq, T[f], f, var)
                     items.append(("upd", tid, p, v, std))
                 out["n_upd"] += len(cand)
+                if need_feat and do_log and link_rows:
+                    sent_ids = {c_[1] for c_ in cand}
+                    for r_ in link_rows:
+                        r_[-1] = 1.0 if r_[4] in sent_ids else 0.0
+                    out["log"].extend(link_rows)
                 if not items:
                     continue
                 for k in range(0, len(items), 255):
@@ -325,6 +418,7 @@ def run_arm_q(S, arm, seed):
                         inflight[f + D].append((i, data, nb, snd, dec))
         for (i, data, nb, snd, dec) in inflight.pop(f, []):
             tb = table[(i, snd)]
+            last_rx[(i, snd)] = T[f]
             for it in dec:
                 if it[0] == "del":
                     tb.pop(it[1], None)
@@ -376,7 +470,7 @@ _orig_run_arm = C2.run_arm
 
 
 def run_arm_dispatch(S, arm, seed):
-    if arm.startswith("Q"):
+    if arm.startswith(("Q", "L")):
         return run_arm_q(S, arm, seed)
     return _orig_run_arm(S, arm, seed)
 
@@ -450,7 +544,7 @@ def post_hook(res, arms, order, boots, stat, summ):
     taken from the full sample, metrics recomputed per resample). Same cap N is NOT the same rate."""
     fams = collections.defaultdict(list)
     for a in arms:
-        if a.startswith("Q") and a in summ:
+        if a.startswith(("Q", "L")) and a in summ:
             fams[family(a)].append(a)
     res["pareto"] = {}
     for (fq, d), al in fams.items():
@@ -490,6 +584,36 @@ def post_hook(res, arms, order, boots, stat, summ):
                     k: [float(est[m]), float(np.nanquantile(bs[:, m], .025)), float(np.nanquantile(bs[:, m], .975))]
                     for m, k in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
                 print(f"{fa} - {fb} @ {d} {r}: AP {est[0]:+.4f} G4@p {est[3]:+.3f}", flush=True)
+    # knowledge x reliability factorial at matched rate: I = J(QC) - J(Q) - J(C) + J(0), bootstrapped directly
+    # ISWM_FACTORIAL="Q0,Q0g,Q7x,Q7xg;Q0,Lc0,Lq,Lqc" = (none, reliability only, knowledge only, both) per tuple
+    res["factorial_rate"] = {}
+    for tup in [t.split(",") for t in os.environ.get("ISWM_FACTORIAL", "").split(";") if t]:
+        f0, fc, fq, fqc = tup
+        for d in DELAYS2:
+            F = [fams.get((x, d)) for x in (f0, fc, fq, fqc)]
+            if not all(F):
+                continue
+            xs = [[summ[a]["kbit_per_rx_s"] for a in al] for al in F]
+            for r in RATES:
+                def terms(bi):
+                    v = []
+                    for al, x in zip(F, xs):
+                        va = np.array([st(a, bi) for a in al])
+                        v.append(np.array([_interp(x, va[:, m], r) for m in range(4)]))
+                    j0, jc, jq, jqc = v
+                    return np.stack([jc - j0, jq - j0, jqc - j0, jqc - jq - jc + j0])
+                est = terms(-1)
+                if np.all(np.isnan(est)):
+                    continue
+                bs = np.array([terms(bi) for bi in range(min(nb, len(boots)))])
+                key = f"[{f0},{fc},{fq},{fqc}] @ {d} {r} kbit/s"
+                res["factorial_rate"][key] = {
+                    eff: {k: [float(est[e, m]), float(np.nanquantile(bs[:, e, m], .025)),
+                              float(np.nanquantile(bs[:, e, m], .975))]
+                          for m, k in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
+                    for e, eff in enumerate(("C_only", "Q_only", "QC", "interaction"))}
+                ii = res["factorial_rate"][key]["interaction"]["AP"]
+                print(f"factorial {key}: I(AP) {ii[0]:+.4f} [{ii[1]:+.4f},{ii[2]:+.4f}]", flush=True)
 
 
 C2.POST_HOOK = post_hook
