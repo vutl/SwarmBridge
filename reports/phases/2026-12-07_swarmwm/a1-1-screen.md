@@ -324,4 +324,116 @@ Final evaluation, 500 held-out episodes. J = team return per agent; covered = ta
 
 ![Discovery-lite pilot](../../../runs/swarmwm/a1/a11_disc_pilot_curves.png)
 
-DISC_RESULTS_PLACEHOLDER
+### 2c. Confirmatory D1 at 40M (pre-registered budget; seeds 0–2, 500 held-out episodes)
+
+Mean and 95% Welch interval over seeds (per-seed values in brackets after the interval).
+
+| Method | Regime | J (team return / agent) | Covered / episode | Bits / agent / step (total) | Last-25% change of curve | Wall |
+|---|---|---|---|---|---|---|
+| random | — | 0.21 | 0.21 | 0 | — | — |
+| nocomm | R0 | **4.36** [3.63, 5.08] (4.39, 4.63, 4.05) | 4.33 | 0 | −0.05 | 2.2 h |
+| obsshare | R1 | 4.23 [3.88, 4.57] (4.07, 4.32, 4.30) | 4.16 | 87 | **+0.62** | 2.8 h |
+| learned | R1 | 3.44 [3.18, 3.71] (3.51, 3.50, 3.32) | 3.39 | 87 | +0.40 | 3.9 h |
+| REF-C | joint obs, lag 0 | 4.37 [4.05, 4.70] (4.30, 4.29, 4.52) | 4.28 | n/a | +0.25 | 2.3 h |
+
+TR-ideal (R1-trained, evaluated zero-shot), obsshare / learned:
+- R3: 4.09 / 3.40 (age at use 1.42);
+- R5b4: 3.94 / 3.38 (age 2.12);
+- R5b1: 4.12 / 3.45 (age 1.30);
+- **R0 (link cut): 1.17 / 1.41.**
+
+| Contrast | ΔV [Welch 95%] | ΔV [bootstrap] | ratio [boot] | D1 outcome (Rev. 1) |
+|---|---|---|---|---|
+| **Primary: obsshare R1 − nocomm R0** | **−0.13 [−0.74, +0.48]** | [−0.41, +0.17] | −0.03 [−0.10, +0.04] | **(b) insufficient evidence**: the CI includes 0 |
+| Sensitivity: learned R1 − nocomm R0 | −0.91 [−1.55, −0.27] | [−1.18, −0.61] | −0.28 | comm **worse** than no-comm (CI below 0) |
+| REF-C − nocomm R0 | +0.02 [−0.60, +0.63] | | | upper reference shows no gain either |
+| REF-C − obsshare R1 | +0.15 [−0.16, +0.45] | | | |
+
+- **D1 outcome at the pre-registered budget: insufficient evidence** (not "no communication dependency").
+- The ΔV point estimate is negative, so the Rev. 1 trigger for a re-screen (a point estimate ≥ 0.10 with a wide
+  CI) does not apply.
+- The R1 policies **do use the messages**: with the link cut they fall from 4.2 / 3.4 to 1.2 / 1.4, far below
+  nocomm. Yet with an ideal link they are no better than nocomm. Even REF-C, which sees all five current
+  observations, is level with nocomm.
+- The comm and REF-C curves are **still rising** at 40M (+0.62, +0.40, +0.25 over the last quarter), while nocomm is
+  flat. So the 40M budget limits the comm arms more than nocomm. The 40M comparison is therefore not a
+  converged-performance comparison.
+- E1 for Discovery-lite (D1 passes, with a smaller ratio than Predator-Prey): **not supported** at 40M.
+- Retention and REF-L-state (D2 / GO inputs) **cannot be evaluated**. ρ_r is defined relative to ΔV, and ΔV is
+  not above 0.
+
+Learning curves at 40M (R1 panel is the D1 comparison):
+
+![Discovery-lite 40M](../../../runs/swarmwm/a1/a11_disc_curves_40M.png)
+
+### 2d. Change of plan after the 40M D1 (decided 09/12 22:45, before any further result)
+
+- The 21 retention runs (`disc_ret`: R3 / R5b4 / R5b1 × 2 families + REF-L-state, 3 seeds, about 13 h) were
+  **stopped**. Five of them had started; their checkpoints are kept in `ckpt/`, so they can be resumed. With
+  ΔV ≤ 0 their ρ is undefined, and they cannot change any D2 / GO verdict.
+- Instead, the 12 D1 runs are extended from 40M to **80M** by resume, as a **post-hoc, exploratory** check. The
+  question: does the comm arm overtake nocomm once its curve flattens?
+- The pre-registered D1 result stays the 40M one (§2c; files in `results/archive_disc_40M/`). The 80M result is
+  reported separately and labelled post-hoc.
+
+### 2e. Post-hoc 80M continuation
+
+All 12 runs finished at 80M by 06:23 KST on 10/12. The completion script
+`runs/swarmwm/a1/scripts/finish_disc_80m.py` validated the final step count and wrote the
+[summary](../../../runs/swarmwm/a1/a11_disc_80M_summary.json) and
+[curves](../../../runs/swarmwm/a1/a11_disc_80M_curves.png).
+
+| Method | Mean return | Δ vs no-comm [Welch 95% CI], 3 seeds per arm |
+|---|---:|---:|
+| No-comm | 4.728 | |
+| Obs-sharing | 4.951 | +0.223 [−0.650, +1.095] |
+| Learned comm | 4.928 | +0.200 [−0.635, +1.036] |
+| REF-C | 5.043 | +0.315 [−0.656, +1.286] |
+
+Both communication arms had higher mean return than no-comm at 80M. All three intervals include zero.
+The pre-registered 40M D1 outcome remains insufficient evidence. The exploratory extension stopped at 80M.
+
+## 3. Limitations
+
+- 3 confirmatory seeds and Welch intervals (df about 2–4): effects of about 0.02 J (PP-moving) or 0.5 J
+  (Discovery-lite) are not resolved.
+- One hyper-parameter set per environment, not tuned for any method.
+  - PP-moving: the comm arms trained under loss were still rising at 4M.
+  - Discovery-lite: comm and REF-C were still rising at 40M.
+  - Both effects favour nocomm / the ideal link in the comparisons, and they have the size of the effects measured.
+- The best family is chosen on a single pilot seed. On Discovery-lite the pilot ordering was within
+  checkpoint-to-checkpoint noise (±0.3).
+- Only TR-match and TR-ideal. Not run: TR-rand, R2 (bit cap), R4 (delay), R6 (topology), REF-L-future, belief
+  baselines, TarMAC, the IC3Net gate. REF-L-state was tested only for obsshare in R5b4.
+- REF-L-state gives the true GE state as an extra input to the same IPPO-GRU. It bounds what a link-state input can
+  add to this learner, not what a planner using the state could add.
+- PP-moving is our variant (IC3Net has no moving prey). Discovery-lite is our reimplementation of VMAS discovery,
+  with 5 discrete actions instead of VMAS's 9 and numpy physics. It has not been checked against VMAS. No D0 anchor
+  exists for either.
+- Interrupted runs were resumed from checkpoints (see Interruptions), so they are not bit-identical to uninterrupted
+  runs. Runs started before late code edits log the earlier code hash at the start and the later hash at the end.
+  The edits added features (tags, windowed message stacking with identical outputs, tested); none changed the
+  behaviour of a running method.
+- Discovery-lite at 80M (§2e) is post-hoc: its budget was chosen after seeing the 40M result.
+
+## 5. Files
+
+- Code (`swarmbridge/experiments/swarmwm/a1/`):
+  - new: `discovery.py` (Discovery-lite), `test_disc.py` (10 tests), `analyse_a11.py`, `launch_queue.py` (queue
+    file runner, adopts running jobs, skips finished ones);
+  - changed: `predprey.py` (p_move), `agents.py` (Discovery, REF-L-state inputs, windowed message stacking),
+    `run_a10.py` (--env / --p-move / reflstate / PPO options), `launch_a10.py` (mp_* and disc_* matrices),
+    `analyse_a10.py` (generic plotting), `posthoc_eval.py` (tag argument), `test_a1.py` (23 tests).
+  - All 33 tests pass.
+- Results (`runs/swarmwm/a1/`):
+  - `a11_mp10_*`, `a11_mp05_*`: summary.json, table.csv, curves.png, pilot_curves.png.
+  - `a11_disc_*`: the latest analysis. 40M copies are `a11_disc_curves_40M.png` and `results/archive_disc_40M/`
+    (pre-registered D1). Pilot snapshots are `results/archive_discpilot_{5M,20M}/` and
+    `results/a11_discpilot_40M_summary.json`.
+  - `results/posthoc_stress_mp10.json`, `results/posthoc_stress_mp05.json`.
+  - `results/*.json`, `*_curve.csv`; `logs/` (per run, `launcher_queue.log`, `no_throttle.log`); `queue.txt`.
+- Checkpoints: `runs/swarmwm/a1/ckpt/*.pt` (git-ignored). Each Discovery D1 checkpoint advances from 40M to 80M
+  as its run progresses.
+- Reproduce: write the matrices into `runs/swarmwm/a1/queue.txt` (`matrix mp_screen10 4000000`, …), run
+  `launch_queue.py` hidden via `runs/swarmwm/scripts/launch_hidden.ps1`, then
+  `analyse_a11.py --tag mp10 --pilot mppilot10 --p-move 1.0` (and similarly mp05 / disc).

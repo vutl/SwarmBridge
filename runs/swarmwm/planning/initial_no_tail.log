@@ -1,0 +1,9 @@
+START 2026-12-11T00:23:48+09:00
+planning regression checks passed
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 O-OBJT bits=0
+FINISHED scene_0000 cv-H1 bits=1632
+FINISHED scene_0000 cv-H3 bits=1728
+Terminated                 "$PY" -I "$R/swarmbridge/experiments/swarmwm/w0/planning.py" "$W/det_train" "$R/runs/swarmwm/data_audit/timebase_trainval.json" "$W/gt/gt_tracks_train.npz" "$HOME/data/uav3d/v1.0" "$W/w0/tracks_train_m0.npz" "$W/w0/run1/objt_s0.pt" "$O/${1:-smoke}.json" --max_scenes "$limit" --procs 1 --nboot 20 --dump "$W/w0/planning_${1:-smoke}.pkl.gz" --arms "${arms[@]}"
+exit 143 2026-12-11T00:24:25+09:00

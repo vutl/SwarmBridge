@@ -6,8 +6,19 @@ to send.
 - **Paper 2:** recorded UAV3D trajectories, no flight control.
 - **Paper 3:** flight actions.
 
-This file checks the proposal against the repository, lists what is already known, and sets the compressed sprint plan.
-No experiment has been run for SwarmWM yet.
+This file records the 07/12 kickoff and the original sprint plan.
+
+**Tiến độ 10/12.** Nhánh A-P kiểm tra chọn gói track theo trạng thái của bên nhận trên UAV3D. OBJ-T dự đoán
+chuyển động (P), còn Q ước lượng bên nhận thiếu gì và C ước lượng track từ bên gửi có đáng tin hay không.
+Kết quả hiện tại và trạng thái bàn giao nằm trong [ISWM learned Q/C](iswm-qc-phase1.md) và
+[G-W2 tracking](w1-gw2-tracking.md). Nhánh A-D đo mức phụ thuộc vào truyền thông khi tác tử phải ra
+quyết định trong môi trường tương tác. Validation Q/C r1, 1b, 1c, đối chiếu G-W2 và 12 lượt Discovery-lite
+80M đã hoàn tất. Kết quả 80M được phân tích riêng trong [A1-1 screen](a1-1-screen.md).
+
+**Bước tiếp ngày 11/12.** [Pilot horizon](multistep-planning-pilot.md) kiểm tra các chuỗi gửi 1/3/5/10 bước
+trên bốn scene train, với bộ lập lịch tập trung, codec và receiver Coverage2. Đã hoàn tất 68/68 cặp scene–arm
+và [bảng kết quả](../../../runs/swarmwm/planning/pilot_summary.md). Thiết kế có phần đuôi hai frame để H1 tính cả gói
+đến trễ. Đây là chẩn đoán ban đầu cho phép thử multi-step đầy đủ.
 
 ## 1. Facts verified against the repository
 

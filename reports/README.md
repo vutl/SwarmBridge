@@ -1,5 +1,13 @@
 # SwarmBridge: báo cáo
 
+**SwarmWM (09/12/2026)**
+
+[Điểm vào của giai đoạn hiện tại](phases/2026-12-07_swarmwm/README.md), với kết quả ISWM trên UAV3D,
+đối chiếu tracking G-W2 và benchmark quyết định A1.
+
+Sau mỗi mốc hoàn tất, commit và push code, protocol cùng kết quả tổng hợp của mốc đó lên GitHub để phản biện
+có thể đọc đúng phiên bản đã chạy. Ghi rõ phần việc còn đang chạy trong báo cáo bàn giao.
+
 Cập nhật 25/11/2026. Cách đọc:
 0. **[CHATGPT_HANDOFF.md](CHATGPT_HANDOFF.md)** (tiếng Anh): bản tóm tắt tự đủ để bắt đầu một phiên ChatGPT phản biện
    mới (trạng thái Paper A sau đánh giá full-data, các quyết định đang chờ, quy tắc làm việc).
@@ -72,7 +80,7 @@ Kết quả số: `runs/uav_semcom/`, `runs/jepa_semcom/`. Code: `swarmbridge/ex
 | [2026-11-04_huang-abc](phases/2026-11-04_huang-abc/README.md) | 04–06/11 | Proposal A/B/C; Huang JSAC bước 0 | Chọn mode của Huang là tra bảng; không thấy dư địa cho RL ở bước 0 | Đóng |
 | [2026-10-30_sb-town3](phases/2026-10-30_sb-town3/README.md) | 30/10–03/11 | Schrödinger Bridge khôi phục latent BEV (CoPerception-UAV Town3); chọn block theo thời gian | SB ≤ ánh xạ; thiết lập một nguồn mỗi vùng (N = 1), chưa thử bằng chứng từ UAV khác | Đóng |
 
-Đề xuất gốc (29/10) và các bản tóm tắt nằm trong `pdf/` (không đưa lên git):
+Đề xuất gốc (29/10) và các bản tóm tắt nằm trong [`pdf/research-notes/`](../pdf/research-notes/):
 - `Swarm-Conditioned Schrödinger Bridge cho Task-Oriented Multi-UAV Semantic Communications.pdf`;
 - `Tóm tắt nghiên cứu.pdf`, `Tóm tắt điều hành.pdf`, `Executive summary.pdf`, `Tóm tắt báo cáo.pdf`;
 - `1. Tình hình nghiên cứu (State-of-the-art).pdf`.

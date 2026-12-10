@@ -2,5 +2,4 @@ procs 5
 matrix disc_pilot 40000000
 matrix mp_screen10 4000000
 matrix mp_screen05 4000000
-matrix disc_d1 40000000
-matrix disc_ret 40000000
+matrix disc_d1 80000000

@@ -31,14 +31,22 @@ FEAT_NAMES = ["hits", "age_fr", "miss_fr", "det_score", "log_objt_var", "log_kf_
               "t_since_rx", "n_other_near", "d_hat", "f_cap"]
 
 
-def load(paths):
+def load(paths, *, legacy_only=False):
     R, A, names = [], [], []
     for p in paths:
-        z = np.load(p)
-        off = len(names)
-        names += [str(x) for x in z["arms"]]
-        R.append(z["rows"].astype(np.float64))
-        A.append(z["arm"].astype(int) + off)
+        with np.load(p) as z:
+            rows = z["rows"]
+            if rows.ndim != 2 or rows.shape[1] not in (ISENT + 1, ISENT + 6):
+                raise ValueError(f"{p}: unsupported Q/C log shape {rows.shape}")
+            if legacy_only:
+                # The footprint and counterfactual fields extend the legacy schema.
+                rows = rows[:, :ISENT + 1]
+            if R and rows.shape[1] != R[0].shape[1]:
+                raise ValueError(f"{p}: cannot mix Q/C log schemas for extended training")
+            off = len(names)
+            names += [str(x) for x in z["arms"]]
+            R.append(rows.astype(np.float64))
+            A.append(z["arm"].astype(int) + off)
     return np.concatenate(R), np.concatenate(A), names
 
 
@@ -104,7 +112,7 @@ def main():
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--kinds", nargs="+", default=["lr", "mlp"])
     a = ap.parse_args()
-    R, A, arm_names = load(a.logs)
+    R, A, arm_names = load(a.logs, legacy_only=True)
     X = R[:, FEAT]
     Y = R[:, IY]
     M = R[:, IM]

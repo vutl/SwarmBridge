@@ -169,10 +169,8 @@ shutdown. Log: `runs/swarmwm/logs/w1_official_resume.log` (parse the `OFFICIAL .
    0501, 0525, 0763), UAV0 only, 6 x 20 = 120 samples and 5,739 GT boxes. It runs the same three arms again.
    The recall thresholds are recomputed on this smaller score set, so it checks the evaluator a second time on a
    different score distribution. It is not a separate result. Output: `runs/swarmwm/w1/official_val6.json`.
-5. Official pooled TrackingEvaluation (each (scene, UAV) is its own accumulator). W1-0 is done; PubTracker was still
-   running when this section was written (the W1-0 pooled call took 158 min).
-6. The cross-check files `xcheck_val30.json`, `xcheck_val6.json` and `official_pooled.json` are written only when the
-   script ends. They did not exist yet when this was written.
+5. Official pooled TrackingEvaluation (each (scene, UAV) is its own accumulator) completed for W1-0 and PubTracker.
+6. Both official-vs-fast cross-checks completed on 10/12. See §6 for pooled results and the recovered artifacts.
 
 The official runs cover PubTracker, W1-0 (train-tuned max_miss 1) and W1-0d (train-tuned max_miss 2) only.
 **No learned arm was run through the official evaluator.**
@@ -438,10 +436,14 @@ matched max_miss 2:
 
 ## 6. What is not done / next steps
 
-- **Official runs (status 09/12, 20:00).** Per-UAV official numbers for all 5 UAVs and the 6-scene subset are done
-  (section 2a). Still missing:
-  - the pooled official PubTracker run (running in `w1_official_resume.sh`; the W1-0 pooled call took 158 min);
-  - `official_pooled.json`, `xcheck_val30.json` and `xcheck_val6.json`, written when the script ends;
+- **Official baseline cross-check completed at 18:05 KST on 10/12.** The
+  [pooled official results](../../../runs/swarmwm/w1/official_pooled.json) give W1-0 AMOTA **0.750844**
+  and **1684** ID switches, versus PubTracker AMOTA **0.693222** and **7066** ID switches.
+  The fast evaluator matches both pooled ID counts exactly and differs by at most 7.42e-7 in pooled AMOTA.
+  The [30-scene](../../../runs/swarmwm/w1/xcheck_val30.json) and
+  [6-scene](../../../runs/swarmwm/w1/xcheck_val6.json) cross-checks include the per-UAV numbers.
+  The recovery script reused W1-0's logged scalars (its threshold arrays were lost at interruption)
+  and evaluated PubTracker from saved predictions after the Q/C jobs released memory.
   - **official runs of the learned arms** (W1-1 ... W1-5). They were never part of `w1_official.sh`. Their numbers
     are fast-evaluator only. Given the agreement above this is the same metric, but if a paper table cites official
     numbers for learned arms, run at least W1-3 and W1-5 (mm 2) per UAV through `official.py eval` (~13 min per file).
@@ -470,6 +472,6 @@ Results (`runs/swarmwm/w1/`):
 - `val_p{1,2,3}_s0.json` (all arms, mm tuned / 2 / 6, full bootstrap, per UAV, coasting diagnostics);
 - `posthoc_p{1,2}.json`;
 - `official_partial_val30.json`, `xcheck_partial_val30.json`;
-- `official_val30.json` (official per-UAV, 15 files), `official_val6.json` (6-scene subset, UAV0); to come:
+- `official_val30.json` (official per-UAV, 15 files), `official_val6.json` (6-scene subset, UAV0),
   `official_pooled.json`, `xcheck_val30.json`, `xcheck_val6.json`;
 - scene lists.

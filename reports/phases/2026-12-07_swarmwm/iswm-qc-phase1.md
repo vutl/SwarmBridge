@@ -74,8 +74,8 @@ cross-fit.
 > - all oracle arms (Q0, Q0g, Q3, Q7x, Q7xg);
 > - the oracle factorial.
 >
-> The fix is in iswm.py, and a re-analysis from the dump (`iswm_qc_val_r0fix.json`) is running. The Lq and Lqc rows
-> below are provisional until it lands.
+> The fix is in iswm.py. The re-analysis of the same predictions is in `iswm_qc_val_r0fix.json`.
+> The historical table below is superseded for affected contrasts by the corrected results in §3.
 
 **Setup.**
 - 30 val scenes, 120 arms, 300 scene-bootstrap draws.
@@ -137,3 +137,66 @@ cross-fit.
 
 The OBJ-T in-sample caveat also applies. The primary correction will use out-of-fold OBJ-T predictions within the
 train split. A val cross-fit is at most a labelled diagnostic, not the protocol.
+
+## 3. Corrected r0 and overnight continuation (09/12 KST)
+
+The r0 re-analysis from the saved dump completed on 30 val scenes. Selected effects at **1.5 kbit/s actual rate**
+from `runs/swarmwm/w0/iswm_qc_val_r0fix.json` follow.
+
+| Contrast | d1 ΔAP [95% CI] | d1 ΔG4@p [95% CI] | rd ΔAP [95% CI] |
+|---|---:|---:|---:|
+| Lqc − L3c | +0.00061 [+0.00003, +0.00092] | −0.0303 [−0.0433, −0.0166] | +0.00034 [−0.00030, +0.00080] |
+| Lq − Q3 | −0.00022 [−0.00096, +0.00020] | −0.0611 [−0.0745, −0.0441] | −0.00069 [−0.00153, −0.00017] |
+| Lu − Q3 | +0.00076 [+0.00035, +0.00110] | −0.0021 [−0.0136, +0.0124] | +0.00035 [−0.00011, +0.00087] |
+| Q7x − Lu | +0.00524 [+0.00405, +0.00636] | +0.0687 [+0.0429, +0.0950] | +0.00709 [+0.00571, +0.00863] |
+
+The corrected d1 comparison shows a small positive AP effect for Q5+C versus Q3+C and a drop in G4@p.
+The direct utility head still captures about 13% of the d1 Q7x–Q3 AP gap at this rate. These are validation
+comparisons with scene-bootstrap intervals. The remaining gap motivates the existing 1b and 1c checks.
+
+- **r1.** Aggregation succeeded. The first training attempt failed because it concatenated legacy 30-column
+  logs and extended 35-column logs. The r1 loader now selects their shared 30 columns; 1b/1c still read all 35.
+  Recovery reuses the two existing train logs (1,421,270 rows across 70 scenes). See
+  `runs/swarmwm/logs/qc_r1_recover.log`, `qc_train_r1_recover.log` and `iswm_qc_val_r1_recover.log`.
+  Validation starts after training succeeds. r1 uses one validation worker and lower CPU priority alongside 1b/1c.
+- **1b and 1c.** The existing launchers continue from their current stages. Their three seeds apply to offline
+  evaluation. The final heads exported to the val grids use the first seed, as implemented in `qc_train2.py`.
+  1c uses train-only scene folds for OBJ-T feature generation. Official test stays outside these runs.
+
+## 4. r1 validation (10/12)
+
+The recovery finished at 07:38 KST. The [r1 validation output](../../../runs/swarmwm/w0/iswm_qc_val_r1.json)
+contains 60 arms on 30 val scenes. At **1.5 kbit/s actual rate**, direct utility (Lu) has the following effects
+against Q3. Intervals use the scene bootstrap.
+
+| Delay | ΔAP [95% CI] | ΔG4@p [95% CI] |
+|---|---:|---:|
+| One frame | +0.00096 [+0.00055, +0.00126] | −0.0081 [−0.0169, +0.0031] |
+| Random 0/1/2 frames | +0.00063 [+0.00014, +0.00113] | −0.0169 [−0.0284, −0.0009] |
+
+The AP gains are small. Recall for objects never seen by the receiver (G4) drops under random delay,
+and the Q7x oracle still exceeds Lu by +0.00504 AP at one-frame delay and +0.00682 AP at random delay.
+The precision reference for G4 is 0.59425 in r1 and 0.59881 in corrected r0, so each G4 contrast should
+be interpreted within its own run.
+
+## 5. Phase 1b and 1c validation (10/12)
+
+Both fit configurations finished for each phase. The 80-arm validation grids covered the same 30 scenes
+and completed at 14:56 KST for [1b](../../../runs/swarmwm/w0/iswm_qc1b_val.json) and 16:50 KST for
+[1c](../../../runs/swarmwm/w0/iswm_qc1c_val.json). The table uses 1.5 kbit/s actual rate under random
+0/1/2-frame delay. Footprint bits are charged and intervals use the scene bootstrap. G4@p is recall
+at matched precision for objects the receiver never saw locally.
+
+| Phase and contrast | ΔAP [95% CI] | ΔG4@p [95% CI] |
+|---|---:|---:|
+| 1b, counterfactual utility without footprint − Q3 | +0.00074 [+0.00032, +0.00133] | −0.0156 [−0.0383, +0.0058] |
+| 1b, counterfactual utility with footprint − Q3 | +0.00106 [+0.00046, +0.00159] | −0.0404 [−0.0580, −0.0254] |
+| 1c, counterfactual utility without footprint − Q3 | +0.00079 [+0.00039, +0.00122] | −0.0099 [−0.0272, +0.0067] |
+| 1c, counterfactual utility with footprint − Q3 | +0.00051 [−0.00001, +0.00090] | −0.0632 [−0.0819, −0.0464] |
+| 1c, counterfactual utility − direct utility (both without footprint) | +0.00012 [−0.00035, +0.00064] | +0.0066 [−0.0071, +0.0170] |
+| Q7x privileged receiver knowledge − Q3 | +0.00744 [+0.00611, +0.00875] | +0.0931 [+0.0674, +0.1234] |
+
+The out-of-fold run retains a small AP gain from learned selection. At this operating point, the
+counterfactual target has no clear advantage over direct utility and the footprint arms lose G4 recall.
+The oracle still indicates room to improve receiver-knowledge estimation. Closed-loop results use one
+training seed and the official test split remains untouched.

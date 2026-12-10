@@ -1,0 +1,46 @@
+START 2026-12-11T00:24:37+09:00
+planning regression checks passed
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 O-OBJT bits=0
+FINISHED scene_0000 cv-H1 bits=1728
+FINISHED scene_0000 cv-H3 bits=1728
+FINISHED scene_0000 cv-H5 bits=1728
+FINISHED scene_0000 cv-H10 bits=1728
+FINISHED scene_0000 objt-H1 bits=1728
+FINISHED scene_0000 objt-H3 bits=1728
+FINISHED scene_0000 objt-H5 bits=1728
+FINISHED scene_0000 objt-H10 bits=1728
+FINISHED scene_0000 future_obs-H1 bits=1632
+FINISHED scene_0000 future_obs-H3 bits=1632
+FINISHED scene_0000 future_obs-H5 bits=1632
+FINISHED scene_0000 future_obs-H10 bits=1632
+FINISHED scene_0000 future_both-H1 bits=960
+FINISHED scene_0000 future_both-H3 bits=960
+FINISHED scene_0000 future_both-H5 bits=960
+FINISHED scene_0000 future_both-H10 bits=960
+scene 1/4 119s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/home/uservutl/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/planning.py", line 242, in scene_job
+    group = groups[(RECEIVER, f)][keep]
+            ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+IndexError: boolean index did not match indexed array along dimension 0; dimension is 194 but corresponding boolean dimension is 200
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/planning.py", line 260, in <module>
+    C2.main()
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/coverage2.py", line 495, in main
+    for si, r in pool.imap_unordered(scene_job, jobs):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/uservutl/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+IndexError: boolean index did not match indexed array along dimension 0; dimension is 194 but corresponding boolean dimension is 200
+exit 1 2026-12-11T00:26:50+09:00

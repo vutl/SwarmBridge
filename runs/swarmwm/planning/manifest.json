@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-11",
+  "revision": "delivery-tail and GT-group alignment fixes",
+  "scope": "train-only centralized horizon pilot",
+  "sources": {
+    "swarmbridge/experiments/swarmwm/w0/planning.py": "3381c1b7e6b04f54ea158543f031c95630b816c744d45636da77e8780f53eb4b",
+    "swarmbridge/experiments/swarmwm/w0/summarize_planning.py": "305407cdcb4b741a4fdc6b311a0ad9e4395d4a83948f6820e38f3ac854df3991",
+    "swarmbridge/experiments/swarmwm/w0/test_planning.py": "8ff09d6181f15ce2553662b0c0cf2ea6461fea29fe7e94b7d97e759ee1df5274",
+    "reports/phases/2026-12-07_swarmwm/multistep-planning-pilot.md": "ac09eaa9bbb9de2468e9f684ed0652dfe1846a3240abf92cdd9b15a8922e4438"
+  },
+  "result_sha256": {
+    "pilot.json": "56ec62664dfffaf8b43ac892ad84787bd4910ec82031a68d1b94e7bdda3dee43",
+    "pilot_summary.json": "5f713038651b8c082e135ef46ee16d1f3ece4bd8ddbf233b3365a91831b084fa",
+    "pilot_summary.md": "65b9d0e7296d26f851e62c7094ca3df49d50bdd6c930c32d19525637e8fde709"
+  },
+  "status": "complete: 68 scene-arm pairs, exit 0 at 2026-12-11T00:35:53+09:00"
+}
