@@ -487,7 +487,12 @@ def main():
     per = {}
     if a.load:
         import gzip, pickle
-        per = pickle.load(gzip.open(a.load, "rb"))
+        for path in a.load.split(","):                  # several dumps of the same scenes: later ones override arms
+            part = pickle.load(gzip.open(path, "rb"))
+            if per and set(part) != set(per):
+                raise ValueError(f"{path}: scene set differs from earlier dumps")
+            for si_, r_ in part.items():
+                per.setdefault(si_, {}).update(r_)
         arms = [x for x in arms if x in per[next(iter(per))]]
         jobs = []
     if jobs:

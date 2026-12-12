@@ -411,3 +411,398 @@ Expectations (§4e):
 - By the rules: neither gate passes, so steps 1–2 are not justified on PRef in this form. Whether a near-miss on
   G0-L (0.194) warrants a new pre-registered variant with link sensing is a decision for the coordinator; this
   report does not make it.
+
+## 6. Step 0c (pre-declared 12/12, before any 0c code or run)
+
+Approved by the external reviewer and the user as a set of audits and mechanism studies.
+
+What stays fixed:
+- Step 0 / 0b results and both gate FAILs stand.
+- No new 0b points and no lowered thresholds.
+- Steps 1–2 (learning) stay closed.
+
+Code: `pref3.py` (simulator with joint score, link-state window, observation settings), `pref_step0c.py`
+(parts 1–3), `pref_mini.py` (part 4), `test_pref3.py`. Results: `runs/swarmwm/a1/pref/step0c_*.json`.
+
+Shared conventions for parts 1–3:
+- Same environment, channel, arms and statistics as 0b (§4).
+- Thresholds are picked on pilot blocks; arms are evaluated on fresh confirmatory blocks.
+- Paired per-episode differences; 95% t interval over the 5 confirmatory block means (df 4).
+
+Fresh seed ranges (never used before):
+
+| | pilot | confirmatory |
+|---|---|---|
+| Parts 1–2 | 5,000,000 + 10,000 b + e, b < 2 | 6,000,000 + 10,000 b + e, b < 5 |
+| Part 3 | 7,000,000 + 10,000 b + e, b < 2 | 8,000,000 + 10,000 b + e, b < 5 |
+
+e < 2,000 throughout. L1 observation noise uses its own stream, rng [seed, 23], so random numbers are common
+across arms.
+
+### 6a. Part 1: score audit (joint score)
+
+The finding behind this part is the coordinator's code check on `pref2.py` lines 181–184:
+- RF, RFL and RF+B keep a joint belief b(F, v, w), but they score with a product of marginals,
+  P(stale) × P(delivery).
+- The decision-relevant quantity is S_joint = Σ_{F,v} b(F, v) 1[v < c] (1 − e_F).
+- Product and joint are equal only when the belief is degenerate in v (REF-K) or in F (REF-KL).
+- RF and RFL share one filter, so "RFL ≈ RF" in 0b only tested the extra threshold gate. It did not test whether
+  the posterior carries link information.
+
+Design:
+- New arms RF-J and RFB-J: same filters as RF and RF+B, score = S_joint.
+- Same threshold grid as RF: {0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9}.
+- Grid: the whole 0b grid, 48 points. Arms RF, RF-J, RFB, RFB-J, each tuned on the part-1 pilot.
+- Report RF-J − RF and RFB-J − RFB with CIs at every point.
+- Descriptive; there is no gate.
+
+### 6b. Part 2: posterior link diagnostics (no policy change)
+
+Source: the confirmatory runs of RF and RFB (each at its pilot threshold), all 48 points. At every decision slot
+of every channel, log:
+- the filter's P(F_t = Bad) for the forward link;
+- the true F_t;
+- the filter's predicted delivery probability p_del and the true delivery outcome ok_t;
+- the time since the last receipt arrived on that channel. Bins: 0–1, 2–3, 4–7, 8–15, ≥ 16 steps, none yet.
+
+Report:
+- **R5b4, P(F_t = Bad) vs F_t.** Brier score, AUC and a 10-bin calibration table, against the stationary prior
+  π_B = 0.293 (Brier of the prior; AUC 0.5). Also per time-since-receipt bin.
+- **R5b4 and R3, p_del vs ok_t.** Same metrics. Under R3 there is no hidden link state: F ≡ Good in
+  `draw_trace`, and every slot is lost i.i.d. with p 0.3. So no predictor can beat the prior there; R3 is the null
+  check.
+
+### 6c. Part 3: direct link-observation mechanism study
+
+**Which link is observed, and reciprocity.** `channel.draw_trace` draws one GE chain per ordered pair
+(sender, receiver), from independent uniforms `u_tr[s, j, i]`. The forward link a → r and the reverse link
+r → a are therefore independent chains.
+- Reciprocity does not hold.
+- A beacon from r measured at a (the reverse link) carries no information about the forward state F.
+- Every observation below is of the **forward** link a → r. Physically it needs r to measure a's transmission or
+  pilot and report back.
+- Simplification, declared: the report's own delivery is modelled abstractly, through the noise q, the period M
+  or the delay d. It is not sent through the lossy reverse link.
+
+Timing:
+- The sender decides at slot t; delivery at slot t depends on F_t.
+- The freshest causal observation is F_{t−1}: measured in slot t − 1, available at decision t.
+- Observing F_t itself is privileged.
+
+Settings (per channel):
+
+| Setting | Observation at decision t | Grid |
+|---|---|---|
+| L0 | none | — |
+| L1 | noisy F_{t−1} (flipped w.p. q), every slot t ≥ 1 | q ∈ {0.1, 0.2, 0.3} |
+| L2 | exact F_{t−1}, only at slots t ≡ 0 mod M | M ∈ {2, 4, 8} |
+| L3 | exact F_{t−d}, every slot t ≥ d | d ∈ {1, 2, 4} (d = 1 is the fresh exact report) |
+| L4 | exact current F_t | privileged diagnostic only |
+
+The filter conditions on the observation exactly:
+- It carries a window of the last d link states, (F_{t−d}, …, F_t), joint with (v, w).
+- The observation multiplies in its likelihood, 1 − q if it matches and q otherwise (q = 0 for L2–L3).
+- The window is then shifted by the GE transition.
+
+Unit tests check that L0–L3 decisions at slot t do not change when the trace from slot t onward is perturbed. L4
+is checked to use only F_t, nothing later. Under R3 the settings are vacuous (F ≡ Good); a unit test checks
+that, so R3 is not run in part 3.
+
+**Cost model (pre-declared).**
+- **Zero-cost variant**, labelled as such everywhere: reports are free.
+- **Charged variant:** each report costs κ = 1/16 of a send from the sender's budget K. Rationale: a 1-bit state
+  report against a ≈ 16-bit fact packet (8-bit header + 3-bit value + receipt bits, rounded up).
+  - The schedule is fixed, so the cost is paid up front: effective budget = K − κ × n_reports, with
+    n_reports = 2 channels × (number of report slots).
+  - That is 78/16 ≈ 4.9 sends for L1 and L3 (d 1), 2 × ⌊39/M⌋/16 for L2, and 2(40 − d)/16 for L3.
+  - A send needs at least 1 budget unit left. Where the effective budget is < 1, J = nocomm by construction; this
+    is reported as such.
+  - Charged runs: RF-J and RFB-J under every L1–L3 setting.
+- **Break-even report cost** for every zero-cost setting: κ* = (zero-cost gain) / (n_reports × m). Here m is the
+  marginal value of one send of the best L0 causal arm, taken from adjacent K at the same h:
+  m = (J(K + 2) − J(K)) / 2 for K 2 and 4, and (J(6) − J(4)) / 2 at K 6.
+
+Points (pre-declared subset):
+- R5b4, ε 0, h ∈ {0.03, 0.06, 0.10} × K ∈ {2, 4, 6}: 9 points.
+- Excluded: K 10 (smallest link part in 0b), ε 0.2 (in 0b it barely changed the link fraction) and R3
+  (vacuous).
+
+Arms:
+- RF, RF-J, RFB, RFB-J under each of the 11 settings (L0 + 10).
+- EoC-R, REF-K, REF-KL, REF-C, nocomm.
+- RFB(-J) with observation is the strong causal baseline.
+
+Sets:
+- **Best L0 causal** = pilot argmax over {EoC-R, RF, RF-J, RFB, RFB-J} at L0. RF+B is now counted as causal; it
+  uses the true receiver model.
+- **Best with observation s** = pilot argmax over {RF, RF-J, RFB, RFB-J} under setting s.
+
+Decomposition at every point, with CIs; the combined gap is never attributed to link knowledge alone:
+- Knowledge part = REF-K − best L0 causal.
+- Link part = REF-KL − REF-K.
+- Observation gain(s) = best with s − best L0 causal (zero-cost and charged).
+- Recovery(s) = observation gain(s) / link part.
+- Also reported: REF-KL − (best with L4), the knowledge part that remains when the current link state is known.
+
+**"Practically useful" (pre-declared).** An observation setting is useful at a point if its gain over the best L0
+causal arm is at least **0.025 J** (≈ 5% of ΔV in this grid), with the 95% CI excluding 0, at matched send
+budget.
+- This is judged separately for zero-cost and for charged (κ = 1/16).
+- No 20%-of-ΔV gate is re-tested or rescued here.
+
+### 6d. Part 4: finite-budget planning diagnostic (PRef-mini, exact)
+
+This part is separate from the knowledge-headroom question.
+
+PRef-mini, with reductions from PRef declared:
+- **One sender, one receiver, 2 facts** (two goal components) over **one GE forward link** (PRef uses one link
+  per fact).
+- Fact k switches with hazard h_k: h_1 = h, h_2 = 2h. The facts are made asymmetric so that allocation matters.
+- **Movement is dropped.** Reward per step = number of facts the receiver holds fresh (held version = current),
+  measured at the start of steps 1…T. A send at t takes effect from t + 1.
+  - With this reward the held version reduces exactly to a stale bit per fact. "Small V" is therefore V = 2
+    (fresh/stale).
+- Receipts arrive at each step with probability ρ = 0.25, independent of the state, so missing-at-random is exact
+  here. A receipt carries both stale bits as of the start of the previous step (same lag as PRef).
+- T = 10. Initially fresh; link at its stationary distribution.
+- The sender observes switches, its own sends and receipts. Hidden: F and the delivery outcomes.
+
+Grid: h ∈ {0.1, 0.25} × K ∈ {1, 2, 3} × {GE (mean loss 0.3, burst 4, e_G 0.01, e_B 1), i.i.d. 0.3}, 12 cells.
+
+Policies, all on the same exact belief b(F, s_1, s_2) and the same budget:
+- **THR-P / THR-J.** Send the argmax-score fact if its score ≥ θ, with score = product / joint.
+  θ ∈ {0.01, 0.02, 0.05, 0.1, …, 0.9}, tuned by exact value.
+- **MYO.** One-step expected utility with the joint score: send the fact with the largest expected gain in the next
+  reward, S_joint,k (1 − h_k), whenever it is > 0.
+- **LA(H).** H-step expectimax with leaf value 0. H ∈ {2, 3}.
+- **ROLL(H).** H-step expectimax with leaf value = exact value of the tuned THR-J from the leaf. H ∈ {1, 2, 3}.
+- **OPT.** Exact DP over the reachable belief set, memoised on (t, budget left, belief).
+- **Privileged diagnostics** (not bounds on the causal problem): OPT-K (stale bits observed each step) and OPT-KL
+  (stale bits and F_t observed).
+
+Values are exact expectations; there is no sampling. Each policy's value is computed by the same recursion. The
+only upper bound claimed is OPT within PRef-mini under its information state.
+
+Reported per cell:
+- Values normalised per fact-step.
+- Gaps THR-J → OPT, THR-P → OPT, MYO → OPT and ROLL/LA(H) → OPT, also as a fraction of (OPT − no-send).
+
+Ablations, if tractable:
+- OPT-noHaz: re-plans each step with h = 0 for future switches; true belief.
+- OPT-iidLink: re-plans with i.i.d. future link transitions at the same mean loss.
+- Both are evaluated under the true model. They show how much of OPT's value comes from anticipating switches and
+  bursts.
+
+Exact DP must stay tractable. If it does not, T is reduced, and that is reported.
+
+### 6d′. Changes made after unit tests, before any 0c run (12/12)
+
+- **Ties.** Scores are rounded to 1e-12 before comparison, so an exact tie between a sender's two facts goes to
+  fact 0. pref2 broke such ties by floating-point noise; these ties are common (symmetric beliefs).
+  - The change alters 2–6% of episodes, with mean J within 0.0005.
+  - With rounding switched off, pref3 reproduces pref2 exactly (test). All 0c arms use rounding.
+- **L1 noise index.** The flip for the report about F_{t−1} uses the noise draw of slot t − 1, the slot that was
+  measured. The first version used slot t, so the causality test (which perturbs the noise stream too) failed.
+- **Window shift.** Re-implemented as a sum plus broadcast instead of a dense matrix product. Results are
+  identical; it is faster.
+
+### 6e. Expectations (tested, not claimed)
+
+- Joint scoring changes J by little where the filter's v and F are nearly independent, which is most slots. It
+  could matter after a recent send, when "stale" and "Bad" are correlated.
+- Under R5b4 the posterior's P(Bad) is close to the prior, except shortly after an informative receipt.
+- Fresh exact reports (L3 d 1) recover a large part of the link part at zero cost. Delay d ≥ 4 (one mean burst)
+  and κ = 1/16 at small K recover little.
+- PRef-mini: THR-J is within a few percent of OPT. MYO loses more at small K, by spending early.
+
+## 7. Step-0c results (run 12–13/12 after §6, launched hidden, 5 CPU processes)
+
+Wall time:
+- Parts 1–2: 6,343 s.
+- Part 3: 22,672 s. Total for the hidden run: 29,017 s.
+- Part 4: 10 s, plus 10 s for a post-hoc variant.
+
+Files (`runs/swarmwm/a1/pref/`):
+- `step0c_p12.json`, `step0c_p3.json`, `step0c.log`;
+- `step0c_p4.json`, `step0c_p4.log`;
+- `step0c_p4_posthoc_h2x1.json` (post-hoc, labelled).
+
+Tests: `test_pref3.py` 7/7 and `test_pref_mini.py` 3/3 pass. The PRef-mini DP equals an independent brute-force
+enumeration to 1e-9.
+
+The step 0 / 0b gates are not re-tested. Nothing below changes their FAIL verdicts.
+
+### 7a. Part 1: score audit (48 points, fresh blocks; each arm pilot-tuned)
+
+- **Under R3 (24 points), RF-J = RF and RFB-J = RFB exactly** (difference 0.0000). There the link state is
+  degenerate (F ≡ Good), so joint = product.
+- **Under R5b4, RF-J beats RF at 12 of 24 points.** Gain +0.0057 … +0.0310 J, every CI > 0.
+  - Largest: +0.0310 [+0.0287, +0.0334] at h 0.03, K 6, ε 0.
+  - The 12 points: h 0.03 with K ≥ 4; h 0.06 with K 6 and 10; h 0.10 with K 10 (both ε each).
+  - At the other R5b4 points the difference is |Δ| ≤ 0.0001.
+- **RFB-J − RFB is at most +0.0069 J** (h 0.03, K 10, ε 0); the range is −0.0002 … +0.0069.
+- RF-J picks a different θ (often 0.2 instead of 0.5) and changes how many sends it makes, in both directions.
+- Reading: the product-score bias was real for RF under bursty loss, up to 0.03 J (≈ 6% of ΔV).
+  - For RF+B it is negligible. A plausible reason, not tested: the movement evidence pins v soon after a send, so
+    the belief is close to degenerate in v.
+  - In 0b, "RFL ≈ RF" therefore did not test link information, as the coordinator noted. Part 2 tests it
+    directly.
+
+### 7b. Part 2: posterior link diagnostics (confirmatory RF / RFB runs, 24 R5b4 + 24 R3 points, 57.6 M slots each)
+
+P(F_t = Bad) against the true F_t, R5b4. The prior is π_B = 0.293; skill = 1 − Brier / Brier(prior).
+
+| filter | Brier | Brier (prior) | skill | AUC | share of slots with P ∈ [0.2, 0.3) |
+|---|---|---|---|---|---|
+| RF | 0.2072 | 0.2074 | +0.001 | 0.506 | 98% |
+| RF+B | 0.2051 | 0.2074 | +0.011 | 0.539 | 91% |
+
+By time since the last receipt (skill / AUC):
+
+| filter | 0–1 | 2–3 | 4–7 | 8–15 | ≥ 16 | no receipt yet (52–54% of slots) |
+|---|---|---|---|---|---|---|
+| RF | +0.014 / 0.551 | +0.003 / 0.522 | 0.000 / 0.506 | 0.000 / 0.502 | 0.000 / 0.500 | 0.000 / 0.500 |
+| RF+B | +0.018 / 0.558 | +0.017 / 0.556 | +0.016 / 0.553 | +0.013 / 0.546 | +0.008 / 0.529 | +0.009 / 0.533 |
+
+- **Calibration is good.** In every populated bin, mean P and the observed Bad frequency agree to within 0.006.
+  Examples: RF 0.171 / 0.171, 0.441 / 0.437; RF+B 0.445 / 0.449, 0.562 / 0.565.
+- **The posterior carries almost no link information.** Its predicted P(delivery) against the actual delivery
+  gives nearly the same skill and AUC as P(Bad): RF +0.001 / 0.506, RF+B +0.011 / 0.538.
+- **R3 null check:** skill 0.000 and AUC 0.500 in every bin, for both filters.
+- Reading: with sparse piggybacked receipts the sender knows the forward link's current state only slightly better
+  than the prior.
+  - For RF, the information appears just after a receipt and is gone within about 4 steps.
+  - RF+B extracts a little more from the receiver's movement (a delivered fact changes where it walks).
+  - So the RFL ≈ RF result of 0b is explained by the posterior itself. It is not a test artefact.
+
+### 7c. Part 3: direct forward-link observation (R5b4, ε 0, 9 points; zero-cost and charged κ = 1/16)
+
+**Decomposition.** All CIs are 95% t over 5 block means.
+- In 0c the best L0 causal arm is RF+B or RFB-J at every point. EoC-R is lower everywhere: 0.548 vs 0.558 at
+  h 0.03, K 2.
+
+| h | K | ΔV | best L0 causal (J) | REF-K | REF-KL | knowledge part = REF-K − best L0 | link part = REF-KL − REF-K |
+|---|---|---|---|---|---|---|---|
+| 0.03 | 2 | 0.497 | RFB 0.5582 | 0.5584 | 0.6424 | +0.0002 [−0.0001, +0.0006] | +0.0839 [+0.0824, +0.0855] |
+| 0.03 | 4 | 0.497 | RFB-J 0.6627 | 0.6628 | 0.7229 | +0.0001 [−0.0003, +0.0005] | +0.0601 [+0.0586, +0.0617] |
+| 0.03 | 6 | 0.497 | RFB-J 0.6997 | 0.7000 | 0.7312 | +0.0003 [−0.0001, +0.0007] | +0.0312 [+0.0298, +0.0326] |
+| 0.06 | 2 | 0.575 | RFB-J 0.3181 | 0.3188 | 0.3820 | +0.0007 [+0.0002, +0.0012] | +0.0632 [+0.0608, +0.0656] |
+| 0.06 | 4 | 0.575 | RFB 0.4315 | 0.4321 | 0.5235 | +0.0006 [+0.0005, +0.0008] | +0.0915 [+0.0901, +0.0929] |
+| 0.06 | 6 | 0.575 | RFB 0.5055 | 0.5065 | 0.5771 | +0.0009 [+0.0002, +0.0017] | +0.0707 [+0.0688, +0.0725] |
+| 0.10 | 2 | 0.552 | RFB 0.1707 | 0.1713 | 0.2048 | +0.0006 [−0.0000, +0.0013] | +0.0334 [+0.0324, +0.0345] |
+| 0.10 | 4 | 0.552 | RFB-J 0.2427 | 0.2438 | 0.3094 | +0.0010 [+0.0002, +0.0018] | +0.0656 [+0.0639, +0.0674] |
+| 0.10 | 6 | 0.552 | RFB-J 0.3072 | 0.3095 | 0.3868 | +0.0023 [+0.0020, +0.0027] | +0.0773 [+0.0754, +0.0792] |
+
+- Under R5b4 at ε 0, **the knowledge part is ≈ 0** once RF+B counts as causal: ≤ 0.0023 J, ≤ 0.4% of ΔV. The
+  remaining value is **all link part**: 0.031–0.092 J, 6–16% of ΔV.
+  - So the G0-L-point split in 0b (7.1% knowledge + 12.3% link) was a split against EoC-R. Against RF+B the
+    knowledge share at that point is 0.0001 J.
+  - This subset does not cover R3 or ε 0.2. There 0b left RF+B 0.015 J below REF-K (G0 point, 0b seeds).
+- RF+B with L4 (exact current F) matches REF-KL to within 0.0006 J at every point. Exact receiver knowledge adds
+  nothing beyond the link.
+
+**Observation settings.** Gain = best arm under the setting − best L0 causal arm, with sends ≤ K. Recovery =
+gain / link part.
+
+| setting | useful at zero cost (≥ 0.025 J, CI > 0) | zero-cost gain range (J) | recovery | useful charged (κ = 1/16) | charged gain range | break-even κ* (max) |
+|---|---|---|---|---|---|---|
+| L1 q 0.1 | 6/9 | +0.010 … +0.039 | 0.31–0.43 | 0/9 | −0.335 … −0.077 | 0.017 |
+| L1 q 0.2 | 1/9 | +0.005 … +0.027 | 0.15–0.32 | 0/9 | −0.335 … −0.077 | 0.011 |
+| L1 q 0.3 | 0/9 | +0.002 … +0.014 | 0.07–0.17 | 0/9 | −0.335 … −0.077 | 0.005 |
+| L2 M 2 | 5/9 | +0.001 … +0.042 | 0.03–0.49 | 0/9 | −0.231 … −0.041 | 0.034 |
+| L2 M 4 | 0/9 | +0.003 … +0.025 | 0.09–0.29 | 0/9 | −0.231 … −0.029 | 0.032 |
+| L2 M 8 | 0/9 | +0.001 … +0.005 | 0.05–0.08 | 0/9 | −0.093 … −0.011 | 0.027 |
+| L3 d 1 (fresh exact) | **7/9** | +0.011 … +0.056 | **0.36–0.62** | 0/9 | −0.335 … −0.077 | 0.024 |
+| L3 d 2 | 2/9 | −0.003 … +0.030 | −0.11–0.36 | 0/9 | −0.335 … −0.077 | 0.010 |
+| L3 d 4 | 0/9 | −0.001 … +0.005 | −0.01–0.07 | 0/9 | −0.335 … −0.077 | 0.001 |
+| L4 (privileged) | 9/9 | +0.031 … +0.092 | 0.99–1.02 | — | — | — |
+
+- **Zero cost (labelled).**
+  - A fresh exact report of F_{t−1} recovers 36–62% of the link part and is useful at 7 of 9 points. It is not
+    useful at h 0.03, K 6 (+0.011) or at h 0.10, K 2 (+0.020).
+  - The value falls fast with staleness: d 2 recovers ≤ 36%, d 4 (about one mean burst) ≤ 7%.
+  - It also falls fast with noise (q 0.3: ≤ 17%) and with sparsity (M 4: ≤ 29%; M 8: ≤ 8%).
+  - Arms with observation send no more than the L0 arm, and often fewer: L3 d 1 vs L0 is 2.38 vs 3.04 sends at
+    h 0.03, K 6. Consistent with this, the gain comes from not sending into a Bad burst.
+- **Charged (κ = 1/16 send per report): useful at 0 of 9 points for every setting.** Every charged gain is
+  negative.
+  - Per-slot reports (L1, L3) cost about 4.9 sends. At K ≤ 4 the effective budget is < 1 (J = nocomm, as
+    declared). At K 6 one send remains.
+  - L2 M 8 costs 0.625 sends and is still −0.011 … −0.093.
+  - The break-even report cost κ* is at most 0.034 sends per report. Reports would have to cost below about 1/30
+    of a fact packet before they pay off.
+- By the pre-declared definition: a fresh link-state report is practically useful at zero cost at 7/9 points (L3
+  d 1), 6/9 (L1 q 0.1) and 5/9 (L2 M 2). Under the declared report cost, no setting is useful anywhere.
+
+### 7d. Part 4: PRef-mini exact planning diagnostic (T 10, ρ 0.25, h_2 = 2h; 12 cells)
+
+The exact DP is tractable at full size, so nothing was reduced; it has at most 23,394 belief states, at K 3.
+Gaps are (OPT − policy) / (OPT − no-send); values are exact expectations.
+
+| h | K | link | OPT per fact-step | THR-J | THR-P | MYO | LA2 | LA3 | ROLL1 | OPT-noHaz | OPT-iidLink | OPT-K − OPT | OPT-KL − OPT-K |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.10 | 1 | GE | 0.590 | 0.2% | 0.2% | 0.2% | 0.2% | 0.2% | 0.0% | 0.2% | 0.0% | +0.000 | +0.030 |
+| 0.10 | 1 | IID | 0.590 | 0.2% | 0.2% | 0.2% | 0.2% | 0.2% | 0.0% | 0.2% | — | +0.000 | 0 |
+| 0.10 | 2 | GE | 0.669 | 0.3% | 0.3% | 18.4% | 0.5% | 0.2% | 0.0% | 3.8% | 0.3% | +0.003 | +0.034 |
+| 0.10 | 2 | IID | 0.671 | 0.4% | 0.4% | 12.4% | 12.4% | 0.1% | 0.1% | 12.4% | — | +0.006 | 0 |
+| 0.10 | 3 | GE | 0.715 | 0.9% | 1.0% | 17.5% | 7.1% | 2.0% | 0.1% | 5.4% | 0.2% | +0.005 | +0.026 |
+| 0.10 | 3 | IID | 0.720 | 1.6% | 1.6% | 12.2% | 5.9% | 3.2% | 0.3% | 11.9% | — | +0.013 | 0 |
+| 0.25 | 1 | GE | 0.273 | 27.5% | 27.5% | 27.5% | 27.5% | 0.0% | 0.0% | 27.5% | 0.0% | +0.000 | +0.021 |
+| 0.25 | 1 | IID | 0.273 | 27.5% | 27.5% | 27.5% | 27.5% | 0.0% | 0.0% | 27.5% | — | +0.000 | 0 |
+| 0.25 | 2 | GE | 0.332 | 19.1% | 19.1% | 29.6% | 19.4% | 8.0% | 0.1% | 20.1% | 0.2% | +0.001 | +0.026 |
+| 0.25 | 2 | IID | 0.333 | 19.8% | 19.8% | 28.1% | 19.8% | 6.8% | 0.0% | 28.1% | — | +0.003 | 0 |
+| 0.25 | 3 | GE | 0.375 | 10.2% | 10.2% | 24.1% | 17.2% | 5.2% | 0.1% | 13.3% | 0.2% | +0.003 | +0.028 |
+| 0.25 | 3 | IID | 0.377 | 10.9% | 10.9% | 21.9% | 16.1% | 5.0% | 0.0% | 21.3% | — | +0.008 | 0 |
+
+- **Threshold to optimal.** 0.2–1.6% of span at h 0.1, but 10–28% at h 0.25.
+  - The h 0.25 gap is allocation between heterogeneous facts. With one send left and only the fast-switching fact
+    stale, OPT skips (Q: skip 4.10 vs send fact 2 3.40, at t 2, K 1). THR and MYO send it, because their score
+    ignores how long a fact stays fresh.
+  - Post-hoc check, labelled, with symmetric hazards h_2 = h (`step0c_p4_posthoc_h2x1.json`): THR-J is within
+    0.0–2.5% of OPT in all 12 cells, and MYO still loses 8–19% at K ≥ 2.
+- **Myopic to optimal.** 12–30% at K ≥ 2: MYO spends the budget at the first stale fact. At K 1 it equals THR.
+- **Lookahead.**
+  - One-step rollout over the tuned THR-J (ROLL1) is within 0.3% of OPT in every cell; ROLL2/3 are within 0.1%.
+  - Pure lookahead without a leaf value is poor at H 2 (up to 27.5%). At H 3 it is 0–8%.
+- **Anticipated future states.**
+  - Re-planning with the true belief but no future switches (OPT-noHaz) loses 0.2–28%. Anticipating switches
+    matters.
+  - Re-planning with i.i.d. future link transitions (OPT-iidLink) loses ≤ 0.3%. Anticipating bursts in the plan
+    is worth almost nothing once the current belief is exact.
+- **Privileged information (diagnostic).**
+  - Knowing the stale bits (OPT-K) adds ≤ 0.013 per fact-step.
+  - Also knowing F_t (OPT-KL) adds 0.021–0.034 per fact-step under GE.
+  - This is the same ordering as in PRef: the link part is larger than the knowledge part.
+
+### 7e. Expectations (§6e) and reading
+
+Expectations:
+- "Joint scoring matters little, except after a recent send": **partly supported.** Little for RF+B (≤ 0.007 J),
+  but up to 0.031 J for RF under R5b4.
+- "P(Bad) stays near the prior, except just after an informative receipt": **supported** for RF. RF+B keeps a small
+  skill (≈ 0.01) at all receipt ages.
+- "Fresh exact reports recover a large part of the link part at zero cost; d ≥ 4 and κ 1/16 recover little":
+  **supported**. Charged reports lose at every K, not only small K.
+- "THR-J within a few percent of OPT; MYO loses more at small K": **partly supported.**
+  - THR-J is within 2.5% only with symmetric facts (post-hoc). With the pre-declared asymmetric hazards it loses up
+    to 28%.
+  - MYO loses 12–30% at K ≥ 2 and equals THR at K 1.
+
+Reading (descriptive; no gate is re-tested):
+1. **Receiver knowledge.** In PRef under bursty loss, an exact Bayesian filter that reads the receiver's movement
+   (RF+B, causal) leaves essentially no receiver-knowledge headroom. A learned teammate model has nothing to
+   recover there.
+   - Headroom remained in 0b only under i.i.d. loss with movement noise. That case was not part of this subset.
+2. **Link knowledge.** The remaining value is the current state of a bursty forward link, and the sender's
+   posterior does not carry it (AUC 0.51–0.54).
+   - Only a fresh (≤ 1 step) and accurate (q ≤ 0.1) forward-link report recovers a useful part, 36–62% at zero
+     cost.
+   - At the declared report cost no setting pays off. The break-even cost is ≤ 1/30 of a fact packet.
+   - Reciprocity does not hold in this channel model, so the report must come from the receiver.
+3. **Planning.** The step-0 / 0b reference rules are threshold rules. In PRef-mini they are near-optimal for
+   symmetric facts.
+   - They lose up to 28% when facts differ in how long they stay fresh, because the score ignores that duration.
+   - A one-step rollout over the threshold rule recovers almost all of it.
+   - Burst anticipation in the planner is worth ≈ 0 once the belief is exact.
+   - So budget allocation across heterogeneous facts is a planning gap. It is separate from the knowledge question
+     and is not captured by the 0/0b gates.
