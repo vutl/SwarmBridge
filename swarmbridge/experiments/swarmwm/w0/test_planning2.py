@@ -29,9 +29,9 @@ def test_cluster_noisy_or():
     assert abs(rs[0] - .3) < 1e-9 and abs(rs[1] - .75) < 1e-9
 
 
-def stub(decisions, steps, delay=1):
+def stub(decisions, steps, delay=1, kind="objt"):
     pkt, bits = P1.decoded_packet(1, 5, np.array([0., 0.]), np.zeros(2), np.full(2, .04), 0.)
-    fc = SimpleNamespace(frame=0, rx=0, decisions=decisions, steps=steps, times=np.arange(steps) * .5,
+    fc = SimpleNamespace(frame=0, rx=0, kind=kind, decisions=decisions, steps=steps, times=np.arange(steps) * .5,
                          own=[[] for _ in range(steps)],
                          targets=[[(np.array([0., 0.]), np.full(2, .04), 1.0)] for _ in range(steps)],
                          cands=[[(pkt, bits, 1.0)] for _ in range(steps)])
@@ -74,3 +74,31 @@ def test_parse():
     assert c["mode"] == "roll" and c["kind"] == "cv" and c["h"] == 3 and abs(c["lam"] - 3e-4) < 1e-12
     assert P.parse("q3uc-T25")["thr"] == 25.0
     assert P.parse("beam-future_obs-H5-W2-L0")["w"] == 2
+
+
+def test_gospa_parts_counts_missed_false_and_duplicates():
+    v = np.ones(2)
+    xy = np.array([[0.0, 0.0], [10.0, 0.0]])
+    est = [(np.array([0.5, 0.0]), v), (np.array([0.6, 0.0]), v), (np.array([50.0, 0.0]), v)]
+    n, missed, false, loc, near = P.gospa_parts(est, xy)
+    assert (n, missed, false, near) == (2, 1, 2, 1)  # one match; duplicate (near GT 1) + far estimate are false
+    assert abs(loc - 0.5) < 1e-9
+    assert P.gospa_parts([], xy) == (2, 2, 0, 0.0, 0)
+
+
+def test_realised_delays_only_for_future_both(monkeypatch):
+    """causal kinds never call delay_actual; the privileged future_both diagnostic uses it for in-flight and new."""
+    calls = []
+    monkeypatch.setattr(P, "delay_actual", lambda *a: calls.append(a) or 2)
+    pkt, _ = P1.decoded_packet(2, 9, np.array([5., 0.]), np.zeros(2), np.full(2, .04), 0.)
+    for kind in ("objt", "cv", "future_obs"):
+        fc = stub(decisions=2, steps=4, kind=kind)
+        fc.frame = 1
+        P.Planner(fc, {}, [(0, pkt)], 0, 0.0).choose("roll")
+    assert calls == []
+    fc = stub(decisions=2, steps=4, kind="future_both")
+    fc.frame = 1
+    pl = P.Planner(fc, {}, [(0, pkt)], 0, 0.0)
+    assert all(due == 2 for _, q in pl.root for due, _ in q)
+    pl.choose("roll")
+    assert len(calls) > 1

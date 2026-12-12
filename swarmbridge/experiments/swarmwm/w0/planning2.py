@@ -98,6 +98,29 @@ def cluster(items):
     return [(c_[0], c_[1], 1.0 - c_[2]) for c_ in cl]
 
 
+def gospa_parts(estimates, xy, xy_all=None):
+    """standard GOSPA (p=1, c, alpha=2) of point estimates vs GT points xy:
+    (n_gt, missed, false, loc_sum, false_near). false_near = unmatched estimates within c of any GT in xy_all
+    (duplicates / displaced estimates of real objects); the rest are far from every object. Diagnostic only."""
+    m, n = len(estimates), len(xy)
+    xy_all = np.asarray(xy if xy_all is None else xy_all).reshape(-1, 2)
+    ep = np.array([p for p, _ in estimates]).reshape(-1, 2)
+    matched = np.zeros(m, bool)
+    loc = 0.0
+    if m and n:
+        d = np.minimum(np.linalg.norm(np.asarray(xy)[:, None] - ep[None], axis=-1), GOSPA_C)
+        ri, ci = linear_sum_assignment(d)
+        ok = d[ri, ci] < GOSPA_C
+        matched[ci[ok]] = True
+        loc = float(d[ri, ci][ok].sum())
+    k = int(matched.sum())
+    near = 0
+    if m - k and len(xy_all):
+        dn = np.linalg.norm(ep[~matched][:, None] - xy_all[None], axis=-1).min(1)
+        near = int((dn < GOSPA_C).sum())
+    return n, n - k, m - k, loc, near
+
+
 def risk(estimates, targets):
     """expected GOSPA-style set risk per target (normalised by c/2 * n_targets)."""
     n = len(targets)
@@ -219,15 +242,22 @@ class Planner:
     def __init__(self, fc, table, inflight, seed, lam, base_thr=9.21):
         """inflight: list of (sent_frame, packet) known to the scheduler (realised arrival NOT included)."""
         self.fc, self.seed, self.lam, self.base_thr = fc, seed, lam, base_thr
+        # future_both (privileged diagnostic only): the planner is given the realised delivery delays
+        self.priv_delay = fc.kind == "future_both"
         f = fc.frame
         self.root = []
         for s in range(K_SCEN):
             q = []
             for sent, pkt in inflight:
-                d = delay_scen(seed, sent, pkt[0], fc.rx, s, at_least=f - sent)
+                d = self.delay(sent, pkt[0], s, at_least=f - sent)
                 q.append((sent + d, pkt))
             self.root.append((dict(table), q))
         self.evals = 0
+
+    def delay(self, frame, sender, s, at_least=0):
+        if self.priv_delay:
+            return delay_actual(self.seed, frame, sender, self.fc.rx)
+        return delay_scen(self.seed, frame, sender, self.fc.rx, s, at_least)
 
     def priority(self, k, states, msg):
         tab, q = states[0]
@@ -255,7 +285,7 @@ class Planner:
             q = list(q)
             if action is not None:
                 pkt = action[0]
-                q.append((f + delay_scen(self.seed, f, pkt[0], self.fc.rx, s), pkt))
+                q.append((f + self.delay(f, pkt[0], s), pkt))
             tab, q = arrive(tab, q, f)
             new.append((tab, q))
             costs.append(risk(P1.fuse(self.fc.own[k], tab, t), self.fc.targets[k]))
@@ -393,8 +423,11 @@ def run(scene, arm, seed):
             table, q = arrive(table, q, f)
             pending = [(due, sent, pkt) for due, sent, pkt in pending if due > f]
             own = C2.own_set(scene, rx, f, "OBJT")
-            frames.append((rx, f, P1.fuse(own, table, scene.T[f])))
+            fused = P1.fuse(own, table, scene.T[f])
+            frames.append((rx, f, fused))
             diag["planner_s"].append(time.perf_counter() - t0)
+            # alignment diagnostic (not used by any policy): the planner's causal risk of the executed state
+            diag.setdefault("rhat", []).append(risk(fused, fc.targets[0]))
     return frames, diag
 
 
@@ -412,20 +445,29 @@ def scene_job(args):
         _STATS.clear()
         if arm == "O-OBJT":
             frames = [(rx, f, C2.own_set(scene, rx, f, "OBJT")) for rx in range(5) for f in range(C.NF)]
-            diag = dict(bits=0, actions=[], planner_s=[0.0], evals=0)
+            diag = dict(bits=0, actions=[], planner_s=[0.0], evals=0,
+                        rhat=[risk(est, Forecast(scene, f, 1, "objt", rx).targets[0]) for rx, f, est in frames])
         else:
             frames, diag = run(scene, arm, si)
         recs, counts = [], collections.Counter()
+        rgt, parts = [], []
         for rx, f, est in frames:
             ids, xy = gt[f]
             keep = np.array([int(g) not in bad for g in ids], bool)
+            # GT-scored GOSPA of the executed receiver set (diagnostic only; same formula, GT targets with r = 1)
+            rgt.append(risk(est, [(x, None, 1.0) for x in xy[keep]]))
             grp = groups[(rx, f)]
+            reach = np.asarray(grp) <= 4                    # GT the fleet has causally seen (G1-G4)
+            parts.append(gospa_parts(est, xy[keep][reach], xy[keep]))
             counts.update(map(int, grp))
             for score, k, err in C2.greedy_eval(est, xy[keep]):
                 recs.append((score, int(k >= 0), int(grp[k]) if k >= 0 else 0, err))
         results[arm] = dict(recs=np.asarray(recs).reshape(-1, 4), n_gt=dict(counts), bits=diag["bits"],
                             rx_time=5 * (T[-1] - T[0]), frames=5 * C.NF, n_pkts=len(diag["actions"]),
                             id_collisions=0, disc=np.empty((0, 2)), reacq=np.empty((0, 2)))
+        diag["rgt"] = rgt
+        diag["gospa_reach"] = parts                         # per frame: n_gt(G1-4), missed, false, loc_sum, false_near
+        diag["frames_rx_f"] = [[int(rx), int(f)] for rx, f, _ in frames]
         diag.update(ties=_STATS["ties"], decisions=_STATS["decisions"], compared=_STATS["compared"],
                     agree_roll=_STATS["agree_roll"], agree_greedy=_STATS["agree_greedy"],
                     planner_ms_mean=1000 * float(np.mean(diag["planner_s"])),
