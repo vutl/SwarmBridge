@@ -375,6 +375,13 @@ Learning curves at 40M (R1 panel is the D1 comparison):
   question: does the comm arm overtake nocomm once its curve flattens?
 - The pre-registered D1 result stays the 40M one (§2c; files in `results/archive_disc_40M/`). The 80M result is
   reported separately and labelled post-hoc.
+- **Stop rule** (set by the coordinator on 09/12 about 23:00, before any 80M result existed; written here on 12/12,
+  after the runs had finished):
+  - No extension past 80M.
+  - If a comm arm is ahead of nocomm at 80M, it is reported only as "budget-dependent, post-hoc". It does not
+    change the D1 decision, and confirming it would need a new pre-registered run.
+  - The retention runs (checkpoints kept) come back only if a pre-declared budget gives ΔV > 0 with a CI excluding
+    0.
 
 ### 2e. Post-hoc 80M continuation
 
@@ -390,8 +397,50 @@ All 12 runs finished at 80M by 06:23 KST on 10/12. The completion script
 | Learned comm | 4.928 | +0.200 [−0.635, +1.036] |
 | REF-C | 5.043 | +0.315 [−0.656, +1.286] |
 
-Both communication arms had higher mean return than no-comm at 80M. All three intervals include zero.
-The pre-registered 40M D1 outcome remains insufficient evidence. The exploratory extension stopped at 80M.
+Cross-check with `analyse_a11.py` (same 500 held-out episodes; `a11_disc_summary.json` now holds the 80M analysis):
+the numbers above are reproduced.
+
+| Quantity at 80M | Value |
+|---|---|
+| nocomm per seed | 4.28 / 4.83 / 5.07 (Welch interval of the mean [3.71, 5.74]) |
+| ratio ΔV / (J_R1 − J_rand), obsshare | **0.047** [boot −0.03, +0.14] |
+| ratio, learned | 0.043 [boot −0.05, +0.14] |
+| REF-C − obsshare R1 | +0.09 [−0.27, +0.45] |
+| Last-25% change of curve (40M → 80M runs) | nocomm +0.10, obsshare +0.38, learned +0.69, REF-C +0.61 |
+| Link cut (R1 policies evaluated in R0) | obsshare 1.35, learned 1.25 |
+| TR-ideal zero-shot under loss, obsshare R3 / R5b4 / R5b1 | 4.81 / 4.52 / 4.88 (R1: 4.95) |
+
+Reading (post-hoc, budget-dependent):
+- Both comm arms and REF-C have a higher mean return than nocomm at 80M. All three intervals include 0.
+- Even the point estimates are small: about 5% of the R1-vs-random range. That is below the D1 threshold of 0.10,
+  so even with a tight CI this would be outcome (a), not a pass.
+- The comm and REF-C curves are still rising at 80M. By the stop rule there is no further extension.
+- The pre-registered D1 outcome **remains insufficient evidence**. The 80M ranking is **budget-dependent,
+  post-hoc**.
+
+**Learned − nocomm: −0.91 at 40M, +0.20 at 80M (diagnostic, requested by the coordinator).**
+- Settings: all arms use the same PPO settings (lr 7e-4, entropy 0.01, clip 0.2, 4 epochs, 1 minibatch). There
+  are no per-method learning-rate or entropy differences.
+- Input noise at initialisation: measured at init on 8 Discovery episodes (seed 0; no training). The share of the
+  variance of the encoder pre-activation that comes from teammate slots is:
+
+  | Method | Encoder input dimension | Share from teammate slots |
+  |---|---|---|
+  | nocomm | 29 | 0 |
+  | REF-C | 105 | 0.57 |
+  | obsshare | 113 | 0.64 |
+  | learned | 349 | **0.97** |
+
+  - The learned arm's 304 message bits are ±1 (sign of a random projection of an untrained GRU state). At
+    initialisation they carry no task information.
+  - They make up 97% of the encoder input signal. Default initialisation also shrinks each own-observation
+    weight about 3.5× relative to nocomm (1/√349 vs 1/√29).
+- So the 40M deficit fits a slow start caused by a large, initially uninformative message input. It does not fit
+  "messages hurt": at 80M the learned arm is level with obsshare (4.93 vs 4.95) and still rising.
+- The policies do rely on messages (link cut → 1.25–1.35, about a quarter of nocomm), but they have not converted
+  that reliance into a measurable gain within the budget.
+- A future screen should normalise or zero-initialise the message slots (or warm-start from nocomm) before
+  comparing budgets. This is a design note for a new pre-registered run, not a re-analysis.
 
 ## 3. Limitations
 
@@ -416,6 +465,79 @@ The pre-registered 40M D1 outcome remains insufficient evidence. The exploratory
   behaviour of a running method.
 - Discovery-lite at 80M (§2e) is post-hoc: its budget was chosen after seeing the 40M result.
 
+## 4. Recommendation and proposed next A-D step
+
+What A1-0 and A1-1 together show (model-free IPPO-GRU, our environments):
+- Static prey: strong comm dependency, but information never goes stale, so the link barely matters.
+- Moving prey: the dependency is smaller and mostly about freshness. Loss costs 50–70% of ΔV at p 0.5, but knowing
+  the true link state recovers none of it (±0.005 J). The rules give D2-narrow and GO not met.
+- Discovery-lite: comm dependency is not detectable at 40M (insufficient evidence). The 80M result is post-hoc,
+  small (ratio 0.05) and budget-dependent. Model-free learners with large message inputs start slowly.
+- None of these tasks requires an agent to reason about **what a teammate knows**. In all three, the value of a
+  message does not depend on the receiver's information state, so a link-aware or knowledge-aware mechanism has
+  nothing to act on. This is a property of these benchmarks. It is not evidence against a learned multi-agent world
+  model.
+
+Recommendation:
+- Stop comm-vs-nocomm screens on these tasks. Keep PP static as the positive control.
+- Do not run the Discovery retention set unless a new pre-registered budget passes D1.
+
+**Proposed A1-2: "PRef", perishable private reference with lossy links. First step toward a learned teammate model
+plus imagination.** Not started. To be pre-registered after review; no long job before approval.
+
+Task (ours, grid, CPU):
+- 7×7 grid, N = 3 agents, 40 steps.
+- Each agent has a goal cell that only one teammate observes, as in MPE `simple_reference`, but discrete. Goals
+  switch with hazard h per step, so facts perish.
+- An agent is rewarded for time spent on its current goal.
+- Agents see each other's positions (lag 0). They do not see each other's goals.
+- Channel as A1: GE links with receipt bitmaps and the same header accounting.
+- **Binding send budget**: K sends per agent per episode (or a per-send cost), so "send always" is not available.
+- A send is worth something only if the receiver does **not** already know the fact. To spend the budget well,
+  the sender has to estimate the receiver's information state. It has three sources:
+  - (i) link prior and GE state;
+  - (ii) delayed receipts;
+  - (iii) the receiver's **behaviour**: is it heading to the old or the new goal?
+  - Source (iii) is the multi-agent part: knowledge inferred from another agent's actions.
+
+Step 0, headroom gate (no learning; scripted receivers that go to their believed goal):
+- Compare send rules:
+  - send-on-change;
+  - send-on-change + resend after T steps without a receipt;
+  - receipts + GE HMM filter, with a threshold send;
+  - **REF-K**: oracle of the receiver's true knowledge state, privileged;
+  - REF-C: no channel limits.
+- Choose the operating point (K, h, loss) on pilot episode blocks.
+- G0: REF-K − best causal rule ≥ 0.2 × (REF-C − no-comm), with the CI excluding 0, on 5 fresh confirmatory blocks
+  of 2,000 episodes.
+- If no operating point passes, stop the task (a task-specific result). Estimated cost: minutes.
+
+Step 1, learned teammate model (offline, supervised):
+- A small GRU (about 50k parameters) predicts P(receiver knows my latest fact) and the receiver's next 5 positions
+  from the sender's own history: sends, receipts, the receiver's observed track. Trained on logged scripted
+  episodes.
+- G1: log-loss of the knowledge prediction below the receipts + HMM filter, CI excluding 0. Otherwise the learned
+  model adds nothing beyond the filter (D2-style).
+- Pre-declared **negative control**: with the receiver's behaviour hidden and i.i.d. loss, the model must not
+  beat the filter.
+- Cost: under 1 CPU-hour.
+
+Step 2, imagination:
+- The sender evaluates send / no-send by short imagined rollouts (H = 5–10) of the receiver, using the learned
+  model, and spends the budget where the imagined gain is largest.
+- G2: it recovers ≥ 50% of the REF-K − best-rule gap and beats the filter-based planner (CI excluding 0).
+- Cost: a few CPU-hours.
+
+Step 3 (only if G0–G2 pass): learned receivers and senders (IPPO), with the teammate model as an auxiliary head,
+and the zero-initialised message slots of §2e.
+
+Prior art to check before pre-registration:
+- ToM2C (Wang et al., ICLR 2022): theory-of-mind targets for whom to talk to;
+- I2C (Ding et al., NeurIPS 2020): inferring whether communication is needed;
+- the A-P branch ISWM work (receiver-knowledge oracles on UAV3D).
+- The intended difference: inference of knowledge state under lossy links and receipts, plus imagined rollouts of
+  the teammate.
+
 ## 5. Files
 
 - Code (`swarmbridge/experiments/swarmwm/a1/`):
@@ -427,13 +549,16 @@ The pre-registered 40M D1 outcome remains insufficient evidence. The exploratory
   - All 33 tests pass.
 - Results (`runs/swarmwm/a1/`):
   - `a11_mp10_*`, `a11_mp05_*`: summary.json, table.csv, curves.png, pilot_curves.png.
-  - `a11_disc_*`: the latest analysis. 40M copies are `a11_disc_curves_40M.png` and `results/archive_disc_40M/`
-    (pre-registered D1). Pilot snapshots are `results/archive_discpilot_{5M,20M}/` and
-    `results/a11_discpilot_40M_summary.json`.
+  - Discovery-lite outputs:
+    - `a11_disc_{summary.json, table.csv, curves.png}`: the 80M analysis by `analyse_a11.py`.
+    - `a11_disc_80M_{summary.json, curves.png}`: the 80M completion script `scripts/finish_disc_80m.py`.
+    - 40M (pre-registered D1): `a11_disc_curves_40M.png` and `results/archive_disc_40M/`.
+    - Pilot snapshots: `results/archive_discpilot_{5M,20M}/`, `results/a11_discpilot_40M_summary.json`.
   - `results/posthoc_stress_mp10.json`, `results/posthoc_stress_mp05.json`.
   - `results/*.json`, `*_curve.csv`; `logs/` (per run, `launcher_queue.log`, `no_throttle.log`); `queue.txt`.
-- Checkpoints: `runs/swarmwm/a1/ckpt/*.pt` (git-ignored). Each Discovery D1 checkpoint advances from 40M to 80M
-  as its run progresses.
+- Checkpoints: `runs/swarmwm/a1/ckpt/*.pt` (git-ignored). The Discovery D1 checkpoints hold the 80M weights; the
+  40M weights were not kept, but their evaluations are in `results/archive_disc_40M/`. The partial retention
+  checkpoints (disc_{learned,obsshare}_{R3,R5b4}_s0, disc_learned_R5b1_s0) are kept.
 - Reproduce: write the matrices into `runs/swarmwm/a1/queue.txt` (`matrix mp_screen10 4000000`, …), run
   `launch_queue.py` hidden via `runs/swarmwm/scripts/launch_hidden.ps1`, then
   `analyse_a11.py --tag mp10 --pilot mppilot10 --p-move 1.0` (and similarly mp05 / disc).
