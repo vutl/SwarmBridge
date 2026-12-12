@@ -344,6 +344,26 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**12–13/12: ISWM planner v2 + A1-2 PRef 0b/0c** (`phases/2026-12-07_swarmwm/iswm-planner-v2.md`,
+`a1-2-pref-design.md` §4–§7). Train scenes only; val after the design is locked; test untouched.
+- **Planner v2** (4523abf1, be048654, after review of 290c75e8):
+  - causal in-flight belief, expected GOSPA set risk with existence, executed-content step 0, rollout without
+    pruning, and same-uplink baselines q3u / q3uc;
+  - H3 = H5 = H10 identity is gone (0/12); exhaustive agreement is roll 84.7%, greedy 89.7%;
+  - matched rate on 12 scenes: planners beat q3u by +0.001 to +0.0016 AP at 0.10–0.15 kbit/s; roll = greedy;
+    H5 / H10 are slightly worse; `future_both` (realised delays) +0.0006;
+  - the planner risk is misaligned with AP / G4 across arms (Spearman +0.41 / +0.36), driven by far-false
+    dead-reckoned estimates;
+  - the hypothesis is message drift beyond the planning window (MEM_S 5 s vs a ~2.5 s window).
+- **PRef 0b:** G0 and G0-L FAIL (13.1% / 19.4% of ΔV).
+- **PRef 0c:**
+  - the product-score bias was real for RF (+0.031 J max);
+  - the sender's link posterior is uninformative (AUC 0.506 / 0.539);
+  - with RF+B, the knowledge headroom is ≤ 0.4% of ΔV, and the link part is 6–17%;
+  - a direct link report is useful only at zero cost (always-on reports, κ = 1/16 → 0/9 useful);
+  - in exact DP on PRef-mini, threshold rules lose 10–28% under asymmetric hazards, and a one-step rollout is
+    within 0.3% of the optimum.
+
 **7/12: SwarmWM sprint kickoff** (`phases/2026-12-07_swarmwm/README.md`). The new direction is a receiver-centric world
 model for multi-UAV cooperative perception under the link-adapted channel.
 - The proposal was checked against the repository:

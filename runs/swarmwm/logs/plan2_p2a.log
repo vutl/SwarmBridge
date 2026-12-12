@@ -1,0 +1,284 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0252 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0252 q3u-T0 bits=9120 ms=37 ties=0
+FINISHED scene_0269 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0252 q3u-T9.21 bits=1632 ms=37 ties=0
+FINISHED scene_0252 q3u-T25 bits=1536 ms=32 ties=0
+FINISHED scene_0269 q3u-T0 bits=9120 ms=86 ties=0
+FINISHED scene_0252 q3u-T100 bits=1344 ms=33 ties=0
+FINISHED scene_0000 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0252 q3uc-T9.21 bits=864 ms=31 ties=0
+FINISHED scene_0252 q3uc-T25 bits=864 ms=32 ties=0
+FINISHED scene_0269 q3u-T9.21 bits=4416 ms=85 ties=0
+FINISHED scene_0018 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0269 q3u-T25 bits=2784 ms=80 ties=0
+FINISHED scene_0000 q3u-T0 bits=9120 ms=158 ties=0
+FINISHED scene_0252 greedy-objt-L0 bits=8352 ms=123 ties=4
+FINISHED scene_0036 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0269 q3u-T100 bits=1248 ms=82 ties=0
+FINISHED scene_0252 greedy-objt-L0.0003 bits=3264 ms=75 ties=0
+FINISHED scene_0252 greedy-objt-L0.001 bits=480 ms=48 ties=0
+FINISHED scene_0269 q3uc-T9.21 bits=3456 ms=80 ties=0
+FINISHED scene_0000 q3u-T9.21 bits=6048 ms=158 ties=0
+FINISHED scene_0269 q3uc-T25 bits=2112 ms=78 ties=0
+FINISHED scene_0018 q3u-T0 bits=9120 ms=339 ties=0
+FINISHED scene_0000 q3u-T25 bits=3936 ms=157 ties=0
+FINISHED scene_0269 greedy-objt-L0 bits=8736 ms=190 ties=1
+FINISHED scene_0000 q3u-T100 bits=1440 ms=158 ties=0
+FINISHED scene_0036 q3u-T0 bits=9120 ms=469 ties=0
+FINISHED scene_0252 roll-objt-H3-L0 bits=7488 ms=403 ties=3
+FINISHED scene_0269 greedy-objt-L0.0003 bits=2208 ms=133 ties=0
+FINISHED scene_0018 q3u-T9.21 bits=7968 ms=337 ties=0
+FINISHED scene_0000 q3uc-T9.21 bits=5280 ms=152 ties=0
+FINISHED scene_0269 greedy-objt-L0.001 bits=96 ms=88 ties=0
+FINISHED scene_0000 q3uc-T25 bits=3456 ms=151 ties=0
+FINISHED scene_0018 q3u-T25 bits=6144 ms=338 ties=0
+FINISHED scene_0036 q3u-T9.21 bits=8352 ms=482 ties=0
+FINISHED scene_0252 roll-objt-H5-L0 bits=5760 ms=448 ties=5
+FINISHED scene_0000 greedy-objt-L0 bits=8256 ms=329 ties=0
+FINISHED scene_0018 q3u-T100 bits=2400 ms=317 ties=0
+FINISHED scene_0269 roll-objt-H3-L0 bits=7392 ms=651 ties=1
+FINISHED scene_0000 greedy-objt-L0.0003 bits=480 ms=185 ties=0
+FINISHED scene_0036 q3u-T25 bits=5856 ms=459 ties=0
+FINISHED scene_0252 roll-objt-H10-L0 bits=4800 ms=448 ties=3
+FINISHED scene_0000 greedy-objt-L0.001 bits=0 ms=168 ties=0
+FINISHED scene_0018 q3uc-T9.21 bits=7872 ms=326 ties=0
+FINISHED scene_0252 roll-objt-H3-L0.0003 bits=3456 ms=245 ties=0
+FINISHED scene_0252 roll-objt-H3-L0.001 bits=1056 ms=173 ties=0
+FINISHED scene_0036 q3u-T100 bits=2400 ms=466 ties=0
+FINISHED scene_0018 q3uc-T25 bits=5664 ms=328 ties=0
+FINISHED scene_0269 roll-objt-H5-L0 bits=5280 ms=803 ties=1
+FINISHED scene_0252 roll-cv-H3-L0 bits=4320 ms=249 ties=4
+FINISHED scene_0036 q3uc-T9.21 bits=8256 ms=458 ties=0
+FINISHED scene_0252 roll-future_obs-H3-L0 bits=3552 ms=323 ties=11
+FINISHED scene_0018 greedy-objt-L0 bits=9024 ms=685 ties=4
+FINISHED scene_0252 roll-future_both-H3-L0 bits=3552 ms=317 ties=11
+FINISHED scene_0036 q3uc-T25 bits=5280 ms=445 ties=0
+FINISHED scene_0018 greedy-objt-L0.0003 bits=0 ms=351 ties=0
+FINISHED scene_0000 roll-objt-H3-L0 bits=7872 ms=1485 ties=0
+FINISHED scene_0252 beam-objt-H3-W2-L0 bits=6528 ms=265 ties=0
+FINISHED scene_0269 roll-objt-H10-L0 bits=5088 ms=981 ties=1
+FINISHED scene_0018 greedy-objt-L0.001 bits=0 ms=359 ties=0
+FINISHED scene_0269 roll-objt-H3-L0.0003 bits=2304 ms=422 ties=0
+FINISHED scene_0036 greedy-objt-L0 bits=8832 ms=801 ties=0
+FINISHED scene_0269 roll-objt-H3-L0.001 bits=960 ms=313 ties=0
+FINISHED scene_0252 beam-objt-H3-W8-L0 bits=8064 ms=818 ties=0
+scene 1/12 421s
+FINISHED scene_0287 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0287 q3u-T0 bits=9120 ms=60 ties=0
+FINISHED scene_0287 q3u-T9.21 bits=2976 ms=62 ties=0
+FINISHED scene_0287 q3u-T25 bits=1344 ms=60 ties=0
+FINISHED scene_0036 greedy-objt-L0.0003 bits=0 ms=502 ties=0
+FINISHED scene_0287 q3u-T100 bits=576 ms=56 ties=0
+FINISHED scene_0287 q3uc-T9.21 bits=2784 ms=56 ties=0
+FINISHED scene_0287 q3uc-T25 bits=1248 ms=54 ties=0
+FINISHED scene_0269 roll-cv-H3-L0 bits=4608 ms=462 ties=0
+FINISHED scene_0287 greedy-objt-L0 bits=8544 ms=133 ties=2
+FINISHED scene_0287 greedy-objt-L0.0003 bits=3456 ms=107 ties=0
+FINISHED scene_0287 greedy-objt-L0.001 bits=480 ms=75 ties=0
+FINISHED scene_0036 greedy-objt-L0.001 bits=0 ms=473 ties=0
+FINISHED scene_0269 roll-future_obs-H3-L0 bits=5088 ms=699 ties=1
+FINISHED scene_0287 roll-objt-H3-L0 bits=6336 ms=553 ties=2
+FINISHED scene_0000 roll-objt-H5-L0 bits=6528 ms=2187 ties=0
+FINISHED scene_0269 roll-future_both-H3-L0 bits=5088 ms=728 ties=1
+FINISHED scene_0287 roll-objt-H5-L0 bits=4992 ms=761 ties=1
+FINISHED scene_0269 beam-objt-H3-W2-L0 bits=8352 ms=493 ties=0
+FINISHED scene_0018 roll-objt-H3-L0 bits=8928 ms=3184 ties=2
+FINISHED scene_0287 roll-objt-H10-L0 bits=4896 ms=833 ties=1
+FINISHED scene_0287 roll-objt-H3-L0.0003 bits=1920 ms=472 ties=0
+FINISHED scene_0269 beam-objt-H3-W8-L0 bits=8544 ms=1369 ties=0
+scene 2/12 796s
+FINISHED scene_0287 roll-objt-H3-L0.001 bits=864 ms=383 ties=0
+FINISHED scene_0504 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0504 q3u-T0 bits=9120 ms=144 ties=0
+FINISHED scene_0504 q3u-T9.21 bits=5472 ms=144 ties=0
+FINISHED scene_0287 roll-cv-H3-L0 bits=2976 ms=484 ties=1
+FINISHED scene_0504 q3u-T25 bits=3456 ms=145 ties=0
+FINISHED scene_0504 q3u-T100 bits=1056 ms=142 ties=0
+FINISHED scene_0000 roll-objt-H10-L0 bits=5088 ms=3229 ties=0
+FINISHED scene_0504 q3uc-T9.21 bits=3936 ms=139 ties=0
+FINISHED scene_0504 q3uc-T25 bits=2304 ms=142 ties=0
+FINISHED scene_0504 greedy-objt-L0 bits=8448 ms=256 ties=2
+FINISHED scene_0287 roll-future_obs-H3-L0 bits=4320 ms=801 ties=4
+FINISHED scene_0504 greedy-objt-L0.0003 bits=2112 ms=188 ties=0
+FINISHED scene_0504 greedy-objt-L0.001 bits=0 ms=153 ties=0
+FINISHED scene_0036 roll-objt-H3-L0 bits=8736 ms=4623 ties=0
+FINISHED scene_0000 roll-objt-H3-L0.0003 bits=1536 ms=1154 ties=0
+FINISHED scene_0287 roll-future_both-H3-L0 bits=4320 ms=779 ties=4
+FINISHED scene_0504 roll-objt-H3-L0 bits=5088 ms=769 ties=3
+FINISHED scene_0287 beam-objt-H3-W2-L0 bits=7200 ms=571 ties=0
+FINISHED scene_0000 roll-objt-H3-L0.001 bits=960 ms=891 ties=0
+FINISHED scene_0504 roll-objt-H5-L0 bits=3456 ms=933 ties=3
+FINISHED scene_0287 beam-objt-H3-W8-L0 bits=7680 ms=1295 ties=0
+scene 3/12 1190s
+FINISHED scene_0520 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0000 roll-cv-H3-L0 bits=5376 ms=1439 ties=0
+FINISHED scene_0504 roll-objt-H10-L0 bits=3456 ms=983 ties=3
+FINISHED scene_0520 q3u-T0 bits=9120 ms=259 ties=0
+FINISHED scene_0520 q3u-T9.21 bits=7296 ms=266 ties=0
+FINISHED scene_0504 roll-objt-H3-L0.0003 bits=1248 ms=515 ties=0
+FINISHED scene_0520 q3u-T25 bits=4320 ms=265 ties=0
+FINISHED scene_0520 q3u-T100 bits=768 ms=260 ties=0
+FINISHED scene_0504 roll-objt-H3-L0.001 bits=672 ms=453 ties=0
+FINISHED scene_0018 roll-objt-H5-L0 bits=8640 ms=6387 ties=2
+FINISHED scene_0520 q3uc-T9.21 bits=5568 ms=252 ties=0
+FINISHED scene_0504 roll-cv-H3-L0 bits=1920 ms=479 ties=2
+FINISHED scene_0520 q3uc-T25 bits=2976 ms=245 ties=0
+FINISHED scene_0520 greedy-objt-L0 bits=8736 ms=455 ties=0
+FINISHED scene_0000 roll-future_obs-H3-L0 bits=5472 ms=2088 ties=0
+FINISHED scene_0520 greedy-objt-L0.0003 bits=480 ms=316 ties=0
+FINISHED scene_0504 roll-future_obs-H3-L0 bits=3360 ms=1007 ties=2
+FINISHED scene_0520 greedy-objt-L0.001 bits=0 ms=292 ties=0
+FINISHED scene_0504 roll-future_both-H3-L0 bits=3360 ms=1017 ties=2
+FINISHED scene_0520 roll-objt-H3-L0 bits=6240 ms=1563 ties=1
+FINISHED scene_0504 beam-objt-H3-W2-L0 bits=8160 ms=637 ties=0
+FINISHED scene_0000 roll-future_both-H3-L0 bits=5472 ms=2148 ties=0
+FINISHED scene_0504 beam-objt-H3-W8-L0 bits=7584 ms=1083 ties=0
+scene 4/12 1747s
+FINISHED scene_0000 beam-objt-H3-W2-L0 bits=7872 ms=992 ties=0
+FINISHED scene_0538 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0036 roll-objt-H5-L0 bits=8544 ms=8113 ties=0
+FINISHED scene_0538 q3u-T0 bits=9120 ms=172 ties=0
+FINISHED scene_0520 roll-objt-H5-L0 bits=4416 ms=1635 ties=1
+FINISHED scene_0538 q3u-T9.21 bits=5760 ms=172 ties=0
+FINISHED scene_0538 q3u-T25 bits=4032 ms=174 ties=0
+FINISHED scene_0538 q3u-T100 bits=1536 ms=174 ties=0
+FINISHED scene_0538 q3uc-T9.21 bits=4320 ms=176 ties=0
+FINISHED scene_0538 q3uc-T25 bits=3264 ms=171 ties=0
+FINISHED scene_0018 roll-objt-H10-L0 bits=5856 ms=5768 ties=1
+FINISHED scene_0538 greedy-objt-L0 bits=8544 ms=355 ties=1
+FINISHED scene_0538 greedy-objt-L0.0003 bits=576 ms=202 ties=0
+FINISHED scene_0538 greedy-objt-L0.001 bits=0 ms=179 ties=0
+FINISHED scene_0000 beam-objt-H3-W8-L0 bits=7968 ms=2163 ties=0
+scene 5/12 1964s
+FINISHED scene_0520 roll-objt-H10-L0 bits=4032 ms=1947 ties=1
+FINISHED scene_0756 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0756 q3u-T0 bits=9120 ms=428 ties=0
+FINISHED scene_0018 roll-objt-H3-L0.0003 bits=1344 ms=1490 ties=0
+FINISHED scene_0756 q3u-T9.21 bits=9120 ms=396 ties=0
+FINISHED scene_0520 roll-objt-H3-L0.0003 bits=1248 ms=889 ties=0
+FINISHED scene_0538 roll-objt-H3-L0 bits=6816 ms=1545 ties=1
+FINISHED scene_0756 q3u-T25 bits=6144 ms=388 ties=0
+FINISHED scene_0756 q3u-T100 bits=2976 ms=428 ties=0
+FINISHED scene_0520 roll-objt-H3-L0.001 bits=864 ms=814 ties=0
+FINISHED scene_0018 roll-objt-H3-L0.001 bits=1248 ms=1452 ties=0
+FINISHED scene_0756 q3uc-T9.21 bits=8352 ms=408 ties=0
+FINISHED scene_0756 q3uc-T25 bits=5472 ms=449 ties=0
+FINISHED scene_0520 roll-cv-H3-L0 bits=3264 ms=985 ties=1
+FINISHED scene_0538 roll-objt-H5-L0 bits=5568 ms=2358 ties=1
+FINISHED scene_0756 greedy-objt-L0 bits=8928 ms=1196 ties=0
+FINISHED scene_0756 greedy-objt-L0.0003 bits=0 ms=575 ties=0
+FINISHED scene_0520 roll-future_obs-H3-L0 bits=4608 ms=2165 ties=1
+FINISHED scene_0756 greedy-objt-L0.001 bits=0 ms=581 ties=0
+FINISHED scene_0018 roll-cv-H3-L0 bits=6624 ms=3273 ties=3
+FINISHED scene_0538 roll-objt-H10-L0 bits=5280 ms=3250 ties=1
+FINISHED scene_0520 roll-future_both-H3-L0 bits=4608 ms=2175 ties=1
+FINISHED scene_0538 roll-objt-H3-L0.0003 bits=2208 ms=1202 ties=0
+FINISHED scene_0520 beam-objt-H3-W2-L0 bits=8160 ms=1329 ties=0
+FINISHED scene_0538 roll-objt-H3-L0.001 bits=1056 ms=980 ties=0
+FINISHED scene_0036 roll-objt-H10-L0 bits=7008 ms=11226 ties=0
+FINISHED scene_0538 roll-cv-H3-L0 bits=3936 ms=1457 ties=1
+FINISHED scene_0018 roll-future_obs-H3-L0 bits=7392 ms=5029 ties=2
+FINISHED scene_0520 beam-objt-H3-W8-L0 bits=8448 ms=2755 ties=0
+scene 6/12 3106s
+FINISHED scene_0756 roll-objt-H3-L0 bits=8928 ms=6620 ties=0
+FINISHED scene_0772 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0036 roll-objt-H3-L0.0003 bits=1728 ms=3364 ties=0
+FINISHED scene_0538 roll-future_obs-H3-L0 bits=4800 ms=2122 ties=1
+FINISHED scene_0772 q3u-T0 bits=9120 ms=1273 ties=0
+FINISHED scene_0772 q3u-T9.21 bits=9120 ms=1270 ties=0
+FINISHED scene_0538 roll-future_both-H3-L0 bits=4800 ms=2085 ties=1
+FINISHED scene_0018 roll-future_both-H3-L0 bits=7392 ms=5153 ties=2
+FINISHED scene_0036 roll-objt-H3-L0.001 bits=1728 ms=3344 ties=0
+FINISHED scene_0772 q3u-T25 bits=8448 ms=1265 ties=0
+FINISHED scene_0538 beam-objt-H3-W2-L0 bits=7680 ms=1427 ties=0
+FINISHED scene_0772 q3u-T100 bits=2496 ms=1254 ties=0
+FINISHED scene_0772 q3uc-T9.21 bits=9024 ms=1207 ties=0
+FINISHED scene_0018 beam-objt-H3-W2-L0 bits=8928 ms=3020 ties=0
+FINISHED scene_0772 q3uc-T25 bits=6912 ms=1205 ties=0
+FINISHED scene_0538 beam-objt-H3-W8-L0 bits=8352 ms=3614 ties=0
+scene 7/12 3952s
+FINISHED scene_0036 roll-cv-H3-L0 bits=6528 ms=4324 ties=1
+FINISHED scene_0789 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0789 q3u-T0 bits=9120 ms=1221 ties=0
+FINISHED scene_0772 greedy-objt-L0 bits=8928 ms=2296 ties=0
+FINISHED scene_0756 roll-objt-H5-L0 bits=8736 ms=10487 ties=0
+FINISHED scene_0789 q3u-T9.21 bits=9120 ms=1220 ties=0
+FINISHED scene_0772 greedy-objt-L0.0003 bits=0 ms=1358 ties=0
+FINISHED scene_0789 q3u-T25 bits=7584 ms=1211 ties=0
+FINISHED scene_0772 greedy-objt-L0.001 bits=0 ms=1348 ties=0
+FINISHED scene_0018 beam-objt-H3-W8-L0 bits=8928 ms=6274 ties=0
+scene 8/12 4474s
+FINISHED scene_0789 q3u-T100 bits=1440 ms=1202 ties=0
+FINISHED scene_0036 roll-future_obs-H3-L0 bits=7200 ms=5949 ties=1
+FINISHED scene_0789 q3uc-T9.21 bits=9120 ms=1089 ties=0
+FINISHED scene_0789 q3uc-T25 bits=5952 ms=1081 ties=0
+FINISHED scene_0789 greedy-objt-L0 bits=8640 ms=2119 ties=0
+FINISHED scene_0789 greedy-objt-L0.0003 bits=0 ms=1213 ties=0
+FINISHED scene_0036 roll-future_both-H3-L0 bits=7200 ms=5583 ties=1
+FINISHED scene_0789 greedy-objt-L0.001 bits=0 ms=1177 ties=0
+FINISHED scene_0036 beam-objt-H3-W2-L0 bits=8640 ms=2926 ties=0
+FINISHED scene_0772 roll-objt-H3-L0 bits=9024 ms=10204 ties=0
+FINISHED scene_0756 roll-objt-H10-L0 bits=8448 ms=14793 ties=0
+FINISHED scene_0756 roll-objt-H3-L0.0003 bits=1440 ms=2304 ties=0
+FINISHED scene_0036 beam-objt-H3-W8-L0 bits=8832 ms=6331 ties=0
+scene 9/12 6077s
+FINISHED scene_0756 roll-objt-H3-L0.001 bits=1440 ms=2540 ties=0
+FINISHED scene_0789 roll-objt-H3-L0 bits=8832 ms=9950 ties=0
+FINISHED scene_0756 roll-cv-H3-L0 bits=6336 ms=4246 ties=2
+FINISHED scene_0772 roll-objt-H5-L0 bits=8544 ms=14160 ties=0
+FINISHED scene_0756 roll-future_obs-H3-L0 bits=7296 ms=5123 ties=0
+FINISHED scene_0756 roll-future_both-H3-L0 bits=7296 ms=4649 ties=0
+FINISHED scene_0789 roll-objt-H5-L0 bits=8640 ms=14112 ties=0
+FINISHED scene_0756 beam-objt-H3-W2-L0 bits=8160 ms=2491 ties=0
+FINISHED scene_0756 beam-objt-H3-W8-L0 bits=8736 ms=5896 ties=0
+scene 10/12 8402s
+FINISHED scene_0772 roll-objt-H10-L0 bits=8544 ms=17868 ties=0
+FINISHED scene_0772 roll-objt-H3-L0.0003 bits=768 ms=3587 ties=0
+FINISHED scene_0772 roll-objt-H3-L0.001 bits=768 ms=4208 ties=0
+FINISHED scene_0789 roll-objt-H10-L0 bits=8160 ms=21166 ties=0
+FINISHED scene_0789 roll-objt-H3-L0.0003 bits=1152 ms=5370 ties=0
+FINISHED scene_0772 roll-cv-H3-L0 bits=7296 ms=8176 ties=0
+FINISHED scene_0789 roll-objt-H3-L0.001 bits=1152 ms=5376 ties=0
+FINISHED scene_0772 roll-future_obs-H3-L0 bits=8064 ms=11175 ties=0
+FINISHED scene_0789 roll-cv-H3-L0 bits=7008 ms=7961 ties=1
+FINISHED scene_0772 roll-future_both-H3-L0 bits=8064 ms=10885 ties=0
+FINISHED scene_0789 roll-future_obs-H3-L0 bits=7200 ms=9869 ties=1
+FINISHED scene_0772 beam-objt-H3-W2-L0 bits=8928 ms=5635 ties=0
+FINISHED scene_0789 roll-future_both-H3-L0 bits=7200 ms=9635 ties=1
+FINISHED scene_0789 beam-objt-H3-W2-L0 bits=8640 ms=5382 ties=0
+FINISHED scene_0772 beam-objt-H3-W8-L0 bits=9024 ms=11464 ties=0
+scene 11/12 14171s
+FINISHED scene_0789 beam-objt-H3-W8-L0 bits=8736 ms=9445 ties=0
+scene 12/12 15014s
+O-OBJT                         kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.402 0.126 | full G2-4 0.793 0.402 0.126 | disc@1s None reacq@1s None
+q3u-T0                         kbit/s   0.2 AP 0.222 P 0.598 R 0.258 F1 0.361 | R@P G2-4 0.795 0.401 0.199 | full G2-4 0.797 0.415 0.208 | disc@1s None reacq@1s None
+q3u-T9.21                      kbit/s   0.1 AP 0.222 P 0.603 R 0.258 F1 0.361 | R@P G2-4 0.794 0.398 0.198 | full G2-4 0.795 0.409 0.207 | disc@1s None reacq@1s None
+q3u-T25                        kbit/s   0.1 AP 0.221 P 0.607 R 0.258 F1 0.362 | R@P G2-4 0.794 0.399 0.190 | full G2-4 0.794 0.407 0.196 | disc@1s None reacq@1s None
+q3u-T100                       kbit/s   0.0 AP 0.221 P 0.618 R 0.257 F1 0.363 | R@P G2-4 0.793 0.404 0.167 | full G2-4 0.793 0.405 0.169 | disc@1s None reacq@1s None
+q3uc-T9.21                     kbit/s   0.1 AP 0.222 P 0.609 R 0.258 F1 0.363 | R@P G2-4 0.797 0.405 0.201 | full G2-4 0.797 0.414 0.207 | disc@1s None reacq@1s None
+q3uc-T25                       kbit/s   0.1 AP 0.221 P 0.612 R 0.258 F1 0.363 | R@P G2-4 0.794 0.404 0.191 | full G2-4 0.794 0.409 0.195 | disc@1s None reacq@1s None
+greedy-objt-L0                 kbit/s   0.2 AP 0.224 P 0.614 R 0.260 F1 0.366 | R@P G2-4 0.805 0.434 0.239 | full G2-4 0.806 0.441 0.244 | disc@1s None reacq@1s None
+greedy-objt-L0.0003            kbit/s   0.0 AP 0.220 P 0.623 R 0.256 F1 0.363 | R@P G2-4 0.795 0.408 0.132 | full G2-4 0.795 0.408 0.132 | disc@1s None reacq@1s None
+greedy-objt-L0.001             kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.403 0.126 | full G2-4 0.793 0.403 0.126 | disc@1s None reacq@1s None
+roll-objt-H3-L0                kbit/s   0.2 AP 0.223 P 0.616 R 0.260 F1 0.366 | R@P G2-4 0.806 0.433 0.231 | full G2-4 0.806 0.437 0.234 | disc@1s None reacq@1s None
+roll-objt-H5-L0                kbit/s   0.1 AP 0.223 P 0.618 R 0.259 F1 0.366 | R@P G2-4 0.803 0.426 0.223 | full G2-4 0.804 0.429 0.225 | disc@1s None reacq@1s None
+roll-objt-H10-L0               kbit/s   0.1 AP 0.222 P 0.620 R 0.259 F1 0.365 | R@P G2-4 0.802 0.425 0.203 | full G2-4 0.803 0.427 0.204 | disc@1s None reacq@1s None
+roll-objt-H3-L0.0003           kbit/s   0.0 AP 0.220 P 0.621 R 0.256 F1 0.363 | R@P G2-4 0.794 0.407 0.147 | full G2-4 0.794 0.408 0.147 | disc@1s None reacq@1s None
+roll-objt-H3-L0.001            kbit/s   0.0 AP 0.220 P 0.621 R 0.256 F1 0.362 | R@P G2-4 0.793 0.404 0.145 | full G2-4 0.793 0.404 0.145 | disc@1s None reacq@1s None
+roll-cv-H3-L0                  kbit/s   0.1 AP 0.222 P 0.621 R 0.259 F1 0.365 | R@P G2-4 0.802 0.422 0.210 | full G2-4 0.802 0.424 0.211 | disc@1s None reacq@1s None
+roll-future_obs-H3-L0          kbit/s   0.1 AP 0.223 P 0.622 R 0.260 F1 0.366 | R@P G2-4 0.805 0.425 0.231 | full G2-4 0.805 0.427 0.232 | disc@1s None reacq@1s None
+roll-future_both-H3-L0         kbit/s   0.1 AP 0.223 P 0.622 R 0.260 F1 0.366 | R@P G2-4 0.805 0.425 0.231 | full G2-4 0.805 0.427 0.232 | disc@1s None reacq@1s None
+beam-objt-H3-W2-L0             kbit/s   0.2 AP 0.224 P 0.613 R 0.260 F1 0.365 | R@P G2-4 0.806 0.430 0.235 | full G2-4 0.806 0.439 0.240 | disc@1s None reacq@1s None
+beam-objt-H3-W8-L0             kbit/s   0.2 AP 0.224 P 0.614 R 0.260 F1 0.366 | R@P G2-4 0.804 0.433 0.238 | full G2-4 0.805 0.441 0.244 | disc@1s None reacq@1s None
+done
+exit 0

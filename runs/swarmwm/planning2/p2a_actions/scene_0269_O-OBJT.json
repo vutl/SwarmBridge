@@ -1,0 +1,14 @@
+{
+ "scene": "scene_0269",
+ "arm": "O-OBJT",
+ "bits": 0,
+ "actions": [],
+ "evals": 0,
+ "ties": 0,
+ "decisions": 0,
+ "compared": 0,
+ "agree_roll": 0,
+ "agree_greedy": 0,
+ "planner_ms_mean": 0.0,
+ "planner_ms_p95": 0.0
+}

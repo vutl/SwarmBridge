@@ -1,0 +1,23 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0268 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0000 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0536 O-OBJT bits=0 ms=0 ties=0
+FINISHED scene_0268 ex-objt-H3-L0 bits=7104 ms=1498 ties=6
+FINISHED scene_0268 roll-objt-H3-L0 bits=6432 ms=659 ties=2
+scene 1/3 240s
+FINISHED scene_0000 ex-objt-H3-L0 bits=7008 ms=2042 ties=0
+FINISHED scene_0536 ex-objt-H3-L0 bits=7200 ms=2341 ties=0
+FINISHED scene_0000 roll-objt-H3-L0 bits=7008 ms=1014 ties=0
+scene 2/3 346s
+FINISHED scene_0536 roll-objt-H3-L0 bits=5952 ms=978 ties=0
+scene 3/3 389s
+O-OBJT                         kbit/s   0.0 AP 0.194 P 0.746 R 0.204 F1 0.320 | R@P G2-4 0.732 0.322 0.107 | full G2-4 0.732 0.322 0.107 | disc@1s None reacq@1s None
+ex-objt-H3-L0                  kbit/s   0.1 AP 0.196 P 0.720 R 0.206 F1 0.320 | R@P G2-4 0.742 0.334 0.199 | full G2-4 0.743 0.350 0.201 | disc@1s None reacq@1s None
+roll-objt-H3-L0                kbit/s   0.1 AP 0.196 P 0.725 R 0.206 F1 0.320 | R@P G2-4 0.744 0.341 0.182 | full G2-4 0.745 0.357 0.183 | disc@1s None reacq@1s None
+done
+exit 0

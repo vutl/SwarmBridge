@@ -1,0 +1,14 @@
+{
+ "scene": "scene_0772",
+ "arm": "greedy-objt-L0.0003",
+ "bits": 0,
+ "actions": [],
+ "evals": 8190,
+ "ties": 0,
+ "decisions": 100,
+ "compared": 0,
+ "agree_roll": 0,
+ "agree_greedy": 0,
+ "planner_ms_mean": 1357.7529499299999,
+ "planner_ms_p95": 2100.650158499502
+}
