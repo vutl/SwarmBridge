@@ -4,6 +4,8 @@ Date 12/12. Status:
 - Prior-art note and the step-0 design were written **before any PRef code or run**.
 - Step 0 was approved by the coordinator; steps 1–3 need a separate go-ahead.
 - Code: `swarmbridge/experiments/swarmwm/a1/pref.py` (ours, numpy, CPU). Results: `runs/swarmwm/a1/pref/`.
+- 13/12: step 0d (§8, finite-budget planning with asymmetric hazards) pre-declared before any non-smoke run; §9
+  (on-demand link sensing) is a design only.
 
 Terminology, aligned with the A-P ISWM line (`iswm-lite-design.md`, `w0/planning2.py`):
 - **Receiver-knowledge estimate**: the sender's belief about what the receiver currently holds. This is the core
@@ -806,3 +808,341 @@ Reading (descriptive; no gate is re-tested):
    - Burst anticipation in the planner is worth ≈ 0 once the belief is exact.
    - So budget allocation across heterogeneous facts is a planning gap. It is separate from the knowledge question
      and is not captured by the 0/0b gates.
+
+## 8. Step 0d: finite-budget planning in full PRef with asymmetric fact hazards (pre-declared 13/12, before any non-smoke run)
+
+Approved by the external reviewer and the user as high priority. It extends the PRef-mini planning diagnostic (§6d,
+§7d) to full PRef.
+
+What stays fixed:
+- The step 0 / 0b gates and their FAILs stand (G0 and G0-L).
+- No 20%-of-ΔV gate is re-tested or rescued, and no screening gate is added. This is a descriptive study of an
+  algorithm. Every contrast is reported with its interval at every point.
+- No point is added or dropped after seeing results. Nothing is re-tuned on confirmatory data.
+- Steps 1–2 (learning) stay closed. The name "step 0d" keeps this study apart from them.
+
+Code: `pref4.py` (simulator and arms), `pref_step0d.py` (driver), `test_pref4.py`.
+Launcher: `runs/swarmwm/a1/scripts/pref_step0d.cmd` (hidden, 3 processes).
+Results: `runs/swarmwm/a1/pref/step0d_pilot.json`, `step0d_conf.jsonl` (one line per finished job), `step0d.json`,
+`step0d.log`.
+
+### 8a. Environment change and belief
+
+- The environment is as in 0b/0c (§4; no link observation, i.e. L0).
+- **Per-component hazards.** The x component of every goal switches with hazard h_x, the y component with h_y.
+  - Fact 0 of every sender is an x component (x of a − 1) and fact 1 a y component (y of a + 1).
+  - So in the asymmetric settings every sender holds one fast and one slow fact.
+- The same uniforms are used for every hazard setting (common random numbers across points). With h_x = h_y the
+  data and all pref3 arms reproduce pref3 bit for bit (test).
+- **Belief of all planning arms:** the RF+B filter b(F, v, w) with the joint score
+  S_joint,k = Σ_{F,v} b(F, v) 1[v < c_k] (1 − e_F).
+  - The w-model (the receiver's believed other component) switches with the hazard of that receiver's *other*
+    component: h_{1−k} for the channel that carries component k.
+  - **Declared approximation, found by a unit test before any run.** The receiver's held other component changes
+    only when the other sender delivers, and that sender is budget-limited.
+  - Log-score of the true held w, at (h_x, h_y) = (0.24, 0.03), K 4, R5b4, development seeds 0–799:
+
+    | channel | declared hazard | swapped hazard |
+    |---|---|---|
+    | other component slow (0.03) | −0.18 | −0.43 |
+    | other component fast (0.24) | −0.60 | −0.49 |
+
+  - So on the channel whose other component is fast, the w-model switches too fast. It is kept as specified.
+  - P(stale) calibration is not affected: ≤ 0.016 per bin (test threshold 0.02), on both channels, at (0.24, 0.06)
+    with ε 0 and at (0.03, 0.12) with ε 0.2.
+- Implementation changes that do not alter results: a 7 × 7 move-likelihood table, sparse receipt and send updates,
+  and matrix products. All are bit-identical to pref3 (test).
+
+### 8b. Differences from PRef-mini, and how each is handled
+
+| PRef-mini | Full PRef (0d) | Handling |
+|---|---|---|
+| Reward = number of facts held fresh | Reward needs the receiver to walk to the goal. Its other component, sent by another sender, must also be current | ROLL1 simulates the walk (proxy "move"). The ablation ROLL1-F uses the PRef-mini freshness proxy with everything else equal; ROLL1 − ROLL1-F is reported. Stale fraction and stale-run length per fact are reported next to J |
+| One link for both facts | One GE chain per channel, i.e. per fact | Particles carry one F per channel; the reduced belief and all scores are per channel |
+| Exact belief, exact DP, T 10 | Filter with declared approximations, T 40, no DP | No OPT and no certified bound. ROLL arms are approximate planners. REF-C is a loose ceiling. REF-K / REF-KL are threshold rules with privileged inputs (diagnostics) |
+| Receipts i.i.d. (ρ); missing at random is exact | Piggybacked receipts and movement evidence; missing at random is an approximation (§4b) | The real filter uses them. The continuation inside the rollout ignores them (open loop; declared) |
+| One sender | Three senders coupled through their receivers | The sender's model represents the other component only through w |
+
+### 8c. Points and seeds
+
+| Hazard setting (h_x, h_y) | Role |
+|---|---|
+| (0.03, 0.03), (0.06, 0.06) | symmetric controls |
+| (0.12, 0.03), (0.24, 0.06) | asymmetric, fast x (h_x = 4 h_y) |
+| (0.075, 0.075), (0.15, 0.15) | symmetric, mean-matched to the two asymmetric settings |
+| (0.03, 0.12) | mirrored asymmetric (fast y). Checks the tie rule (exact ties go to fact 0 = x) and the receiver's axis order (x first) |
+
+- Main grid: 7 hazard settings × K {2, 4, 6} × {R5b4, R3}, ε 0: 42 points.
+- ε 0.2 subset: (0.24, 0.06) and (0.15, 0.15) at K 4, R5b4. Total 44 points.
+- Seeds, never used before (steps 0/0b/0c used the 1–8 M bases):
+  - pilot 9,000,000 + 10,000 b + e (b < 2);
+  - confirmatory 11,000,000 + 10,000 b + e (b < 5);
+  - e < 2,000.
+- Rollout stream: rng([first seed of the 1,000-episode chunk, 31, t, chunk length, sub-batch]). It never reads the
+  trace or future switches (test).
+- Smoke 12,000,000 / 12,500,000 and timing 12,900,000. These are never used for results.
+- **Seed hygiene note.**
+  - During development, timing checks ran untuned arms on 200 pilot-range seeds (9,000,000–9,000,199) at (0.24, 0.06)
+    and (0.03, 0.03).
+  - A first smoke attempt started on the declared pilot and confirmatory ranges. It was stopped after about 3 minutes
+    without its output being read, and the smoke was moved to the 12 M ranges.
+  - No confirmatory result has been seen.
+
+### 8d. Arms
+
+All arms use one packet per step and a budget of K per sender; each step is SKIP or one fact. The planning arms
+(RFB-J, MYO, LT, LTB, ROLL*) share the RF+B belief.
+
+Reference and diagnostic arms:
+- **nocomm**, and **REF-C**, so that ΔV = REF-C − nocomm.
+- **REF-K(θ), REF-KL(θ)**: privileged diagnostics, as in 0c. REF-KL runs under R5b4 only; under R3 it equals REF-K
+  by construction.
+
+Classical rules:
+- **EoC-R(τ)**.
+- **RF-J(θ)**: receipt-only filter with the joint score (reference).
+- **RFB-J(θ)**: THR-J on the RF+B belief.
+- **MYO(θ)**: one-step expected utility S_joint,k (1 − h_k). Send the argmax fact iff its score ≥ θ. It is
+  thresholded, unlike MYO in PRef-mini, so it is not a strawman.
+- **LT(θ, H)**: lifetime-aware classical priority.
+  - Priority S_k L_k(H_eff), with L_k(H) = Σ_{n=1..H} (1 − h_k)^n and H_eff = min(H, T − t − 1).
+  - Send the argmax fact iff S_k L_k(H_eff) ≥ θ L̄(H_eff), where L̄ = L at the mean hazard (h_x + h_y)/2.
+  - The ranking is the reviewer's S^lifetime. The threshold is put on the scale of S_k so that one θ grid serves
+    every H.
+  - Properties (tested): with h_x = h_y, LT = RFB-J exactly (except that LT never sends at t = T − 1, which cannot
+    change J). With H = 1, LT ranks as MYO: LT(θ, 1) = MYO(θ (1 − h̄)).
+  - So LT − RFB-J is exactly the effect of correcting the hazard-insensitive score.
+- **LTB(θ, H)**: LT with a budget-paced threshold θ · ((T − t) / left) / (T / K). It is the rate- and budget-aware
+  classical variant.
+
+Rollout arms:
+- **ROLL1**: one-step search with a long-term continuation, at every slot and sender with budget ≥ 1 and some fact
+  with S_k > 0. Otherwise SKIP, without a rollout. Steps:
+  - Root actions: SKIP and each fact with S_k > 0.
+  - Particles: M = 256 per channel, drawn from the filter belief b(F, v, w) by systematic sampling. Each channel's
+    particles are randomly permuted, so the two channels are paired at random.
+  - Sender's model, simulated to the episode end:
+    - the GE chain of each channel;
+    - deliveries;
+    - the sender's own component switching at its hazard (uniform different value);
+    - w switching at the other component's hazard;
+    - the receiver moving greedily toward (held value, w) in the channel's axis order (ε random action if ε > 0).
+  - Reward proxy per channel and step: 1[receiver on (current value, w)]. It is summed over the sender's two channels.
+  - Continuation: the pilot-best base policy among {RFB-J, MYO, LT, LTB} at that point, with its pilot parameters.
+    - It acts on an open-loop reduced belief b(F, stale) per channel. That belief is updated only by the path's own
+      sends and switches; receipts and moves inside the rollout are ignored (declared approximation).
+    - It respects the remaining budget.
+  - Common random numbers across the root actions.
+  - Q values are rounded to 1e-9; ties go to SKIP, then to fact 0.
+- **ROLL2** (multi-step; open-loop two-step):
+  - Each root action is followed at t + 1 by one of {base continuation, SKIP, fact 0, fact 1}.
+  - Q(root) = the maximum over the second action. The base continuation takes over from t + 2.
+- **ROLL1-F**: ROLL1 with the freshness proxy 1[fresh] per channel (the PRef-mini objective).
+- The ROLL arms are not tuned; M is fixed by the smoke rule in §8h. They run on the confirmatory blocks only.
+
+### 8e. Tuning and statistics
+
+Grids, tuned on the pilot blocks at each point:
+- EoC-R τ ∈ {1, 2, 3, 4, 6, 8, 10, 15}.
+- RF-J, RFB-J, MYO, REF-K, REF-KL: θ ∈ {0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9}.
+- LT: θ ∈ that grid ∪ {1.1, 1.3} (the score S_k L_k / L̄ can exceed 1 for the slow fact) × H ∈ {5, 10, 20, remaining}.
+  That is 40 configurations.
+- LTB: the same θ grid at LT's pilot-best H. This reduction is declared to bound the pilot cost.
+
+Selections made on the pilot:
+- ROLL continuation base = argmax over {RFB-J, MYO, LT, LTB}.
+- Best classical = argmax over {EoC-R, RF-J, RFB-J, MYO, LT, LTB}.
+
+Confirmatory blocks:
+- All arms run on 5 × 2,000 episodes with common random numbers, so differences are paired per episode.
+- 95% t interval over the 5 block means (df 4).
+- Every arm's block means are stored, so any paired contrast can be recomputed from `step0d.json`.
+
+Subsets, declared because of cost:
+- ROLL2 and ROLL1-F run at R5b4, ε 0, hazards (0.12, 0.03), (0.24, 0.06), (0.075, 0.075), (0.15, 0.15), K {2, 4, 6}:
+  12 points, full 5 × 2,000 episodes.
+- ROLL1 runs at all 44 points.
+
+### 8f. Reported at every point (all contrasts with 95% intervals, also as fractions of ΔV)
+
+Key contrasts:
+- **ROLL1 − LT**: sequential planning beyond the lifetime correction.
+- **LT − RFB-J**: the lifetime correction of a hazard-insensitive score.
+- LTB − LT (budget pacing) and MYO − RFB-J.
+- ROLL1 − RFB-J, ROLL1 − base (its own continuation) and ROLL1 − best classical.
+- ROLL2 − ROLL1 and ROLL2 − LT (multi-step).
+- ROLL1 − ROLL1-F (the movement model).
+- REF-K − RFB-J and REF-KL − REF-K (diagnostics).
+
+**Asymmetric vs mean-matched control** (difference in differences, paired over the shared confirmatory blocks):
+- pairs: (0.12, 0.03) vs (0.075, 0.075); (0.24, 0.06) vs (0.15, 0.15); mirror (0.03, 0.12) vs (0.075, 0.075);
+- for LT − RFB-J, LTB − RFB-J, MYO − RFB-J, ROLL1 − RFB-J, ROLL1 − LT and ROLL1 − base.
+
+Per arm:
+- team reward J;
+- per-fact service rate (sends per sender per fact);
+- stale fraction per fact and mean stale-run length per fact;
+- share of sends per quarter of the episode, and remaining budget at t = 10, 20, 30;
+- receipts;
+- computation: ms per sender-decision, ms per rollout and the share of decisions that need a rollout.
+
+The mirrored point is reported next to its fast-x counterpart.
+
+### 8g. Expectations (tested, not claimed)
+
+1. **Symmetric and mean-matched symmetric points.**
+   - LT = RFB-J by construction.
+   - |ROLL1 − RFB-J| is small. In PRef-mini, with symmetric hazards, THR-J was within 2.5% of OPT.
+   - ROLL1 can fall below RFB-J, because its sender model is approximate: open-loop continuation belief, w-model,
+     Monte Carlo noise.
+2. **Asymmetric points.**
+   - LT − RFB-J > 0, and larger than at the mean-matched control (difference in differences > 0).
+   - ROLL1 − LT > 0.
+3. **Allocation.** At asymmetric points LT and ROLL1 send the fast fact less and the slow fact more than RFB-J.
+   ROLL1 has more budget left at t = 10 and 20.
+4. **Movement.** ROLL1 − ROLL1-F > 0 at asymmetric points. The freshness proxy overvalues the fast fact, whose
+   receiver may not reach the goal before the next switch.
+5. **Multi-step.** ROLL2 − ROLL1 ≈ 0. In PRef-mini, ROLL2/3 were within 0.2% of ROLL1.
+6. **Budget pacing.** LTB − LT ≥ 0 at K 6.
+7. **Mirror.** The fast-y point shows the same sign pattern as fast x.
+8. **Movement and PRef-mini.** Whether the movement-dependent reward changes the PRef-mini picture is read from
+   items 1, 2 and 4. There is no prior expectation on its size.
+
+### 8h. Tests, smoke, choice of M and cost (13/12; smoke seeds, smoke J not interpreted)
+
+**Tests.** `test_pref4.py`: 13/13 pass.
+- pref3 reproduction: data, plus J / sends / receipts per episode for every shared arm, at three (regime, ε, h)
+  settings.
+- Move table = pref2 move likelihood.
+- Filter calibration at asymmetric hazards.
+- The w-model uses the other component's hazard.
+- Lifetime formula.
+- LT = RFB-J under symmetric hazards; LT(H = 1) = MYO.
+- Causality: decisions at slots ≤ t0 do not change when the trace and receiver noise from t0, and the switches and
+  values from t0 + 1, are perturbed. Checked for RF-J, RFB-J, MYO, LT, LTB, ROLL1 (move and fresh) and ROLL2.
+- The rollout stream is the sender's own.
+- Rollout sanity:
+  - with K 0 it never sends;
+  - with no switches and fresh receivers it never sends, and Q(send) = Q(SKIP);
+  - with one fact certainly stale and a Good link, Q(send) > Q(SKIP) + 0.5 for three continuations and for ROLL2.
+- Rollout vs explicit computation: no switches, i.i.d. link, budget 1. Q(send) − Q(SKIP) = 0.7 × (steps on the new
+  target), computed from an explicit walk, within 5 standard errors at M = 100,000.
+- Budget and bookkeeping.
+
+**Smoke.** One point, (0.24, 0.06), K 4, R5b4, all arms; 2 × 100 pilot and 5 × 40 confirmatory episodes. It ran end
+to end in 244 s. Time per sender-decision:
+
+| arm | ms per decision | ms per rollout | share of decisions with a rollout |
+|---|---|---|---|
+| threshold arms on the RF+B belief | 0.022–0.023 | — | — |
+| ROLL1 | 0.81 | 2.3 | 34% |
+| ROLL2 | 2.7 | 6.8 | — |
+| ROLL1-F | 1.0 | — | — |
+
+**Choice of M.** ROLL1 on the same 200 smoke episodes:
+
+| M | ms per rollout | paired J difference to the previous M |
+|---|---|---|
+| 128 | 1.1 | — |
+| 256 | 2.2 | +0.0054 (se 0.0044) |
+| 512 | 4.6 | −0.0032 (se 0.0039) |
+
+Rule, declared now: the smallest M at which doubling gives no detectable gain. That gives **M = 256**.
+
+**Cost estimate.** Timing mode, 100 episodes per point, under the current machine load:
+
+| part | CPU-s |
+|---|---|
+| pilot | 37,000 |
+| confirmatory threshold arms | 6,300 |
+| ROLL1 | 25,800 |
+| ROLL1-F | 8,200 |
+| ROLL2 | 24,100 |
+| total | ≈ 101,600 (≈ 28 CPU-h, ≈ 9.4 h wall at 3 processes) |
+
+## 9. Secondary study, design only (not run): on-demand forward-link sensing
+
+This study is kept secondary to 0d. It needs its own code, tests and a final pre-declaration before any run.
+
+Background:
+- 0c part 3 found fixed-schedule link reports useful at 0 of 9 points at a report cost of 1/16 of a send. The
+  break-even cost was ≤ 1/30.
+- The reviewer asked for adaptive sensing that is used only when the expected observation could change the send
+  decision.
+- The fixed-schedule negative result is not evidence against every adaptive sensing policy.
+
+### 9a. Model (planned `pref5.py`, extending pref4)
+
+**Probe action.** New action PROBE_k: in the slot, the sender sends a probe (pilot plus request) on channel k's
+forward link instead of a fact packet. The one-packet-per-step rule still holds.
+
+**Forward and reverse links.**
+- The probe is received iff the forward link delivers in slot t. It uses the same uniform as a fact packet in that
+  slot and depends on the GE state F_t.
+- The receiver measures F_t from the probe: exactly in the primary model; flipped with probability q_m = 0.1 in a
+  variant.
+- It replies in the same slot over the reverse link r → a. This is the independent GE chain that also carries r's own
+  packets to a, and with them the piggybacked receipts.
+- The forward and reverse links stay independent, as in `channel.draw_trace`. There is no reciprocity.
+
+**What the sender learns.**
+- At decision t + 1 the sender has either a report of F_t or nothing.
+- "Nothing" is informative: P(nothing | F_t, R_t) = 1 − (1 − e_{F_t})(1 − e_{R_t}).
+- The filter therefore tracks the reverse state R jointly, b(F, R, v, w) per channel, and conditions exactly on the
+  outcome.
+- R is also updated by the arrival of r's own packets. A missing packet stays uninformative (the missing-at-random
+  approximation of §4b).
+- Reverse-report loss is modelled explicitly, not abstracted away as in 0c part 3.
+
+**Response content.**
+- Primary: a 1-bit forward-state report.
+- Variant S-LR: the response also carries the receiver's held version (a receipt), so that link information can be
+  separated from knowledge information.
+
+**Delay.** The report about F_t is used at t + 1. A variant uses it at t + 2.
+
+**Costs.**
+- The probe (request plus pilot) costs κ_p of a send from the sender's budget.
+- The response costs κ_r from the responder's budget; the responder is itself a sender.
+- A responder with less than κ_r left does not respond. The sender treats this case as a loss; this is a declared
+  approximation that matters only late in an episode.
+- The probe occupies the slot, so a send is deferred by at least one slot. This delay cost is part of the dynamics,
+  not a separate charge.
+- Grid: κ_p ∈ {0 (zero-cost reference, labelled), 1/32, 1/16, 1/8, 1/4} and κ_r ∈ {0, κ_p}.
+
+### 9b. Arms
+
+All arms use the extended belief. The send policy is the 0d pilot-best causal arm at that point, frozen.
+- **S0**: no sensing (the 0d best arm).
+- **S-PER(P)**: probe every P slots, P ∈ {2, 4, 8}, on the channel with the larger S_joint (ties to fact 0).
+- **S-EVT(p_lo, p_hi)**: probe channel k when the send policy would send fact k now and P(F_t = Bad) ∈ [p_lo, p_hi],
+  i.e. when the decision is link-uncertain. Grid p_lo ∈ {0.1, 0.2}, p_hi ∈ {0.5, 0.8}.
+- **S-VOI**: probe channel k iff VoI_k(b) > κ_p λ̂.
+  - VoI_k(b) = E_o[max_a Q(b^o, a)] − max_a Q(b, a), with outcomes o ∈ {report Good, report Bad, nothing}.
+  - Q comes from the 0d rollout machinery. Q(b^o, ·) is evaluated at t + 1, so the slot spent on the probe is
+    charged.
+  - λ̂ is a rollout estimate of the value of one budget unit.
+  - Screening: if the best action is the same under every outcome, VoI = 0 and there is no probe. This implements
+    "probe only if the observation could change the decision".
+- References: L4 (exact current F_t, free; privileged), L3 d 1 at zero cost (0c, fixed schedule), REF-KL.
+
+### 9c. Points, statistics, reporting
+
+- R5b4 only; under R3 the forward state is degenerate (F ≡ Good), which a test will check.
+- ε 0; hazards (0.03, 0.03), (0.06, 0.06), (0.12, 0.03), (0.24, 0.06); K {2, 4, 6}: 12 points.
+- Fresh seeds (pilot 13,000,000 + …, confirmatory 14,000,000 + …), with the same block design and statistics as 0d.
+- Reported per arm and κ_p:
+  - J, and the gain over S0 with its interval;
+  - probes per episode, probe delivery rate, response loss rate, budget spent on probes;
+  - break-even κ_p, i.e. the largest κ_p at which the gain's interval is above 0;
+  - decision time.
+- There is no gate. A negative result would be specific to this model and cost grid.
+
+### 9d. Tests to write before any run
+
+- Causality: perturb the forward and reverse traces from slot t on.
+- Calibration of P(F_t = Bad) after probes.
+- R3 is vacuous.
+- VoI ≥ 0 up to Monte Carlo noise, with common random numbers.
+- With a lossless reverse link, a zero-cost probe every slot reproduces the information pattern of L3 d 1.
+- The likelihood of "nothing received" agrees with brute-force enumeration on a tiny case.

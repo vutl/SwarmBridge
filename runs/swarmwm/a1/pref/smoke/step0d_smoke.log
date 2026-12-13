@@ -1,0 +1,52 @@
+smoke pilot 63s base=LTB best=LTB
+  pilot EoCR  param=10 J=0.1579
+  pilot RFJ   param=0.5 J=0.1579
+  pilot RFBJ  param=0.5 J=0.1599
+  pilot MYO   param=0.5 J=0.1620
+  pilot LT    param=(0.5, 5) J=0.1632
+  pilot LTB   param=(0.2, 5) J=0.1638
+  pilot REFK  param=0.5 J=0.1630
+  pilot REFKL param=0.02 J=0.1925
+smoke confirmatory (5 x 40 episodes) 175s
+  nocomm  J=0.0722 sends=0.00 sends_k=[0.0, 0.0] stale_k=[0.898, 0.638] run_len_k=[35.91, 27.71] frac_q=[0.0, 0.0, 0.0, 0.0] left=[4.0, 4.0, 4.0] ms/dec=0.002
+  REFC    J=0.5545 sends=0.00 sends_k=[0.0, 0.0] stale_k=[0.0, 0.0] run_len_k=[0.0, 0.0] frac_q=[0.0, 0.0, 0.0, 0.0] left=[4.0, 4.0, 4.0] ms/dec=0.002
+  EoCR    J=0.1436 sends=4.00 sends_k=[3.16, 0.84] stale_k=[0.723, 0.46] run_len_k=[10.84, 13.62] frac_q=[0.63, 0.33, 0.04, 0.0] left=[1.48, 0.15, 0.01] ms/dec=0.002
+  RFJ     J=0.1433 sends=4.00 sends_k=[3.22, 0.78] stale_k=[0.717, 0.475] run_len_k=[10.54, 14.25] frac_q=[0.64, 0.31, 0.04, 0.0] left=[1.43, 0.18, 0.01] ms/dec=0.005
+  RFBJ    J=0.1448 sends=4.00 sends_k=[3.2, 0.8] stale_k=[0.719, 0.47] run_len_k=[10.65, 14.06] frac_q=[0.67, 0.3, 0.03, 0.0] left=[1.32, 0.13, 0.01] ms/dec=0.022
+  MYO     J=0.1502 sends=4.00 sends_k=[3.02, 0.98] stale_k=[0.727, 0.432] run_len_k=[10.97, 12.1] frac_q=[0.61, 0.35, 0.04, 0.0] left=[1.56, 0.18, 0.01] ms/dec=0.023
+  LT      J=0.1497 sends=4.00 sends_k=[2.96, 1.04] stale_k=[0.73, 0.432] run_len_k=[11.15, 12.02] frac_q=[0.61, 0.34, 0.04, 0.0] left=[1.54, 0.18, 0.01] ms/dec=0.023
+  LTB     J=0.1536 sends=4.00 sends_k=[2.97, 1.03] stale_k=[0.733, 0.424] run_len_k=[11.45, 11.81] frac_q=[0.64, 0.33, 0.03, 0.0] left=[1.45, 0.12, 0.01] ms/dec=0.023
+  REFK    J=0.1490 sends=4.00 sends_k=[3.19, 0.81] stale_k=[0.716, 0.467] run_len_k=[10.53, 13.88] frac_q=[0.66, 0.31, 0.03, 0.0] left=[1.37, 0.14, 0.01] ms/dec=0.005
+  REFKL   J=0.1871 sends=3.99 sends_k=[3.17, 0.82] stale_k=[0.649, 0.384] run_len_k=[7.78, 10.1] frac_q=[0.54, 0.36, 0.09, 0.01] left=[1.84, 0.41, 0.06] ms/dec=0.006
+  ROLL1   J=0.1595 sends=4.00 sends_k=[2.59, 1.41] stale_k=[0.757, 0.368] run_len_k=[12.91, 9.2] frac_q=[0.45, 0.4, 0.14, 0.02] left=[2.21, 0.62, 0.07] ms/dec=0.807 ms/row=2.32 row_frac=0.336
+  ROLL2   J=0.1689 sends=3.99 sends_k=[2.42, 1.56] stale_k=[0.758, 0.325] run_len_k=[13.13, 7.71] frac_q=[0.39, 0.39, 0.19, 0.04] left=[2.44, 0.9, 0.16] ms/dec=2.743 ms/row=6.84 row_frac=0.396
+  ROLL1F  J=0.1479 sends=4.00 sends_k=[2.32, 1.68] stale_k=[0.771, 0.293] run_len_k=[13.74, 6.64] frac_q=[0.37, 0.35, 0.23, 0.05] left=[2.51, 1.1, 0.18] ms/dec=1.026 ms/row=2.20 row_frac=0.452
+  REFC-nocomm            +0.4822 [+0.4686,+0.4958]
+  ROLL1-RFBJ             +0.0147 [+0.0015,+0.0278]
+  ROLL2-RFBJ             +0.0240 [+0.0127,+0.0353]
+  ROLL1F-RFBJ            +0.0030 [-0.0120,+0.0181]
+  LT-RFBJ                +0.0049 [-0.0056,+0.0155]
+  LTB-RFBJ               +0.0087 [+0.0032,+0.0143]
+  MYO-RFBJ               +0.0054 [-0.0025,+0.0133]
+  RFJ-RFBJ               -0.0016 [-0.0091,+0.0059]
+  EoCR-RFBJ              -0.0012 [-0.0058,+0.0034]
+  REFK-RFBJ              +0.0042 [-0.0007,+0.0091]
+  ROLL1-LT               +0.0098 [+0.0025,+0.0170]
+  ROLL2-LT               +0.0191 [+0.0158,+0.0224]
+  ROLL1F-LT              -0.0019 [-0.0111,+0.0073]
+  LTB-LT                 +0.0038 [-0.0013,+0.0089]
+  ROLL2-ROLL1            +0.0094 [+0.0038,+0.0149]
+  ROLL1-ROLL1F           +0.0116 [+0.0053,+0.0179]
+  REFKL-REFK             +0.0381 [+0.0257,+0.0505]
+  ROLL1-LTB              +0.0059 [-0.0033,+0.0152]
+  ROLL1-base             +0.0059 [-0.0033,+0.0152]
+  ROLL2-LTB              +0.0153 [+0.0087,+0.0219]
+  ROLL2-base             +0.0153 [+0.0087,+0.0219]
+  ROLL1-best_classical   +0.0059 [-0.0033,+0.0152]
+  ROLL2-best_classical   +0.0153 [+0.0087,+0.0219]
+  ROLL1 M= 128 J=0.1621 ms/row=1.11
+  ROLL1 M= 256 J=0.1675 ms/row=2.18
+  ROLL1 M= 512 J=0.1643 ms/row=4.59
+  ROLL1 M256-M128 = +0.0054 (se 0.0044)
+  ROLL1 M512-M256 = -0.0032 (se 0.0039)
+smoke done 244s
