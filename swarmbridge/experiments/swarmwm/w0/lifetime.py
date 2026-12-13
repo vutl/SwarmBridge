@@ -37,6 +37,16 @@ OUT = Path(os.environ.get("LIFE_OUT", "/home/uservutl/work/swarmwm/w0/lifetime")
 SRC = os.environ.get("LIFE_SRC", "")             # actions dir of the source arm
 SRC_ARM = os.environ.get("LIFE_ARM", "greedy-objt-L0")
 NCAND = int(os.environ.get("LIFE_NCAND", "4"))
+LIFE_RX = os.environ.get("LIFE_RX", "")           # '' = v2 receiver (planning2); else a planning3 receiver code, e.g. c0.1
+_RX3 = []
+
+
+def rx3():
+    """(planning3 module, receiver config) for LIFE_RX, loaded once."""
+    if not _RX3:
+        import planning3 as P3
+        _RX3.extend([P3, dict(P3.parse_rx(LIFE_RX or "0"), need_u=True)])
+    return _RX3
 
 
 def growth(dt):
@@ -120,8 +130,13 @@ def step_rx(scene, rx, seed, f, table, pending, action):
         pkt, bits = P1.decoded_packet(sender, tid, p, v, var, scene.T[f])
         pending = pending + [(f + P.delay_actual(seed, f, sender, rx), f, pkt)]
     q = [(due, pkt) for due, sent, pkt in pending]
-    table, q = P.arrive(table, q, f)
     pending = [(due, sent, pkt) for due, sent, pkt in pending if due > f]
+    if LIFE_RX:                                    # planning3 receiver (validity-scored output etc.)
+        P3, cfg = rx3()
+        table, q = P3.arrive(table, q, f)
+        fused = P3.fuse(P3.own_set(scene, rx, f, cfg), P3.received(table, scene.T[f], cfg))
+        return table, pending, fused
+    table, q = P.arrive(table, q, f)
     own = C2.own_set(scene, rx, f, "OBJT")
     fused = P1.fuse(own, table, scene.T[f])
     return table, pending, fused
@@ -131,7 +146,13 @@ def eval_frame(est, gt, bad, groups, rx, f):
     ids, xy = gt[f]
     keep = np.array([int(g) not in bad for g in ids], bool)
     grp = np.asarray(groups[(rx, f)])
-    rows = [(sc, int(k >= 0), int(grp[k]) if k >= 0 else 0, err) for sc, k, err in C2.greedy_eval(est, xy[keep])]
+    if LIFE_RX:
+        P3, cfg = rx3()
+        ge = P3.greedy_eval(est, xy[keep], cfg)
+        est = [(e[0], e[1]) for e in est]
+    else:
+        ge = C2.greedy_eval(est, xy[keep])
+    rows = [(sc, int(k >= 0), int(grp[k]) if k >= 0 else 0, err) for sc, k, err in ge]
     parts = P.gospa_parts(est, xy[keep][grp <= 4], xy[keep])
     return np.asarray(rows, float).reshape(-1, 4), parts
 
@@ -142,7 +163,7 @@ def msg_trace(scene, table, key, ts, f, gpos, gid, allxy):
     e = table.get(key)
     if e is None or abs(e[3] - ts) > 1e-9:
         return (0, np.nan, np.nan, np.nan)
-    p, v, var, t0 = e
+    p, v, var, t0 = e[:4]
     dt = scene.T[f] - t0
     if dt > C2.MEM_S:
         return (0, dt, np.nan, np.nan)
@@ -158,6 +179,7 @@ def predictions(scene, rx, f, table, inflight, seed, executed):
     Candidates: SKIP, the executed message, the planner-v2 shortlist (up to NCAND more).
     keys: g3 (greedy: 1 decision + 2 tail frames), g5 (one decision, SKIP continuation over the H3 window),
     r3 (roll H3: base-policy continuation), q3 (q3u Mahalanobis discrepancy; larger = more useful)."""
+    table = {k: e[:4] for k, e in table.items()}     # planning2 objects use 4-tuple table entries
     fc1 = P.Forecast(scene, f, 1, "objt", rx)
     fc3 = P.Forecast(scene, f, 3, "objt", rx)
     pl1 = P.Planner(fc1, table, inflight, seed, 0.0)
@@ -247,7 +269,7 @@ def pair3_scene(scene, seed, actions, cand_sets):
     """v3 objective predictions (receiver R0 with validity computed, so the realised PAIR effects apply):
     greedy over the H3 window (+ tail) for each candidate in cand_sets[(rx, f)], cost(cand) - cost(SKIP)."""
     import planning3 as P3
-    rx = dict(P3.parse_rx("0"), need_u=True)
+    rx = rx3()[1]                                  # same receiver as the realised PAIR effects
     act = collections.defaultdict(dict)
     for r_, f, s, tid in actions:
         act[int(r_)][int(f)] = (int(s), int(tid))
