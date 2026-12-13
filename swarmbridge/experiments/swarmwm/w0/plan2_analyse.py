@@ -66,7 +66,8 @@ def post_hook(res, arms, order, boots, stat, summ):
                 continue
             bs = np.array([diff(bi) for bi in range(min(nb, len(boots)))])
             res["matched_rate"][f"{fa} - {fb} @ {r:.4f}"] = {
-                k: [float(est[m]), float(np.nanquantile(bs[:, m], .025)), float(np.nanquantile(bs[:, m], .975))]
+                k: [float(est[m]), float(np.nanquantile(bs[:, m], .025)), float(np.nanquantile(bs[:, m], .975)),
+                    float(np.nanquantile(bs[:, m], .05)), float(np.nanquantile(bs[:, m], .95))]   # 95% then 90% (TOST)
                 for m, k in enumerate(("AP", "F1", "G3_at_p", "G4_at_p"))}
             print(f"{fa} - {fb} @ {r}: AP {est[0]:+.5f} [{np.nanquantile(bs[:, 0], .025):+.5f},"
                   f"{np.nanquantile(bs[:, 0], .975):+.5f}] G4@p {est[3]:+.4f}", flush=True)
