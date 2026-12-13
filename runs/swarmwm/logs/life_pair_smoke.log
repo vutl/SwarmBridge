@@ -1,0 +1,7 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 PAIR rows=480 166s
+scene 1/1 187s
+O-OBJT                         kbit/s   0.0 AP 0.165 P 0.764 R 0.172 F1 0.281 | R@P G2-4 0.613 0.543 0.062 | full G2-4 0.613 0.543 0.062 | disc@1s None reacq@1s None
+done
+exit 0

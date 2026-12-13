@@ -1,0 +1,483 @@
+pilot 1/44 hx0.24_hy0.06_K2_R3_eps0 base=LTB best=LTB 1589s total 1591s
+pilot 2/44 hx0.24_hy0.06_K2_R5b4_eps0 base=LTB best=LTB 1656s total 1658s
+pilot 3/44 hx0.24_hy0.06_K4_R5b4_eps0 base=LTB best=LTB 1756s total 1758s
+pilot 4/44 hx0.24_hy0.06_K4_R3_eps0 base=LTB best=LTB 1729s total 3323s
+pilot 5/44 hx0.24_hy0.06_K6_R5b4_eps0 base=MYO best=MYO 1817s total 3478s
+pilot 6/44 hx0.24_hy0.06_K6_R3_eps0 base=MYO best=MYO 1767s total 3529s
+pilot 7/44 hx0.15_hy0.15_K2_R5b4_eps0 base=RFBJ best=RFBJ 1247s total 4572s
+pilot 8/44 hx0.15_hy0.15_K2_R3_eps0 base=LTB best=LTB 1212s total 4693s
+pilot 9/44 hx0.15_hy0.15_K4_R5b4_eps0 base=MYO best=MYO 1339s total 4871s
+pilot 1/44 hx0.24_hy0.06_K2_R3_eps0 base=LTB best=LTB 1550s total 1551s
+pilot 2/44 hx0.24_hy0.06_K2_R5b4_eps0 base=LTB best=LTB 1600s total 1602s
+pilot 3/44 hx0.24_hy0.06_K4_R5b4_eps0 base=LTB best=LTB 1702s total 1704s
+pilot 4/44 hx0.24_hy0.06_K4_R3_eps0 base=LTB best=LTB 1608s total 3162s
+pilot 5/44 hx0.24_hy0.06_K6_R5b4_eps0 base=MYO best=MYO 1694s total 3298s
+pilot 6/44 hx0.24_hy0.06_K6_R3_eps0 base=MYO best=MYO 1633s total 3340s
+pilot 7/44 hx0.15_hy0.15_K2_R5b4_eps0 base=RFBJ best=RFBJ 1130s total 4295s
+pilot 8/44 hx0.15_hy0.15_K2_R3_eps0 base=LTB best=LTB 1096s total 4397s
+pilot 9/44 hx0.15_hy0.15_K4_R5b4_eps0 base=MYO best=MYO 1208s total 4550s
+pilot 10/44 hx0.15_hy0.15_K4_R3_eps0 base=RFBJ best=RFBJ 1163s total 5460s
+pilot 11/44 hx0.15_hy0.15_K6_R5b4_eps0 base=MYO best=MYO 1208s total 5607s
+pilot 12/44 hx0.15_hy0.15_K6_R3_eps0 base=MYO best=MYO 1175s total 5727s
+pilot 13/44 hx0.15_hy0.15_K4_R5b4_eps0.2 base=MYO best=MYO 1223s total 6832s
+pilot 14/44 hx0.12_hy0.03_K2_R5b4_eps0 base=LT best=LT 1164s total 6894s
+pilot 15/44 hx0.24_hy0.06_K4_R5b4_eps0.2 base=LTB best=LTB 1592s total 7055s
+pilot 16/44 hx0.12_hy0.03_K2_R3_eps0 base=LT best=LT 1094s total 7929s
+pilot 17/44 hx0.12_hy0.03_K4_R5b4_eps0 base=LT best=LT 1123s total 8019s
+pilot 18/44 hx0.12_hy0.03_K4_R3_eps0 base=MYO best=MYO 1105s total 8162s
+pilot 19/44 hx0.12_hy0.03_K6_R5b4_eps0 base=LT best=LT 1201s total 9133s
+pilot 20/44 hx0.075_hy0.075_K2_R5b4_eps0 base=MYO best=MYO 985s total 9149s
+pilot 21/44 hx0.12_hy0.03_K6_R3_eps0 base=LT best=LT 1173s total 9194s
+pilot 22/44 hx0.075_hy0.075_K2_R3_eps0 base=RFBJ best=RFBJ 944s total 10079s
+pilot 23/44 hx0.075_hy0.075_K4_R5b4_eps0 base=MYO best=MYO 970s total 10122s
+pilot 24/44 hx0.075_hy0.075_K4_R3_eps0 base=RFBJ best=RFBJ 947s total 10144s
+pilot 25/44 hx0.075_hy0.075_K6_R5b4_eps0 base=MYO best=MYO 983s total 11064s
+pilot 26/44 hx0.075_hy0.075_K6_R3_eps0 base=MYO best=MYO 961s total 11085s
+pilot 27/44 hx0.03_hy0.12_K2_R5b4_eps0 base=LTB best=LTB 1131s total 11277s
+pilot 28/44 hx0.03_hy0.12_K2_R3_eps0 base=MYO best=MYO 1096s total 12162s
+pilot 29/44 hx0.03_hy0.12_K4_R5b4_eps0 base=MYO best=MYO 1120s total 12208s
+pilot 30/44 hx0.03_hy0.12_K4_R3_eps0 base=RFBJ best=RFBJ 1093s total 12372s
+pilot 31/44 hx0.06_hy0.06_K2_R5b4_eps0 base=MYO best=MYO 831s total 13205s
+pilot 32/44 hx0.03_hy0.12_K6_R5b4_eps0 base=LT best=LT 1127s total 13292s
+pilot 33/44 hx0.03_hy0.12_K6_R3_eps0 base=RFBJ best=RFBJ 1101s total 13311s
+pilot 34/44 hx0.06_hy0.06_K2_R3_eps0 base=RFBJ best=RFBJ 822s total 14030s
+pilot 35/44 hx0.06_hy0.06_K4_R5b4_eps0 base=MYO best=MYO 833s total 14127s
+pilot 36/44 hx0.06_hy0.06_K4_R3_eps0 base=RFBJ best=RFBJ 820s total 14133s
+pilot 37/44 hx0.06_hy0.06_K6_R5b4_eps0 base=MYO best=MYO 817s total 14849s
+pilot 38/44 hx0.03_hy0.03_K2_R5b4_eps0 base=MYO best=MYO 758s total 14893s
+pilot 39/44 hx0.06_hy0.06_K6_R3_eps0 base=RFBJ best=RFBJ 802s total 14932s
+pilot 40/44 hx0.03_hy0.03_K2_R3_eps0 base=RFBJ best=RFBJ 733s total 15584s
+pilot 41/44 hx0.03_hy0.03_K4_R5b4_eps0 base=MYO best=MYO 751s total 15647s
+pilot 42/44 hx0.03_hy0.03_K4_R3_eps0 base=RFBJ best=RFBJ 735s total 15669s
+pilot 43/44 hx0.03_hy0.03_K6_R5b4_eps0 base=LTB best=LTB 653s total 16239s
+pilot 44/44 hx0.03_hy0.03_K6_R3_eps0 base=LTB best=LTB 626s total 16275s
+confirmatory jobs: 384
+conf 1/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL2 b[0] 1220s total 17494s
+conf 2/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL2 b[2] 1219s total 17496s
+conf 3/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL2 b[1] 1227s total 17501s
+conf 4/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL2 b[0] 1102s total 18607s
+conf 5/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL2 b[3] 1239s total 18736s
+conf 6/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL2 b[4] 1239s total 18737s
+conf 7/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL2 b[1] 1088s total 19698s
+conf 8/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL2 b[2] 1084s total 19822s
+conf 9/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL2 b[3] 1090s total 19829s
+conf 10/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL2 b[4] 1100s total 20801s
+conf 11/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL2 b[0] 1155s total 20980s
+conf 12/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL2 b[1] 1157s total 20989s
+conf 13/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL2 b[2] 1126s total 21929s
+conf 14/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL2 b[3] 1122s total 22105s
+conf 15/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL2 b[4] 1122s total 22114s
+conf 16/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL2 b[0] 810s total 22742s
+conf 17/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL2 b[1] 811s total 22919s
+conf 18/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL2 b[2] 809s total 22925s
+conf 19/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL2 b[3] 818s total 23562s
+conf 20/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL2 b[0] 661s total 23588s
+conf 21/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL2 b[4] 818s total 23739s
+conf 22/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL2 b[1] 625s total 24190s
+conf 23/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL2 b[2] 629s total 24220s
+conf 24/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL2 b[3] 627s total 24369s
+conf 25/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL2 b[4] 653s total 24845s
+conf 26/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL2 b[0] 698s total 24920s
+conf 27/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL2 b[1] 709s total 25080s
+conf 28/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL2 b[2] 682s total 25530s
+conf 29/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL2 b[3] 686s total 25608s
+conf 30/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL2 b[4] 684s total 25766s
+conf 31/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL2 b[0] 627s total 26159s
+conf 32/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL2 b[1] 629s total 26240s
+conf 33/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL2 b[2] 629s total 26398s
+conf 34/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL2 b[3] 639s total 26801s
+conf 35/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL2 b[0] 406s total 26807s
+conf 36/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL2 b[4] 646s total 26888s
+conf 37/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL2 b[1] 387s total 27190s
+conf 38/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL2 b[2] 388s total 27197s
+conf 39/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL2 b[3] 387s total 27277s
+conf 40/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL2 b[4] 378s total 27571s
+conf 41/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL2 b[0] 565s total 27765s
+conf 42/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL2 b[1] 563s total 27843s
+conf 43/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL2 b[2] 554s total 28127s
+conf 44/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL2 b[3] 557s total 28324s
+conf 45/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL2 b[4] 551s total 28395s
+conf 46/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL2 b[0] 498s total 28628s
+conf 47/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL2 b[1] 501s total 28828s
+conf 48/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL2 b[2] 497s total 28895s
+conf 49/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL2 b[3] 498s total 29128s
+conf 50/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL2 b[0] 400s total 29297s
+conf 51/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL2 b[4] 499s total 29329s
+conf 52/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL2 b[1] 395s total 29524s
+conf 53/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL2 b[2] 400s total 29699s
+conf 54/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL2 b[3] 398s total 29729s
+conf 55/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL2 b[4] 383s total 29910s
+conf 56/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1 b[0] 272s total 29974s
+conf 57/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1 b[1] 271s total 30002s
+conf 58/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1 b[2] 267s total 30179s
+conf 59/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1 b[3] 268s total 30244s
+conf 60/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1 b[4] 268s total 30272s
+conf 61/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1F b[0] 297s total 30479s
+conf 62/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1F b[1] 297s total 30543s
+conf 63/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1F b[2] 298s total 30572s
+conf 64/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1F b[3] 298s total 30779s
+conf 65/384 hx0.24_hy0.06_K6_R3_eps0 ROLL1 b[0] 241s total 30815s
+conf 66/384 hx0.24_hy0.06_K6_R5b4_eps0 ROLL1F b[4] 298s total 30844s
+conf 67/384 hx0.24_hy0.06_K6_R3_eps0 ROLL1 b[1] 241s total 31022s
+conf 68/384 hx0.24_hy0.06_K6_R3_eps0 ROLL1 b[2] 241s total 31058s
+conf 69/384 hx0.24_hy0.06_K6_R3_eps0 ROLL1 b[3] 242s total 31088s
+conf 70/384 hx0.24_hy0.06_K6_R3_eps0 ROLL1 b[4] 249s total 31273s
+conf 71/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL2 b[0] 290s total 31350s
+conf 72/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL2 b[1] 293s total 31383s
+conf 73/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL2 b[2] 295s total 31571s
+conf 74/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL2 b[3] 293s total 31646s
+conf 75/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL2 b[4] 295s total 31681s
+conf 76/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1 b[0] 239s total 31812s
+conf 77/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1 b[1] 235s total 31883s
+conf 78/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1 b[2] 234s total 31917s
+conf 79/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1 b[3] 236s total 32050s
+conf 80/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1 b[4] 236s total 32121s
+conf 81/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1F b[0] 237s total 32156s
+conf 82/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1F b[1] 236s total 32288s
+conf 83/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1F b[2] 237s total 32360s
+conf 84/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1F b[3] 236s total 32395s
+conf 85/384 hx0.15_hy0.15_K6_R5b4_eps0 ROLL1F b[4] 238s total 32528s
+conf 86/384 hx0.15_hy0.15_K6_R3_eps0 ROLL1 b[0] 216s total 32578s
+conf 87/384 hx0.15_hy0.15_K6_R3_eps0 ROLL1 b[1] 216s total 32613s
+conf 88/384 hx0.15_hy0.15_K6_R3_eps0 ROLL1 b[2] 215s total 32745s
+conf 89/384 hx0.15_hy0.15_K6_R3_eps0 ROLL1 b[3] 216s total 32796s
+conf 90/384 hx0.15_hy0.15_K6_R3_eps0 ROLL1 b[4] 217s total 32832s
+conf 91/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1 b[0] 243s total 32990s
+conf 92/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1 b[1] 243s total 33041s
+conf 93/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1 b[2] 244s total 33078s
+conf 94/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1 b[3] 245s total 33238s
+conf 95/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1 b[4] 243s total 33287s
+conf 96/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1F b[0] 279s total 33360s
+conf 97/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1F b[1] 279s total 33520s
+conf 98/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1F b[2] 278s total 33567s
+conf 99/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1F b[3] 280s total 33642s
+conf 100/384 hx0.24_hy0.06_K4_R3_eps0 ROLL1 b[0] 232s total 33801s
+conf 101/384 hx0.24_hy0.06_K4_R5b4_eps0 ROLL1F b[4] 279s total 33801s
+conf 102/384 hx0.24_hy0.06_K4_R3_eps0 ROLL1 b[1] 232s total 33876s
+conf 103/384 hx0.24_hy0.06_K4_R3_eps0 ROLL1 b[2] 230s total 34033s
+conf 104/384 hx0.24_hy0.06_K4_R3_eps0 ROLL1 b[3] 232s total 34035s
+conf 105/384 hx0.24_hy0.06_K4_R3_eps0 ROLL1 b[4] 230s total 34108s
+conf 106/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1 b[1] 172s total 34209s
+conf 107/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1 b[0] 174s total 34209s
+conf 108/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1 b[2] 171s total 34281s
+conf 109/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1 b[3] 171s total 34383s
+conf 110/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1 b[4] 173s total 34384s
+conf 111/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1F b[0] 179s total 34463s
+conf 112/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1F b[1] 177s total 34563s
+conf 113/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1F b[2] 177s total 34564s
+conf 114/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1F b[3] 177s total 34643s
+conf 115/384 hx0.15_hy0.15_K4_R3_eps0 ROLL1 b[0] 153s total 34719s
+conf 116/384 hx0.15_hy0.15_K4_R5b4_eps0 ROLL1F b[4] 177s total 34742s
+conf 117/384 hx0.15_hy0.15_K4_R3_eps0 ROLL1 b[1] 152s total 34798s
+conf 118/384 hx0.15_hy0.15_K4_R3_eps0 ROLL1 b[2] 152s total 34873s
+conf 119/384 hx0.15_hy0.15_K4_R3_eps0 ROLL1 b[3] 151s total 34896s
+conf 120/384 hx0.15_hy0.15_K4_R3_eps0 ROLL1 b[4] 153s total 34954s
+conf 121/384 hx0.24_hy0.06_K4_R5b4_eps0.2 ROLL1 b[0] 364s total 35240s
+conf 122/384 hx0.24_hy0.06_K4_R5b4_eps0.2 ROLL1 b[1] 364s total 35263s
+conf 123/384 hx0.24_hy0.06_K4_R5b4_eps0.2 ROLL1 b[2] 364s total 35321s
+conf 124/384 hx0.15_hy0.15_K4_R5b4_eps0.2 ROLL1 b[0] 343s total 35666s
+conf 125/384 hx0.24_hy0.06_K4_R5b4_eps0.2 ROLL1 b[3] 431s total 35674s
+conf 126/384 hx0.24_hy0.06_K4_R5b4_eps0.2 ROLL1 b[4] 429s total 35695s
+conf 127/384 hx0.15_hy0.15_K4_R5b4_eps0.2 ROLL1 b[1] 332s total 36001s
+conf 128/384 hx0.15_hy0.15_K4_R5b4_eps0.2 ROLL1 b[2] 332s total 36008s
+conf 129/384 hx0.15_hy0.15_K4_R5b4_eps0.2 ROLL1 b[3] 333s total 36030s
+conf 130/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1 b[0] 175s total 36185s
+conf 131/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1 b[1] 172s total 36204s
+conf 132/384 hx0.15_hy0.15_K4_R5b4_eps0.2 ROLL1 b[4] 309s total 36313s
+conf 133/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1 b[2] 166s total 36354s
+conf 134/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1 b[3] 166s total 36372s
+conf 135/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1 b[4] 166s total 36481s
+conf 136/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1F b[0] 165s total 36521s
+conf 137/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1F b[1] 164s total 36539s
+conf 138/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1F b[2] 164s total 36647s
+conf 139/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1F b[3] 163s total 36686s
+conf 140/384 hx0.12_hy0.03_K6_R5b4_eps0 ROLL1F b[4] 162s total 36703s
+conf 141/384 hx0.12_hy0.03_K6_R3_eps0 ROLL1 b[0] 139s total 36788s
+conf 142/384 hx0.12_hy0.03_K6_R3_eps0 ROLL1 b[1] 137s total 36825s
+conf 143/384 hx0.12_hy0.03_K6_R3_eps0 ROLL1 b[2] 138s total 36842s
+conf 144/384 hx0.12_hy0.03_K6_R3_eps0 ROLL1 b[3] 137s total 36927s
+conf 145/384 hx0.12_hy0.03_K6_R3_eps0 ROLL1 b[4] 137s total 36964s
+conf 146/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1 b[0] 139s total 36983s
+conf 147/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1 b[1] 136s total 37065s
+conf 148/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1 b[2] 138s total 37104s
+conf 149/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1 b[3] 138s total 37124s
+conf 150/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1 b[4] 136s total 37204s
+conf 151/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1F b[0] 209s total 37315s
+conf 152/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1F b[1] 208s total 37334s
+conf 153/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1F b[2] 212s total 37418s
+conf 154/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1F b[3] 210s total 37526s
+conf 155/384 hx0.24_hy0.06_K2_R5b4_eps0 ROLL1F b[4] 207s total 37544s
+conf 156/384 hx0.24_hy0.06_K2_R3_eps0 ROLL1 b[0] 211s total 37631s
+conf 157/384 hx0.24_hy0.06_K2_R3_eps0 ROLL1 b[1] 211s total 37740s
+conf 158/384 hx0.24_hy0.06_K2_R3_eps0 ROLL1 b[2] 212s total 37758s
+conf 159/384 hx0.24_hy0.06_K2_R3_eps0 ROLL1 b[3] 214s total 37847s
+conf 160/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1 b[0] 150s total 37909s
+conf 161/384 hx0.24_hy0.06_K2_R3_eps0 ROLL1 b[4] 219s total 37962s
+conf 162/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1 b[1] 168s total 38018s
+conf 163/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1 b[2] 181s total 38093s
+conf 164/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1 b[3] 179s total 38143s
+conf 165/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1 b[4] 180s total 38200s
+conf 166/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1F b[0] 174s total 38269s
+conf 167/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1F b[1] 170s total 38315s
+conf 168/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1F b[2] 165s total 38367s
+conf 169/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1F b[3] 163s total 38434s
+conf 170/384 hx0.075_hy0.075_K6_R5b4_eps0 ROLL1F b[4] 165s total 38483s
+conf 171/384 hx0.075_hy0.075_K6_R3_eps0 ROLL1 b[0] 137s total 38506s
+conf 172/384 hx0.075_hy0.075_K6_R3_eps0 ROLL1 b[1] 135s total 38571s
+conf 173/384 hx0.075_hy0.075_K6_R3_eps0 ROLL1 b[2] 132s total 38617s
+conf 174/384 hx0.075_hy0.075_K6_R3_eps0 ROLL1 b[3] 133s total 38641s
+conf 175/384 hx0.075_hy0.075_K6_R3_eps0 ROLL1 b[4] 133s total 38706s
+conf 176/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1 b[0] 90s total 38710s
+conf 177/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1 b[1] 89s total 38733s
+conf 178/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1 b[2] 87s total 38795s
+conf 179/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1 b[3] 86s total 38798s
+conf 180/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1 b[4] 87s total 38822s
+conf 181/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1F b[0] 88s total 38884s
+conf 182/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1F b[1] 87s total 38887s
+conf 183/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1F b[2] 86s total 38910s
+conf 184/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1F b[3] 86s total 38973s
+conf 185/384 hx0.15_hy0.15_K2_R5b4_eps0 ROLL1F b[4] 86s total 38975s
+conf 186/384 hx0.15_hy0.15_K2_R3_eps0 ROLL1 b[0] 90s total 39002s
+conf 187/384 hx0.15_hy0.15_K2_R3_eps0 ROLL1 b[1] 89s total 39064s
+conf 188/384 hx0.15_hy0.15_K2_R3_eps0 ROLL1 b[2] 90s total 39066s
+conf 189/384 hx0.15_hy0.15_K2_R3_eps0 ROLL1 b[3] 89s total 39093s
+conf 190/384 hx0.15_hy0.15_K2_R3_eps0 ROLL1 b[4] 89s total 39155s
+conf 191/384 hx0.03_hy0.12_K6_R5b4_eps0 ROLL1 b[0] 154s total 39222s
+conf 192/384 hx0.03_hy0.12_K6_R5b4_eps0 ROLL1 b[1] 153s total 39248s
+conf 193/384 hx0.03_hy0.12_K6_R5b4_eps0 ROLL1 b[2] 161s total 39318s
+conf 194/384 hx0.03_hy0.12_K6_R5b4_eps0 ROLL1 b[3] 174s total 39399s
+conf 195/384 hx0.03_hy0.12_K6_R5b4_eps0 ROLL1 b[4] 183s total 39434s
+conf 196/384 hx0.03_hy0.12_K6_R3_eps0 ROLL1 b[0] 157s total 39478s
+conf 197/384 hx0.03_hy0.12_K6_R3_eps0 ROLL1 b[1] 152s total 39554s
+conf 198/384 hx0.03_hy0.12_K6_R3_eps0 ROLL1 b[2] 147s total 39584s
+conf 199/384 hx0.03_hy0.12_K6_R3_eps0 ROLL1 b[3] 141s total 39622s
+conf 200/384 hx0.03_hy0.12_K6_R3_eps0 ROLL1 b[4] 138s total 39694s
+conf 201/384 hx0.06_hy0.06_K6_R5b4_eps0 ROLL1 b[0] 134s total 39720s
+conf 202/384 hx0.06_hy0.06_K6_R5b4_eps0 ROLL1 b[1] 133s total 39757s
+conf 203/384 hx0.06_hy0.06_K6_R5b4_eps0 ROLL1 b[2] 128s total 39825s
+conf 204/384 hx0.06_hy0.06_K6_R5b4_eps0 ROLL1 b[3] 127s total 39849s
+conf 205/384 hx0.06_hy0.06_K6_R5b4_eps0 ROLL1 b[4] 127s total 39885s
+conf 206/384 hx0.06_hy0.06_K6_R3_eps0 ROLL1 b[0] 102s total 39929s
+conf 207/384 hx0.06_hy0.06_K6_R3_eps0 ROLL1 b[1] 101s total 39952s
+conf 208/384 hx0.06_hy0.06_K6_R3_eps0 ROLL1 b[2] 102s total 39990s
+conf 209/384 hx0.06_hy0.06_K6_R3_eps0 ROLL1 b[3] 102s total 40033s
+conf 210/384 hx0.06_hy0.06_K6_R3_eps0 ROLL1 b[4] 103s total 40058s
+conf 211/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1 b[0] 143s total 40136s
+conf 212/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1 b[1] 142s total 40178s
+conf 213/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1 b[2] 142s total 40203s
+conf 214/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1 b[3] 143s total 40282s
+conf 215/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1 b[4] 143s total 40324s
+conf 216/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1F b[0] 145s total 40351s
+conf 217/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1F b[1] 145s total 40429s
+conf 218/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1F b[2] 144s total 40471s
+conf 219/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1F b[3] 145s total 40498s
+conf 220/384 hx0.12_hy0.03_K4_R5b4_eps0 ROLL1F b[4] 147s total 40579s
+conf 221/384 hx0.12_hy0.03_K4_R3_eps0 ROLL1 b[0] 123s total 40597s
+conf 222/384 hx0.12_hy0.03_K4_R3_eps0 ROLL1 b[1] 123s total 40624s
+conf 223/384 hx0.12_hy0.03_K4_R3_eps0 ROLL1 b[2] 124s total 40706s
+conf 224/384 hx0.12_hy0.03_K4_R3_eps0 ROLL1 b[3] 124s total 40724s
+conf 225/384 hx0.12_hy0.03_K4_R3_eps0 ROLL1 b[4] 122s total 40749s
+conf 226/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1 b[0] 129s total 40837s
+conf 227/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1 b[1] 128s total 40855s
+conf 228/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1 b[2] 127s total 40879s
+conf 229/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1 b[3] 127s total 40967s
+conf 230/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1 b[4] 128s total 40986s
+conf 231/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1F b[0] 127s total 41009s
+conf 232/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1F b[1] 126s total 41096s
+conf 233/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1F b[2] 126s total 41115s
+conf 234/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1F b[3] 127s total 41139s
+conf 235/384 hx0.075_hy0.075_K4_R3_eps0 ROLL1 b[0] 108s total 41225s
+conf 236/384 hx0.075_hy0.075_K4_R5b4_eps0 ROLL1F b[4] 128s total 41226s
+conf 237/384 hx0.075_hy0.075_K4_R3_eps0 ROLL1 b[1] 108s total 41250s
+conf 238/384 hx0.075_hy0.075_K4_R3_eps0 ROLL1 b[2] 107s total 41335s
+conf 239/384 hx0.075_hy0.075_K4_R3_eps0 ROLL1 b[3] 109s total 41337s
+conf 240/384 hx0.075_hy0.075_K4_R3_eps0 ROLL1 b[4] 109s total 41361s
+conf 241/384 hx0.03_hy0.12_K4_R5b4_eps0 ROLL1 b[0] 138s total 41475s
+conf 242/384 hx0.03_hy0.12_K4_R5b4_eps0 ROLL1 b[1] 138s total 41478s
+conf 243/384 hx0.03_hy0.12_K4_R5b4_eps0 ROLL1 b[2] 136s total 41500s
+conf 244/384 hx0.03_hy0.12_K4_R5b4_eps0 ROLL1 b[3] 136s total 41613s
+conf 245/384 hx0.03_hy0.12_K4_R5b4_eps0 ROLL1 b[4] 138s total 41618s
+conf 246/384 hx0.03_hy0.12_K4_R3_eps0 ROLL1 b[0] 118s total 41622s
+conf 247/384 hx0.03_hy0.12_K4_R3_eps0 ROLL1 b[1] 116s total 41732s
+conf 248/384 hx0.03_hy0.12_K4_R3_eps0 ROLL1 b[2] 116s total 41736s
+conf 249/384 hx0.03_hy0.12_K4_R3_eps0 ROLL1 b[3] 114s total 41738s
+conf 250/384 hx0.03_hy0.12_K4_R3_eps0 ROLL1 b[4] 116s total 41850s
+conf 251/384 hx0.06_hy0.06_K4_R5b4_eps0 ROLL1 b[0] 113s total 41852s
+conf 252/384 hx0.06_hy0.06_K4_R5b4_eps0 ROLL1 b[1] 112s total 41853s
+conf 253/384 hx0.06_hy0.06_K4_R5b4_eps0 ROLL1 b[2] 113s total 41965s
+conf 254/384 hx0.06_hy0.06_K4_R5b4_eps0 ROLL1 b[3] 113s total 41967s
+conf 255/384 hx0.06_hy0.06_K4_R5b4_eps0 ROLL1 b[4] 114s total 41969s
+conf 256/384 hx0.06_hy0.06_K4_R3_eps0 ROLL1 b[0] 93s total 42061s
+conf 257/384 hx0.06_hy0.06_K4_R3_eps0 ROLL1 b[1] 93s total 42062s
+conf 258/384 hx0.06_hy0.06_K4_R3_eps0 ROLL1 b[2] 93s total 42065s
+conf 259/384 hx0.06_hy0.06_K4_R3_eps0 ROLL1 b[3] 93s total 42156s
+conf 260/384 hx0.06_hy0.06_K4_R3_eps0 ROLL1 b[4] 93s total 42158s
+conf 261/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1 b[0] 94s total 42161s
+conf 262/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1 b[1] 93s total 42252s
+conf 263/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1 b[2] 94s total 42255s
+conf 264/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1 b[3] 95s total 42258s
+conf 265/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1 b[4] 94s total 42349s
+conf 266/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1F b[0] 101s total 42359s
+conf 267/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1F b[1] 100s total 42362s
+conf 268/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1F b[2] 101s total 42453s
+conf 269/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1F b[3] 102s total 42464s
+conf 270/384 hx0.12_hy0.03_K2_R5b4_eps0 ROLL1F b[4] 101s total 42465s
+conf 271/384 hx0.12_hy0.03_K2_R3_eps0 ROLL1 b[0] 82s total 42538s
+conf 272/384 hx0.12_hy0.03_K2_R3_eps0 ROLL1 b[1] 82s total 42549s
+conf 273/384 hx0.12_hy0.03_K2_R3_eps0 ROLL1 b[2] 82s total 42549s
+conf 274/384 hx0.12_hy0.03_K2_R3_eps0 ROLL1 b[3] 82s total 42623s
+conf 275/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1 b[0] 75s total 42627s
+conf 276/384 hx0.12_hy0.03_K2_R3_eps0 ROLL1 b[4] 82s total 42633s
+conf 277/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1 b[1] 74s total 42700s
+conf 278/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1 b[2] 75s total 42704s
+conf 279/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1 b[3] 75s total 42711s
+conf 280/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1 b[4] 76s total 42778s
+conf 281/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1F b[0] 75s total 42781s
+conf 282/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1F b[1] 74s total 42788s
+conf 283/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1F b[2] 75s total 42855s
+conf 284/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1F b[3] 75s total 42859s
+conf 285/384 hx0.075_hy0.075_K2_R5b4_eps0 ROLL1F b[4] 76s total 42867s
+conf 286/384 hx0.075_hy0.075_K2_R3_eps0 ROLL1 b[0] 66s total 42924s
+conf 287/384 hx0.075_hy0.075_K2_R3_eps0 ROLL1 b[1] 67s total 42929s
+conf 288/384 hx0.075_hy0.075_K2_R3_eps0 ROLL1 b[2] 66s total 42936s
+conf 289/384 hx0.075_hy0.075_K2_R3_eps0 ROLL1 b[3] 66s total 42993s
+conf 290/384 hx0.075_hy0.075_K2_R3_eps0 ROLL1 b[4] 67s total 42998s
+conf 291/384 hx0.03_hy0.12_K2_R5b4_eps0 ROLL1 b[0] 98s total 43037s
+conf 292/384 hx0.03_hy0.12_K2_R5b4_eps0 ROLL1 b[1] 98s total 43094s
+conf 293/384 hx0.03_hy0.12_K2_R5b4_eps0 ROLL1 b[2] 98s total 43099s
+conf 294/384 hx0.03_hy0.12_K2_R5b4_eps0 ROLL1 b[3] 98s total 43137s
+conf 295/384 hx0.03_hy0.12_K2_R3_eps0 ROLL1 b[0] 83s total 43185s
+conf 296/384 hx0.03_hy0.12_K2_R5b4_eps0 ROLL1 b[4] 98s total 43195s
+conf 297/384 hx0.03_hy0.12_K2_R3_eps0 ROLL1 b[1] 84s total 43224s
+conf 298/384 hx0.03_hy0.12_K2_R3_eps0 ROLL1 b[2] 88s total 43275s
+conf 299/384 hx0.03_hy0.12_K2_R3_eps0 ROLL1 b[3] 87s total 43285s
+conf 300/384 hx0.03_hy0.12_K2_R3_eps0 ROLL1 b[4] 88s total 43314s
+conf 301/384 hx0.03_hy0.03_K6_R5b4_eps0 ROLL1 b[0] 81s total 43358s
+conf 302/384 hx0.03_hy0.03_K6_R5b4_eps0 ROLL1 b[1] 82s total 43370s
+conf 303/384 hx0.03_hy0.03_K6_R5b4_eps0 ROLL1 b[2] 82s total 43398s
+conf 304/384 hx0.03_hy0.03_K6_R5b4_eps0 ROLL1 b[3] 82s total 43442s
+conf 305/384 hx0.03_hy0.03_K6_R5b4_eps0 ROLL1 b[4] 81s total 43453s
+conf 306/384 hx0.03_hy0.03_K6_R3_eps0 ROLL1 b[0] 61s total 43461s
+conf 307/384 hx0.03_hy0.03_K6_R3_eps0 ROLL1 b[1] 61s total 43505s
+conf 308/384 hx0.03_hy0.03_K6_R3_eps0 ROLL1 b[2] 60s total 43515s
+conf 309/384 hx0.03_hy0.03_K6_R3_eps0 ROLL1 b[3] 60s total 43524s
+conf 310/384 hx0.03_hy0.03_K6_R3_eps0 ROLL1 b[4] 60s total 43567s
+conf 311/384 hx0.06_hy0.06_K2_R5b4_eps0 ROLL1 b[0] 72s total 43589s
+conf 312/384 hx0.06_hy0.06_K2_R5b4_eps0 ROLL1 b[1] 73s total 43598s
+conf 313/384 hx0.06_hy0.06_K2_R5b4_eps0 ROLL1 b[2] 73s total 43642s
+conf 314/384 hx0.06_hy0.06_K2_R5b4_eps0 ROLL1 b[3] 73s total 43665s
+conf 315/384 hx0.06_hy0.06_K2_R5b4_eps0 ROLL1 b[4] 73s total 43673s
+conf 316/384 hx0.06_hy0.06_K2_R3_eps0 ROLL1 b[0] 64s total 43708s
+conf 317/384 hx0.06_hy0.06_K2_R3_eps0 ROLL1 b[1] 63s total 43730s
+conf 318/384 hx0.06_hy0.06_K2_R3_eps0 ROLL1 b[2] 64s total 43739s
+conf 319/384 hx0.06_hy0.06_K2_R3_eps0 ROLL1 b[3] 64s total 43774s
+conf 320/384 hx0.06_hy0.06_K2_R3_eps0 ROLL1 b[4] 64s total 43796s
+conf 321/384 hx0.03_hy0.03_K4_R5b4_eps0 ROLL1 b[0] 68s total 43809s
+conf 322/384 hx0.03_hy0.03_K4_R5b4_eps0 ROLL1 b[1] 68s total 43844s
+conf 323/384 hx0.03_hy0.03_K4_R5b4_eps0 ROLL1 b[2] 68s total 43866s
+conf 324/384 hx0.03_hy0.03_K4_R5b4_eps0 ROLL1 b[3] 68s total 43879s
+conf 325/384 hx0.03_hy0.03_K4_R5b4_eps0 ROLL1 b[4] 68s total 43914s
+conf 326/384 hx0.03_hy0.03_K4_R3_eps0 ROLL1 b[0] 50s total 43919s
+conf 327/384 hx0.03_hy0.03_K4_R3_eps0 ROLL1 b[1] 50s total 43931s
+conf 328/384 hx0.03_hy0.03_K4_R3_eps0 ROLL1 b[2] 50s total 43966s
+conf 329/384 hx0.03_hy0.03_K4_R3_eps0 ROLL1 b[3] 49s total 43970s
+conf 330/384 hx0.03_hy0.03_K4_R3_eps0 ROLL1 b[4] 48s total 43982s
+conf 331/384 hx0.03_hy0.03_K2_R5b4_eps0 ROLL1 b[0] 48s total 44016s
+conf 332/384 hx0.03_hy0.03_K2_R5b4_eps0 ROLL1 b[1] 48s total 44020s
+conf 333/384 hx0.03_hy0.03_K2_R5b4_eps0 ROLL1 b[2] 48s total 44032s
+conf 334/384 hx0.03_hy0.03_K2_R5b4_eps0 ROLL1 b[3] 48s total 44066s
+conf 335/384 hx0.03_hy0.03_K2_R5b4_eps0 ROLL1 b[4] 48s total 44069s
+conf 336/384 hx0.03_hy0.03_K2_R3_eps0 ROLL1 b[0] 40s total 44075s
+conf 337/384 hx0.03_hy0.03_K2_R3_eps0 ROLL1 b[1] 41s total 44109s
+conf 338/384 hx0.03_hy0.03_K2_R3_eps0 ROLL1 b[2] 41s total 44112s
+conf 339/384 hx0.03_hy0.03_K2_R3_eps0 ROLL1 b[3] 41s total 44118s
+conf 340/384 hx0.03_hy0.03_K2_R3_eps0 ROLL1 b[4] 41s total 44152s
+conf 341/384 hx0.24_hy0.06_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 260s total 44380s
+conf 342/384 hx0.15_hy0.15_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 230s total 44385s
+conf 343/384 hx0.24_hy0.06_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 272s total 44387s
+conf 344/384 hx0.15_hy0.15_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 221s total 44604s
+conf 345/384 hx0.24_hy0.06_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 260s total 44649s
+conf 346/384 hx0.24_hy0.06_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 274s total 44661s
+conf 347/384 hx0.15_hy0.15_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 228s total 44834s
+conf 348/384 hx0.15_hy0.15_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 214s total 44865s
+conf 349/384 hx0.24_hy0.06_K4_R5b4_eps0.2 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 277s total 44940s
+conf 350/384 hx0.12_hy0.03_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 195s total 45063s
+conf 351/384 hx0.15_hy0.15_K4_R5b4_eps0.2 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 233s total 45070s
+conf 352/384 hx0.12_hy0.03_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 185s total 45127s
+conf 353/384 hx0.075_hy0.075_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 169s total 45299s
+conf 354/384 hx0.24_hy0.06_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 234s total 45307s
+conf 355/384 hx0.24_hy0.06_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 253s total 45318s
+conf 356/384 hx0.075_hy0.075_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 158s total 45459s
+conf 357/384 hx0.15_hy0.15_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 194s total 45514s
+conf 358/384 hx0.15_hy0.15_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 212s total 45520s
+conf 359/384 hx0.03_hy0.12_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 198s total 45659s
+conf 360/384 hx0.06_hy0.06_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 158s total 45681s
+conf 361/384 hx0.03_hy0.12_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 186s total 45702s
+conf 362/384 hx0.06_hy0.06_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 148s total 45809s
+conf 363/384 hx0.12_hy0.03_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 189s total 45873s
+conf 364/384 hx0.12_hy0.03_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 178s total 45883s
+conf 365/384 hx0.075_hy0.075_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 165s total 45976s
+conf 366/384 hx0.075_hy0.075_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 156s total 46030s
+conf 367/384 hx0.03_hy0.12_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 196s total 46081s
+conf 368/384 hx0.03_hy0.12_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 186s total 46164s
+conf 369/384 hx0.06_hy0.06_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 156s total 46189s
+conf 370/384 hx0.06_hy0.06_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 146s total 46230s
+conf 371/384 hx0.12_hy0.03_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 190s total 46356s
+conf 372/384 hx0.12_hy0.03_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 179s total 46370s
+conf 373/384 hx0.075_hy0.075_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 166s total 46398s
+conf 374/384 hx0.075_hy0.075_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 155s total 46514s
+conf 375/384 hx0.03_hy0.12_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 195s total 46568s
+conf 376/384 hx0.03_hy0.12_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 183s total 46584s
+conf 377/384 hx0.03_hy0.03_K6_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 121s total 46637s
+conf 378/384 hx0.03_hy0.03_K6_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 114s total 46684s
+conf 379/384 hx0.06_hy0.06_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 152s total 46738s
+conf 380/384 hx0.06_hy0.06_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 144s total 46783s
+conf 381/384 hx0.03_hy0.03_K4_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 122s total 46808s
+conf 382/384 hx0.03_hy0.03_K4_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 114s total 46854s
+conf 383/384 hx0.03_hy0.03_K2_R5b4_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 114s total 46900s
+conf 384/384 hx0.03_hy0.03_K2_R3_eps0 nocomm,REFC,EoCR,RFJ,RFBJ,MYO,LT,LTB,REFK,REFKL b[0, 1, 2, 3, 4] 103s total 46913s
+hx=0.03 hy=0.03 K=2 R5b4 eps=0 dV=0.497 RFBJ=0.5562 MYO=0.5563 LT=0.5562 LTB=0.5551 ROLL1=0.5563 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0001[-0.0011,+0.0013] ROLL1-LT=+0.0001[-0.0011,+0.0013]
+hx=0.03 hy=0.03 K=2 R3 eps=0 dV=0.497 RFBJ=0.5661 MYO=0.5661 LT=0.5661 LTB=0.5656 ROLL1=0.5598 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0063[-0.0090,-0.0035] ROLL1-LT=-0.0063[-0.0090,-0.0035]
+hx=0.03 hy=0.03 K=4 R5b4 eps=0 dV=0.497 RFBJ=0.6602 MYO=0.6620 LT=0.6602 LTB=0.6566 ROLL1=0.6435 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0167[-0.0183,-0.0150] ROLL1-LT=-0.0167[-0.0183,-0.0150]
+hx=0.03 hy=0.03 K=4 R3 eps=0 dV=0.497 RFBJ=0.6843 MYO=0.6843 LT=0.6843 LTB=0.6817 ROLL1=0.6541 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0302[-0.0312,-0.0291] ROLL1-LT=-0.0302[-0.0312,-0.0291]
+hx=0.03 hy=0.03 K=6 R5b4 eps=0 dV=0.497 RFBJ=0.6981 MYO=0.6982 LT=0.6981 LTB=0.6986 ROLL1=0.6982 base=LTB LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0001[-0.0014,+0.0016] ROLL1-LT=+0.0001[-0.0014,+0.0016]
+hx=0.03 hy=0.03 K=6 R3 eps=0 dV=0.497 RFBJ=0.7250 MYO=0.7250 LT=0.7250 LTB=0.7271 ROLL1=0.7127 base=LTB LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0124[-0.0143,-0.0104] ROLL1-LT=-0.0124[-0.0143,-0.0104]
+hx=0.06 hy=0.06 K=2 R5b4 eps=0 dV=0.574 RFBJ=0.3148 MYO=0.3160 LT=0.3148 LTB=0.3148 ROLL1=0.3155 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0007[-0.0005,+0.0018] ROLL1-LT=+0.0007[-0.0005,+0.0018]
+hx=0.06 hy=0.06 K=2 R3 eps=0 dV=0.574 RFBJ=0.3200 MYO=0.3200 LT=0.3200 LTB=0.3198 ROLL1=0.3168 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0032[-0.0052,-0.0012] ROLL1-LT=-0.0032[-0.0052,-0.0012]
+hx=0.06 hy=0.06 K=4 R5b4 eps=0 dV=0.574 RFBJ=0.4286 MYO=0.4313 LT=0.4286 LTB=0.4233 ROLL1=0.4297 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0011[-0.0018,+0.0040] ROLL1-LT=+0.0011[-0.0018,+0.0040]
+hx=0.06 hy=0.06 K=4 R3 eps=0 dV=0.574 RFBJ=0.4472 MYO=0.4472 LT=0.4472 LTB=0.4408 ROLL1=0.4336 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0136[-0.0160,-0.0111] ROLL1-LT=-0.0136[-0.0160,-0.0111]
+hx=0.06 hy=0.06 K=6 R5b4 eps=0 dV=0.574 RFBJ=0.5027 MYO=0.5032 LT=0.5027 LTB=0.4982 ROLL1=0.4870 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0157[-0.0174,-0.0140] ROLL1-LT=-0.0157[-0.0174,-0.0140]
+hx=0.06 hy=0.06 K=6 R3 eps=0 dV=0.574 RFBJ=0.5304 MYO=0.5304 LT=0.5304 LTB=0.5246 ROLL1=0.4951 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0354[-0.0380,-0.0327] ROLL1-LT=-0.0354[-0.0380,-0.0327]
+hx=0.12 hy=0.03 K=2 R5b4 eps=0 dV=0.561 RFBJ=0.2648 MYO=0.2660 LT=0.2669 LTB=0.2660 ROLL1=0.2696 ROLL2=0.2707 ROLL1F=0.2612 base=LT LT-RFBJ=+0.0021[+0.0008,+0.0033] ROLL1-RFBJ=+0.0048[+0.0022,+0.0073] ROLL1-LT=+0.0027[+0.0011,+0.0043] ROLL2-ROLL1=+0.0011[-0.0010,+0.0032] ROLL1-ROLL1F=+0.0083[+0.0061,+0.0106]
+hx=0.12 hy=0.03 K=2 R3 eps=0 dV=0.561 RFBJ=0.2668 MYO=0.2673 LT=0.2673 LTB=0.2672 ROLL1=0.2667 base=LT LT-RFBJ=+0.0005[-0.0002,+0.0013] ROLL1-RFBJ=-0.0000[-0.0015,+0.0014] ROLL1-LT=-0.0006[-0.0018,+0.0006]
+hx=0.12 hy=0.03 K=4 R5b4 eps=0 dV=0.561 RFBJ=0.3646 MYO=0.3676 LT=0.3675 LTB=0.3646 ROLL1=0.3720 ROLL2=0.3722 ROLL1F=0.3647 base=LT LT-RFBJ=+0.0029[+0.0021,+0.0037] ROLL1-RFBJ=+0.0073[+0.0062,+0.0085] ROLL1-LT=+0.0045[+0.0032,+0.0057] ROLL2-ROLL1=+0.0002[-0.0029,+0.0033] ROLL1-ROLL1F=+0.0072[+0.0065,+0.0080]
+hx=0.12 hy=0.03 K=4 R3 eps=0 dV=0.561 RFBJ=0.3752 MYO=0.3764 LT=0.3765 LTB=0.3736 ROLL1=0.3684 base=MYO LT-RFBJ=+0.0013[+0.0003,+0.0023] ROLL1-RFBJ=-0.0068[-0.0087,-0.0049] ROLL1-LT=-0.0081[-0.0105,-0.0056]
+hx=0.12 hy=0.03 K=6 R5b4 eps=0 dV=0.561 RFBJ=0.4389 MYO=0.4415 LT=0.4412 LTB=0.4358 ROLL1=0.4373 ROLL2=0.4448 ROLL1F=0.4352 base=LT LT-RFBJ=+0.0023[+0.0014,+0.0032] ROLL1-RFBJ=-0.0016[-0.0031,-0.0001] ROLL1-LT=-0.0039[-0.0063,-0.0015] ROLL2-ROLL1=+0.0076[+0.0067,+0.0085] ROLL1-ROLL1F=+0.0021[+0.0005,+0.0037]
+hx=0.12 hy=0.03 K=6 R3 eps=0 dV=0.561 RFBJ=0.4568 MYO=0.4583 LT=0.4584 LTB=0.4537 ROLL1=0.4354 base=LT LT-RFBJ=+0.0015[+0.0002,+0.0028] ROLL1-RFBJ=-0.0214[-0.0232,-0.0196] ROLL1-LT=-0.0229[-0.0245,-0.0214]
+hx=0.24 hy=0.06 K=2 R5b4 eps=0 dV=0.482 RFBJ=0.1132 MYO=0.1144 LT=0.1143 LTB=0.1149 ROLL1=0.1215 ROLL2=0.1236 ROLL1F=0.1157 base=LTB LT-RFBJ=+0.0011[+0.0001,+0.0021] ROLL1-RFBJ=+0.0083[+0.0074,+0.0092] ROLL1-LT=+0.0072[+0.0059,+0.0085] ROLL2-ROLL1=+0.0022[+0.0012,+0.0032] ROLL1-ROLL1F=+0.0058[+0.0040,+0.0075]
+hx=0.24 hy=0.06 K=2 R3 eps=0 dV=0.482 RFBJ=0.1131 MYO=0.1146 LT=0.1147 LTB=0.1157 ROLL1=0.1233 base=LTB LT-RFBJ=+0.0017[+0.0008,+0.0026] ROLL1-RFBJ=+0.0102[+0.0096,+0.0108] ROLL1-LT=+0.0086[+0.0073,+0.0099]
+hx=0.24 hy=0.06 K=4 R5b4 eps=0 dV=0.482 RFBJ=0.1528 MYO=0.1567 LT=0.1566 LTB=0.1552 ROLL1=0.1659 ROLL2=0.1697 ROLL1F=0.1524 base=LTB LT-RFBJ=+0.0038[+0.0031,+0.0046] ROLL1-RFBJ=+0.0132[+0.0114,+0.0150] ROLL1-LT=+0.0093[+0.0075,+0.0112] ROLL2-ROLL1=+0.0038[+0.0022,+0.0053] ROLL1-ROLL1F=+0.0135[+0.0112,+0.0157]
+hx=0.24 hy=0.06 K=4 R3 eps=0 dV=0.482 RFBJ=0.1544 MYO=0.1559 LT=0.1560 LTB=0.1573 ROLL1=0.1629 base=LTB LT-RFBJ=+0.0016[+0.0010,+0.0022] ROLL1-RFBJ=+0.0085[+0.0068,+0.0103] ROLL1-LT=+0.0069[+0.0054,+0.0085]
+hx=0.24 hy=0.06 K=6 R5b4 eps=0 dV=0.482 RFBJ=0.1921 MYO=0.1961 LT=0.1954 LTB=0.1938 ROLL1=0.2088 ROLL2=0.2123 ROLL1F=0.1878 base=MYO LT-RFBJ=+0.0033[+0.0023,+0.0042] ROLL1-RFBJ=+0.0167[+0.0147,+0.0187] ROLL1-LT=+0.0135[+0.0114,+0.0156] ROLL2-ROLL1=+0.0035[+0.0025,+0.0044] ROLL1-ROLL1F=+0.0210[+0.0191,+0.0229]
+hx=0.24 hy=0.06 K=6 R3 eps=0 dV=0.482 RFBJ=0.1948 MYO=0.1978 LT=0.1977 LTB=0.1958 ROLL1=0.2017 base=MYO LT-RFBJ=+0.0028[+0.0020,+0.0037] ROLL1-RFBJ=+0.0068[+0.0057,+0.0080] ROLL1-LT=+0.0040[+0.0020,+0.0060]
+hx=0.075 hy=0.075 K=2 R5b4 eps=0 dV=0.572 RFBJ=0.2454 MYO=0.2466 LT=0.2454 LTB=0.2455 ROLL1=0.2455 ROLL2=0.2459 ROLL1F=0.2424 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0000[-0.0018,+0.0019] ROLL1-LT=+0.0000[-0.0018,+0.0019] ROLL2-ROLL1=+0.0005[+0.0000,+0.0009] ROLL1-ROLL1F=+0.0031[+0.0003,+0.0058]
+hx=0.075 hy=0.075 K=2 R3 eps=0 dV=0.572 RFBJ=0.2495 MYO=0.2495 LT=0.2495 LTB=0.2494 ROLL1=0.2481 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0013[-0.0043,+0.0016] ROLL1-LT=-0.0013[-0.0043,+0.0016]
+hx=0.075 hy=0.075 K=4 R5b4 eps=0 dV=0.572 RFBJ=0.3442 MYO=0.3466 LT=0.3442 LTB=0.3402 ROLL1=0.3459 ROLL2=0.3463 ROLL1F=0.3414 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0016[-0.0004,+0.0036] ROLL1-LT=+0.0016[-0.0004,+0.0036] ROLL2-ROLL1=+0.0004[-0.0019,+0.0027] ROLL1-ROLL1F=+0.0044[+0.0014,+0.0074]
+hx=0.075 hy=0.075 K=4 R3 eps=0 dV=0.572 RFBJ=0.3568 MYO=0.3570 LT=0.3568 LTB=0.3497 ROLL1=0.3494 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0074[-0.0097,-0.0050] ROLL1-LT=-0.0074[-0.0097,-0.0050]
+hx=0.075 hy=0.075 K=6 R5b4 eps=0 dV=0.572 RFBJ=0.4186 MYO=0.4209 LT=0.4186 LTB=0.4123 ROLL1=0.4160 ROLL2=0.4212 ROLL1F=0.4155 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0026[-0.0039,-0.0013] ROLL1-LT=-0.0026[-0.0039,-0.0013] ROLL2-ROLL1=+0.0052[+0.0034,+0.0071] ROLL1-ROLL1F=+0.0005[-0.0016,+0.0026]
+hx=0.075 hy=0.075 K=6 R3 eps=0 dV=0.572 RFBJ=0.4404 MYO=0.4404 LT=0.4404 LTB=0.4320 ROLL1=0.4157 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0247[-0.0259,-0.0235] ROLL1-LT=-0.0247[-0.0259,-0.0235]
+hx=0.15 hy=0.15 K=2 R5b4 eps=0 dV=0.477 RFBJ=0.0980 MYO=0.0981 LT=0.0980 LTB=0.0976 ROLL1=0.0995 ROLL2=0.0997 ROLL1F=0.0953 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0015[-0.0005,+0.0035] ROLL1-LT=+0.0015[-0.0005,+0.0035] ROLL2-ROLL1=+0.0002[-0.0011,+0.0016] ROLL1-ROLL1F=+0.0042[+0.0030,+0.0054]
+hx=0.15 hy=0.15 K=2 R3 eps=0 dV=0.477 RFBJ=0.0974 MYO=0.0973 LT=0.0974 LTB=0.0974 ROLL1=0.0991 base=LTB LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0017[+0.0008,+0.0026] ROLL1-LT=+0.0017[+0.0008,+0.0026]
+hx=0.15 hy=0.15 K=4 R5b4 eps=0 dV=0.477 RFBJ=0.1344 MYO=0.1350 LT=0.1344 LTB=0.1340 ROLL1=0.1367 ROLL2=0.1380 ROLL1F=0.1302 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0023[+0.0001,+0.0045] ROLL1-LT=+0.0023[+0.0001,+0.0045] ROLL2-ROLL1=+0.0013[-0.0000,+0.0026] ROLL1-ROLL1F=+0.0065[+0.0049,+0.0081]
+hx=0.15 hy=0.15 K=4 R3 eps=0 dV=0.477 RFBJ=0.1373 MYO=0.1373 LT=0.1373 LTB=0.1365 ROLL1=0.1366 base=RFBJ LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0007[-0.0040,+0.0026] ROLL1-LT=-0.0007[-0.0040,+0.0026]
+hx=0.15 hy=0.15 K=6 R5b4 eps=0 dV=0.477 RFBJ=0.1707 MYO=0.1711 LT=0.1707 LTB=0.1665 ROLL1=0.1741 ROLL2=0.1760 ROLL1F=0.1652 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0034[+0.0022,+0.0046] ROLL1-LT=+0.0034[+0.0022,+0.0046] ROLL2-ROLL1=+0.0019[+0.0005,+0.0033] ROLL1-ROLL1F=+0.0089[+0.0076,+0.0102]
+hx=0.15 hy=0.15 K=6 R3 eps=0 dV=0.477 RFBJ=0.1753 MYO=0.1753 LT=0.1753 LTB=0.1694 ROLL1=0.1748 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=-0.0005[-0.0015,+0.0004] ROLL1-LT=-0.0005[-0.0015,+0.0004]
+hx=0.03 hy=0.12 K=2 R5b4 eps=0 dV=0.565 RFBJ=0.2666 MYO=0.2678 LT=0.2678 LTB=0.2683 ROLL1=0.2700 base=LTB LT-RFBJ=+0.0012[+0.0003,+0.0021] ROLL1-RFBJ=+0.0034[+0.0019,+0.0049] ROLL1-LT=+0.0022[+0.0007,+0.0037]
+hx=0.03 hy=0.12 K=2 R3 eps=0 dV=0.565 RFBJ=0.2704 MYO=0.2703 LT=0.2703 LTB=0.2702 ROLL1=0.2693 base=MYO LT-RFBJ=-0.0001[-0.0005,+0.0003] ROLL1-RFBJ=-0.0011[-0.0035,+0.0013] ROLL1-LT=-0.0010[-0.0036,+0.0016]
+hx=0.03 hy=0.12 K=4 R5b4 eps=0 dV=0.565 RFBJ=0.3661 MYO=0.3690 LT=0.3692 LTB=0.3655 ROLL1=0.3722 base=MYO LT-RFBJ=+0.0031[+0.0016,+0.0046] ROLL1-RFBJ=+0.0061[+0.0046,+0.0075] ROLL1-LT=+0.0030[+0.0015,+0.0045]
+hx=0.03 hy=0.12 K=4 R3 eps=0 dV=0.565 RFBJ=0.3776 MYO=0.3777 LT=0.3775 LTB=0.3729 ROLL1=0.3689 base=RFBJ LT-RFBJ=-0.0001[-0.0004,+0.0001] ROLL1-RFBJ=-0.0087[-0.0119,-0.0055] ROLL1-LT=-0.0086[-0.0116,-0.0055]
+hx=0.03 hy=0.12 K=6 R5b4 eps=0 dV=0.565 RFBJ=0.4412 MYO=0.4432 LT=0.4428 LTB=0.4372 ROLL1=0.4399 base=LT LT-RFBJ=+0.0016[-0.0000,+0.0032] ROLL1-RFBJ=-0.0013[-0.0023,-0.0004] ROLL1-LT=-0.0029[-0.0038,-0.0021]
+hx=0.03 hy=0.12 K=6 R3 eps=0 dV=0.565 RFBJ=0.4602 MYO=0.4602 LT=0.4602 LTB=0.4559 ROLL1=0.4362 base=RFBJ LT-RFBJ=+0.0000[-0.0003,+0.0003] ROLL1-RFBJ=-0.0240[-0.0273,-0.0207] ROLL1-LT=-0.0241[-0.0272,-0.0209]
+hx=0.24 hy=0.06 K=4 R5b4 eps=0.2 dV=0.336 RFBJ=0.1183 MYO=0.1208 LT=0.1209 LTB=0.1212 ROLL1=0.1295 base=LTB LT-RFBJ=+0.0025[+0.0016,+0.0035] ROLL1-RFBJ=+0.0112[+0.0102,+0.0121] ROLL1-LT=+0.0086[+0.0078,+0.0094]
+hx=0.15 hy=0.15 K=4 R5b4 eps=0.2 dV=0.335 RFBJ=0.1035 MYO=0.1040 LT=0.1035 LTB=0.1028 ROLL1=0.1052 base=MYO LT-RFBJ=+0.0000[+0.0000,+0.0000] ROLL1-RFBJ=+0.0018[+0.0003,+0.0032] ROLL1-LT=+0.0018[+0.0003,+0.0032]
+done 46913s

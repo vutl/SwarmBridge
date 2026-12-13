@@ -1,0 +1,70 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 roll-future_obs-H3-L0.00003 bits=3168 ms=1537 ties=0
+FINISHED scene_0000 roll-future_obs-H3-L0.0001 bits=1632 ms=1539 ties=0
+FINISHED scene_0018 roll-future_obs-H3-L0.00003 bits=4512 ms=4217 ties=0
+FINISHED scene_0000 roll-future_both-H3-L0.00003 bits=3840 ms=1776 ties=0
+FINISHED scene_0000 roll-future_both-H3-L0.0001 bits=1824 ms=1494 ties=0
+scene 1/12 661s
+FINISHED scene_0018 roll-future_obs-H3-L0.0001 bits=1440 ms=2771 ties=0
+FINISHED scene_0036 roll-future_obs-H3-L0.00003 bits=2304 ms=3434 ties=0
+FINISHED scene_0018 roll-future_both-H3-L0.00003 bits=5184 ms=3960 ties=0
+FINISHED scene_0036 roll-future_obs-H3-L0.0001 bits=960 ms=2820 ties=0
+FINISHED scene_0018 roll-future_both-H3-L0.0001 bits=2112 ms=2563 ties=0
+scene 2/12 1386s
+FINISHED scene_0252 roll-future_obs-H3-L0.00003 bits=1152 ms=299 ties=0
+FINISHED scene_0252 roll-future_obs-H3-L0.0001 bits=864 ms=283 ties=0
+FINISHED scene_0252 roll-future_both-H3-L0.00003 bits=1152 ms=283 ties=0
+FINISHED scene_0252 roll-future_both-H3-L0.0001 bits=1152 ms=272 ties=0
+scene 3/12 1506s
+FINISHED scene_0269 roll-future_obs-H3-L0.00003 bits=3936 ms=713 ties=0
+FINISHED scene_0269 roll-future_obs-H3-L0.0001 bits=2400 ms=604 ties=0
+FINISHED scene_0036 roll-future_both-H3-L0.00003 bits=3072 ms=3476 ties=0
+FINISHED scene_0269 roll-future_both-H3-L0.00003 bits=3072 ms=695 ties=0
+FINISHED scene_0269 roll-future_both-H3-L0.0001 bits=2592 ms=584 ties=0
+scene 4/12 1778s
+FINISHED scene_0287 roll-future_obs-H3-L0.00003 bits=3168 ms=573 ties=0
+FINISHED scene_0287 roll-future_obs-H3-L0.0001 bits=2496 ms=609 ties=0
+FINISHED scene_0036 roll-future_both-H3-L0.0001 bits=672 ms=2829 ties=0
+scene 5/12 1962s
+FINISHED scene_0287 roll-future_both-H3-L0.00003 bits=3264 ms=635 ties=0
+FINISHED scene_0287 roll-future_both-H3-L0.0001 bits=2688 ms=526 ties=0
+scene 6/12 2021s
+FINISHED scene_0504 roll-future_obs-H3-L0.00003 bits=2304 ms=757 ties=0
+FINISHED scene_0504 roll-future_obs-H3-L0.0001 bits=960 ms=640 ties=0
+FINISHED scene_0504 roll-future_both-H3-L0.00003 bits=2400 ms=749 ties=0
+FINISHED scene_0520 roll-future_obs-H3-L0.00003 bits=2976 ms=1563 ties=0
+FINISHED scene_0504 roll-future_both-H3-L0.0001 bits=1536 ms=717 ties=0
+scene 7/12 2263s
+FINISHED scene_0520 roll-future_obs-H3-L0.0001 bits=768 ms=1503 ties=0
+FINISHED scene_0538 roll-future_obs-H3-L0.00003 bits=3360 ms=1618 ties=0
+FINISHED scene_0520 roll-future_both-H3-L0.00003 bits=2304 ms=1655 ties=0
+FINISHED scene_0538 roll-future_obs-H3-L0.0001 bits=2112 ms=1551 ties=0
+FINISHED scene_0520 roll-future_both-H3-L0.0001 bits=1344 ms=1629 ties=0
+scene 8/12 2682s
+FINISHED scene_0538 roll-future_both-H3-L0.00003 bits=3840 ms=1720 ties=0
+FINISHED scene_0538 roll-future_both-H3-L0.0001 bits=2208 ms=1416 ties=0
+scene 9/12 2917s
+FINISHED scene_0756 roll-future_obs-H3-L0.00003 bits=1824 ms=4185 ties=0
+FINISHED scene_0756 roll-future_obs-H3-L0.0001 bits=768 ms=3527 ties=0
+FINISHED scene_0772 roll-future_obs-H3-L0.00003 bits=1632 ms=8077 ties=0
+FINISHED scene_0756 roll-future_both-H3-L0.00003 bits=2496 ms=4681 ties=0
+FINISHED scene_0756 roll-future_both-H3-L0.0001 bits=672 ms=3453 ties=0
+scene 10/12 4311s
+FINISHED scene_0772 roll-future_obs-H3-L0.0001 bits=96 ms=6303 ties=0
+FINISHED scene_0789 roll-future_obs-H3-L0.00003 bits=1344 ms=7383 ties=0
+FINISHED scene_0772 roll-future_both-H3-L0.00003 bits=1632 ms=8336 ties=0
+FINISHED scene_0789 roll-future_obs-H3-L0.0001 bits=480 ms=6123 ties=0
+FINISHED scene_0772 roll-future_both-H3-L0.0001 bits=96 ms=6008 ties=0
+scene 11/12 5865s
+FINISHED scene_0789 roll-future_both-H3-L0.00003 bits=1824 ms=7069 ties=0
+FINISHED scene_0789 roll-future_both-H3-L0.0001 bits=384 ms=6232 ties=0
+scene 12/12 7083s
+roll-future_obs-H3-L0.00003    kbit/s   0.1 AP 0.222 P 0.624 R 0.258 F1 0.365 | R@P G2-4 0.799 0.421 0.197 | full G2-4 0.799 0.421 0.197 | disc@1s None reacq@1s None
+roll-future_obs-H3-L0.0001     kbit/s   0.0 AP 0.221 P 0.624 R 0.256 F1 0.363 | R@P G2-4 0.795 0.411 0.158 | full G2-4 0.795 0.411 0.158 | disc@1s None reacq@1s None
+roll-future_both-H3-L0.00003   kbit/s   0.1 AP 0.222 P 0.624 R 0.259 F1 0.366 | R@P G2-4 0.803 0.425 0.210 | full G2-4 0.803 0.425 0.210 | disc@1s None reacq@1s None
+roll-future_both-H3-L0.0001    kbit/s   0.0 AP 0.221 P 0.624 R 0.257 F1 0.364 | R@P G2-4 0.798 0.417 0.164 | full G2-4 0.798 0.417 0.164 | disc@1s None reacq@1s None
+done
+exit 0

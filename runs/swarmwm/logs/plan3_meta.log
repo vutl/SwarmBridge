@@ -1,0 +1,146 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0252 q3u-T0-Rc0.1_m bits=9405 ms=49 ties=0
+FINISHED scene_0252 q3u-T9.21-Rc0.1_m bits=1683 ms=54 ties=0
+FINISHED scene_0287 q3u-T0-Rc0.1_m bits=9405 ms=100 ties=0
+FINISHED scene_0252 q3u-T25-Rc0.1_m bits=1584 ms=53 ties=0
+FINISHED scene_0252 q3u-T50-Rc0.1_m bits=1485 ms=52 ties=0
+FINISHED scene_0269 q3u-T0-Rc0.1_m bits=9405 ms=134 ties=0
+FINISHED scene_0287 q3u-T9.21-Rc0.1_m bits=3069 ms=101 ties=0
+FINISHED scene_0252 q3u-T100-Rc0.1_m bits=1386 ms=50 ties=0
+FINISHED scene_0504 q3u-T0-Rc0.1_m bits=9405 ms=174 ties=0
+FINISHED scene_0269 q3u-T9.21-Rc0.1_m bits=4554 ms=130 ties=0
+FINISHED scene_0287 q3u-T25-Rc0.1_m bits=1386 ms=98 ties=0
+FINISHED scene_0287 q3u-T50-Rc0.1_m bits=792 ms=95 ties=0
+FINISHED scene_0269 q3u-T25-Rc0.1_m bits=2871 ms=125 ties=0
+FINISHED scene_0504 q3u-T9.21-Rc0.1_m bits=5643 ms=170 ties=0
+FINISHED scene_0000 q3u-T0-Rc0.1_m bits=9405 ms=253 ties=0
+FINISHED scene_0287 q3u-T100-Rc0.1_m bits=594 ms=99 ties=0
+FINISHED scene_0269 q3u-T50-Rc0.1_m bits=2376 ms=123 ties=0
+FINISHED scene_0520 q3u-T0-Rc0.1_m bits=9405 ms=327 ties=0
+FINISHED scene_0504 q3u-T25-Rc0.1_m bits=3564 ms=166 ties=0
+FINISHED scene_0269 q3u-T100-Rc0.1_m bits=1287 ms=123 ties=0
+FINISHED scene_0252 greedy-objt-L0-Rc0.1_m-Osn7 bits=8415 ms=471 ties=2
+FINISHED scene_0000 q3u-T9.21-Rc0.1_m bits=6237 ms=243 ties=0
+FINISHED scene_0504 q3u-T50-Rc0.1_m bits=2277 ms=169 ties=0
+FINISHED scene_0018 q3u-T0-Rc0.1_m bits=9405 ms=523 ties=0
+FINISHED scene_0520 q3u-T9.21-Rc0.1_m bits=7524 ms=332 ties=0
+FINISHED scene_0504 q3u-T100-Rc0.1_m bits=1089 ms=168 ties=0
+FINISHED scene_0000 q3u-T25-Rc0.1_m bits=4059 ms=244 ties=0
+FINISHED scene_0252 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=6039 ms=340 ties=0
+FINISHED scene_0287 greedy-objt-L0-Rc0.1_m-Osn7 bits=8613 ms=659 ties=0
+FINISHED scene_0036 q3u-T0-Rc0.1_m bits=9405 ms=733 ties=0
+FINISHED scene_0000 q3u-T50-Rc0.1_m bits=2871 ms=244 ties=0
+FINISHED scene_0520 q3u-T25-Rc0.1_m bits=4455 ms=330 ties=0
+FINISHED scene_0252 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=5346 ms=324 ties=0
+FINISHED scene_0018 q3u-T9.21-Rc0.1_m bits=8217 ms=530 ties=0
+FINISHED scene_0000 q3u-T100-Rc0.1_m bits=1485 ms=240 ties=0
+FINISHED scene_0269 greedy-objt-L0-Rc0.1_m-Osn7 bits=8910 ms=831 ties=0
+FINISHED scene_0520 q3u-T50-Rc0.1_m bits=2871 ms=328 ties=0
+FINISHED scene_0252 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=3069 ms=242 ties=0
+scene 1/12 176s
+FINISHED scene_0287 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=7425 ms=586 ties=0
+FINISHED scene_0504 greedy-objt-L0-Rc0.1_m-Osn7 bits=8712 ms=907 ties=2
+FINISHED scene_0018 q3u-T25-Rc0.1_m bits=6336 ms=521 ties=0
+FINISHED scene_0520 q3u-T100-Rc0.1_m bits=792 ms=332 ties=0
+FINISHED scene_0036 q3u-T9.21-Rc0.1_m bits=8613 ms=735 ties=0
+FINISHED scene_0538 q3u-T0-Rc0.1_m bits=9405 ms=276 ties=0
+FINISHED scene_0269 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=8118 ms=790 ties=0
+FINISHED scene_0287 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=6732 ms=549 ties=0
+FINISHED scene_0018 q3u-T50-Rc0.1_m bits=4455 ms=526 ties=0
+FINISHED scene_0538 q3u-T9.21-Rc0.1_m bits=5940 ms=282 ties=0
+FINISHED scene_0036 q3u-T25-Rc0.1_m bits=6039 ms=736 ties=0
+FINISHED scene_0504 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=7623 ms=854 ties=0
+FINISHED scene_0538 q3u-T25-Rc0.1_m bits=4158 ms=274 ties=0
+FINISHED scene_0287 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=3564 ms=433 ties=0
+scene 2/12 290s
+FINISHED scene_0018 q3u-T100-Rc0.1_m bits=2475 ms=514 ties=0
+FINISHED scene_0538 q3u-T50-Rc0.1_m bits=2970 ms=277 ties=0
+FINISHED scene_0269 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=7326 ms=749 ties=0
+FINISHED scene_0000 greedy-objt-L0-Rc0.1_m-Osn7 bits=8514 ms=1635 ties=0
+FINISHED scene_0538 q3u-T100-Rc0.1_m bits=1584 ms=275 ties=0
+FINISHED scene_0036 q3u-T50-Rc0.1_m bits=4059 ms=730 ties=0
+FINISHED scene_0269 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=2079 ms=420 ties=0
+scene 3/12 364s
+FINISHED scene_0504 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=6435 ms=804 ties=0
+FINISHED scene_0520 greedy-objt-L0-Rc0.1_m-Osn7 bits=9009 ms=1785 ties=0
+FINISHED scene_0756 q3u-T0-Rc0.1_m bits=9405 ms=656 ties=0
+FINISHED scene_0504 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=1980 ms=490 ties=0
+scene 4/12 418s
+FINISHED scene_0036 q3u-T100-Rc0.1_m bits=2475 ms=738 ties=0
+FINISHED scene_0000 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=6831 ms=1450 ties=0
+FINISHED scene_0756 q3u-T9.21-Rc0.1_m bits=9405 ms=661 ties=0
+FINISHED scene_0538 greedy-objt-L0-Rc0.1_m-Osn7 bits=8811 ms=1913 ties=1
+FINISHED scene_0756 q3u-T25-Rc0.1_m bits=6336 ms=649 ties=0
+FINISHED scene_0520 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=7821 ms=1701 ties=0
+FINISHED scene_0772 q3u-T0-Rc0.1_m bits=9405 ms=1477 ties=0
+FINISHED scene_0756 q3u-T50-Rc0.1_m bits=4158 ms=653 ties=0
+FINISHED scene_0000 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=5445 ms=1378 ties=0
+FINISHED scene_0789 q3u-T0-Rc0.1_m bits=9405 ms=1436 ties=0
+FINISHED scene_0000 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=396 ms=606 ties=0
+scene 5/12 669s
+FINISHED scene_0756 q3u-T100-Rc0.1_m bits=3069 ms=650 ties=0
+FINISHED scene_0018 greedy-objt-L0-Rc0.1_m-Osn7 bits=9207 ms=3736 ties=3
+FINISHED scene_0520 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=4653 ms=1319 ties=0
+FINISHED scene_0538 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=7425 ms=1650 ties=0
+FINISHED scene_0772 q3u-T9.21-Rc0.1_m bits=9405 ms=1412 ties=0
+FINISHED scene_0520 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=396 ms=673 ties=0
+scene 6/12 756s
+FINISHED scene_0789 q3u-T9.21-Rc0.1_m bits=9405 ms=1322 ties=0
+FINISHED scene_0538 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=4851 ms=1153 ties=0
+FINISHED scene_0036 greedy-objt-L0-Rc0.1_m-Osn7 bits=9108 ms=4043 ties=0
+FINISHED scene_0772 q3u-T25-Rc0.1_m bits=8712 ms=1286 ties=0
+FINISHED scene_0538 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=594 ms=569 ties=0
+scene 7/12 874s
+FINISHED scene_0789 q3u-T25-Rc0.1_m bits=7821 ms=1200 ties=0
+FINISHED scene_0772 q3u-T50-Rc0.1_m bits=5544 ms=1185 ties=0
+FINISHED scene_0018 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=8019 ms=3100 ties=0
+FINISHED scene_0789 q3u-T50-Rc0.1_m bits=4554 ms=1139 ties=0
+FINISHED scene_0772 q3u-T100-Rc0.1_m bits=2574 ms=1176 ties=0
+FINISHED scene_0756 greedy-objt-L0-Rc0.1_m-Osn7 bits=9207 ms=4558 ties=0
+FINISHED scene_0789 q3u-T100-Rc0.1_m bits=1485 ms=1133 ties=0
+FINISHED scene_0036 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=7722 ms=3208 ties=0
+FINISHED scene_0018 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=1683 ms=1623 ties=0
+FINISHED scene_0018 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=0 ms=893 ties=0
+scene 8/12 1247s
+FINISHED scene_0036 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=594 ms=1477 ties=0
+FINISHED scene_0036 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=0 ms=1161 ties=0
+scene 9/12 1420s
+FINISHED scene_0756 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=5445 ms=3339 ties=0
+FINISHED scene_0756 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=0 ms=961 ties=0
+FINISHED scene_0756 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=0 ms=961 ties=0
+scene 10/12 1652s
+FINISHED scene_0772 greedy-objt-L0-Rc0.1_m-Osn7 bits=9207 ms=6713 ties=0
+FINISHED scene_0789 greedy-objt-L0-Rc0.1_m-Osn7 bits=8910 ms=6726 ties=0
+FINISHED scene_0772 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=1881 ms=3502 ties=0
+FINISHED scene_0789 greedy-objt-L0.00003-Rc0.1_m-Osn7 bits=2277 ms=4033 ties=0
+FINISHED scene_0772 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=0 ms=2094 ties=0
+FINISHED scene_0789 greedy-objt-L0.0001-Rc0.1_m-Osn7 bits=0 ms=1988 ties=0
+FINISHED scene_0772 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=0 ms=2072 ties=0
+scene 11/12 2542s
+FINISHED scene_0789 greedy-objt-L0.0003-Rc0.1_m-Osn7 bits=0 ms=1831 ties=0
+scene 12/12 2586s
+q3u-T0-Rc0.1_m                 kbit/s   0.2 AP 0.245 P 0.598 R 0.258 F1 0.361 | R@P G2-4 0.797 0.416 0.208 | full G2-4 0.797 0.416 0.208 | disc@1s None reacq@1s None
+q3u-T9.21-Rc0.1_m              kbit/s   0.1 AP 0.245 P 0.603 R 0.258 F1 0.361 | R@P G2-4 0.795 0.410 0.207 | full G2-4 0.795 0.410 0.207 | disc@1s None reacq@1s None
+q3u-T25-Rc0.1_m                kbit/s   0.1 AP 0.245 P 0.607 R 0.258 F1 0.362 | R@P G2-4 0.794 0.407 0.196 | full G2-4 0.794 0.407 0.196 | disc@1s None reacq@1s None
+q3u-T50-Rc0.1_m                kbit/s   0.1 AP 0.244 P 0.612 R 0.257 F1 0.362 | R@P G2-4 0.793 0.406 0.184 | full G2-4 0.793 0.406 0.184 | disc@1s None reacq@1s None
+q3u-T100-Rc0.1_m               kbit/s   0.0 AP 0.244 P 0.618 R 0.257 F1 0.363 | R@P G2-4 0.793 0.405 0.169 | full G2-4 0.793 0.405 0.169 | disc@1s None reacq@1s None
+greedy-objt-L0-Rc0.1_m-Osn7    kbit/s   0.2 AP 0.247 P 0.614 R 0.260 F1 0.366 | R@P G2-4 0.806 0.441 0.244 | full G2-4 0.806 0.441 0.244 | disc@1s None reacq@1s None
+greedy-objt-L0.00003-Rc0.1_m-Osn7 kbit/s   0.1 AP 0.246 P 0.617 R 0.259 F1 0.365 | R@P G2-4 0.803 0.437 0.221 | full G2-4 0.803 0.437 0.221 | disc@1s None reacq@1s None
+greedy-objt-L0.0001-Rc0.1_m-Osn7 kbit/s   0.1 AP 0.244 P 0.620 R 0.257 F1 0.363 | R@P G2-4 0.800 0.424 0.162 | full G2-4 0.800 0.424 0.162 | disc@1s None reacq@1s None
+greedy-objt-L0.0003-Rc0.1_m-Osn7 kbit/s   0.0 AP 0.243 P 0.624 R 0.256 F1 0.363 | R@P G2-4 0.795 0.409 0.131 | full G2-4 0.795 0.409 0.131 | disc@1s None reacq@1s None
+done

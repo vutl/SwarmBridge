@@ -1,0 +1,432 @@
+{
+ "scenes": 12,
+ "p_target": 0.5980521682197099,
+ "p_target_from": "q3u-T0-Rc0.1_m",
+ "km_grid_s": [
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  3.0,
+  5.0
+ ],
+ "arms": {
+  "q3u-T0-Rc0.1_m": {
+   "AP": 0.24493348879080254,
+   "precision": 0.5980521682197099,
+   "recall": 0.2583434343434343,
+   "F1": 0.3608212153168437,
+   "maxF1": 0.3726993168012361,
+   "recall_full_by_group": {
+    "G1": 0.9955156950672646,
+    "G2": 0.7967687074829932,
+    "G3": 0.4155485398579321,
+    "G4": 0.20824123776444584
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.9955156950672646,
+    "G2": 0.7967687074829932,
+    "G3": 0.4155485398579321,
+    "G4": 0.20824123776444584
+   },
+   "recall_at_p": 0.2583434343434343,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6708881620596961,
+   "n_est": 85531,
+   "kbit_per_rx_s": 0.1927583262169086,
+   "bits_per_rx_frame": 94.05,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "q3u-T9.21-Rc0.1_m": {
+   "AP": 0.24490499578870367,
+   "precision": 0.6025113482284973,
+   "recall": 0.2580909090909091,
+   "F1": 0.36138111486307306,
+   "maxF1": 0.37283288515002444,
+   "recall_full_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7953514739229025,
+    "G3": 0.409629044988161,
+    "G4": 0.20682033470161035
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7953514739229025,
+    "G3": 0.409629044988161,
+    "G4": 0.20682033470161035
+   },
+   "recall_at_p": 0.2580909090909091,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6706578585604674,
+   "n_est": 84815,
+   "kbit_per_rx_s": 0.1361144321093083,
+   "bits_per_rx_frame": 66.4125,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "q3u-T25-Rc0.1_m": {
+   "AP": 0.2446368204767448,
+   "precision": 0.6073818311703775,
+   "recall": 0.2576464646464646,
+   "F1": 0.36181424873222456,
+   "maxF1": 0.37279929909894943,
+   "recall_full_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.79421768707483,
+    "G3": 0.40706393054459356,
+    "G4": 0.1959267445532049
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.79421768707483,
+    "G3": 0.40706393054459356,
+    "G4": 0.1959267445532049
+   },
+   "recall_at_p": 0.2576464646464646,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6699149739678331,
+   "n_est": 83990,
+   "kbit_per_rx_s": 0.09790093936806149,
+   "bits_per_rx_frame": 47.7675,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "q3u-T50-Rc0.1_m": {
+   "AP": 0.24434206553582655,
+   "precision": 0.6122993688007213,
+   "recall": 0.2572121212121212,
+   "F1": 0.3622512670045346,
+   "maxF1": 0.37274640105357165,
+   "recall_full_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7932256235827665,
+    "G3": 0.40607734806629836,
+    "G4": 0.18424376381433533
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7932256235827665,
+    "G3": 0.40607734806629836,
+    "G4": 0.18424376381433533
+   },
+   "recall_at_p": 0.2572121212121212,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6698130549329724,
+   "n_est": 83175,
+   "kbit_per_rx_s": 0.06560546541417592,
+   "bits_per_rx_frame": 32.01,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "q3u-T100-Rc0.1_m": {
+   "AP": 0.24398005581390583,
+   "precision": 0.6183320354326877,
+   "recall": 0.25665151515151513,
+   "F1": 0.3627401992976044,
+   "maxF1": 0.37274074972796106,
+   "recall_full_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7933673469387755,
+    "G3": 0.4048934490923441,
+    "G4": 0.16877170824123777
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7933673469387755,
+    "G3": 0.4048934490923441,
+    "G4": 0.16877170824123777
+   },
+   "recall_at_p": 0.25665151515151513,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6687200844873157,
+   "n_est": 82184,
+   "kbit_per_rx_s": 0.03466268146883006,
+   "bits_per_rx_frame": 16.9125,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "greedy-objt-L0-Rc0.1_m-Osn7": {
+   "AP": 0.2467548788926892,
+   "precision": 0.6141754787082023,
+   "recall": 0.2604848484848485,
+   "F1": 0.36581836752064,
+   "maxF1": 0.37648634435898504,
+   "recall_full_by_group": {
+    "G1": 0.9956106009917669,
+    "G2": 0.8059807256235828,
+    "G3": 0.44119968429360695,
+    "G4": 0.2442374486896116
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.9956106009917669,
+    "G2": 0.8059807256235828,
+    "G3": 0.44119968429360695,
+    "G4": 0.2442374486896116
+   },
+   "recall_at_p": 0.2604848484848485,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6696548221711788,
+   "n_est": 83976,
+   "kbit_per_rx_s": 0.1821058923996584,
+   "bits_per_rx_frame": 88.8525,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "greedy-objt-L0.00003-Rc0.1_m-Osn7": {
+   "AP": 0.24611275996999663,
+   "precision": 0.6170542449430644,
+   "recall": 0.25944949494949493,
+   "F1": 0.36530229118370716,
+   "maxF1": 0.37561588471697677,
+   "recall_full_by_group": {
+    "G1": 0.9955868745106413,
+    "G2": 0.8034297052154195,
+    "G3": 0.43666140489344907,
+    "G4": 0.2207136090937796
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.9955868745106413,
+    "G2": 0.8034297052154195,
+    "G3": 0.43666140489344907,
+    "G4": 0.2207136090937796
+   },
+   "recall_at_p": 0.25944949494949493,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6690599281834265,
+   "n_est": 83252,
+   "kbit_per_rx_s": 0.13087275832621692,
+   "bits_per_rx_frame": 63.855,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "greedy-objt-L0.0001-Rc0.1_m-Osn7": {
+   "AP": 0.2443466855212782,
+   "precision": 0.6199941537562116,
+   "recall": 0.2570909090909091,
+   "F1": 0.36346499871476307,
+   "maxF1": 0.3733351515977999,
+   "recall_full_by_group": {
+    "G1": 0.9955156950672646,
+    "G2": 0.7996031746031746,
+    "G3": 0.42363851617995263,
+    "G4": 0.1621408272813388
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.9955156950672646,
+    "G2": 0.7996031746031746,
+    "G3": 0.42363851617995263,
+    "G4": 0.1621408272813388
+   },
+   "recall_at_p": 0.2570909090909091,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6679387915525823,
+   "n_est": 82104,
+   "kbit_per_rx_s": 0.07355251921434672,
+   "bits_per_rx_frame": 35.8875,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  },
+  "greedy-objt-L0.0003-Rc0.1_m-Osn7": {
+   "AP": 0.24313054887030494,
+   "precision": 0.6235075224564732,
+   "recall": 0.25556565656565655,
+   "F1": 0.3625343444728235,
+   "maxF1": 0.37208825038481275,
+   "recall_full_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7950680272108843,
+    "G3": 0.4090370955011839,
+    "G4": 0.1313545942532365
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.995491968586139,
+    "G2": 0.7950680272108843,
+    "G3": 0.4090370955011839,
+    "G4": 0.1313545942532365
+   },
+   "recall_at_p": 0.25556565656565655,
+   "p_target": 0.5980521682197099,
+   "loc_err": 0.6667679995577989,
+   "n_est": 81157,
+   "kbit_per_rx_s": 0.020628522630230572,
+   "bits_per_rx_frame": 10.065,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  }
+ },
+ "contrasts": {},
+ "factorial": {},
+ "factorial_boot": {}
+}

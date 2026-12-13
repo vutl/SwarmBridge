@@ -1,0 +1,34 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0252 PAIR rows=479 81s
+scene 1/12 89s
+FINISHED scene_0269 PAIR rows=480 135s
+scene 2/12 237s
+FINISHED scene_0000 PAIR rows=480 240s
+scene 3/12 267s
+FINISHED scene_0287 PAIR rows=478 103s
+scene 4/12 351s
+FINISHED scene_0504 PAIR rows=480 124s
+scene 5/12 406s
+FINISHED scene_0018 PAIR rows=480 504s
+scene 6/12 539s
+FINISHED scene_0520 PAIR rows=480 232s
+scene 7/12 611s
+FINISHED scene_0036 PAIR rows=480 609s
+scene 8/12 654s
+FINISHED scene_0538 PAIR rows=480 270s
+scene 9/12 702s
+FINISHED scene_0756 PAIR rows=480 666s
+scene 10/12 1247s
+FINISHED scene_0772 PAIR rows=480 1137s
+scene 11/12 1824s
+FINISHED scene_0789 PAIR rows=480 1145s
+scene 12/12 1873s
+O-OBJT                         kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.402 0.126 | full G2-4 0.793 0.402 0.126 | disc@1s None reacq@1s None
+done

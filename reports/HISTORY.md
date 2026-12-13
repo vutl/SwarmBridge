@@ -344,6 +344,33 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**13–14/12: ISWM planner v3 + A1-2 PRef step 0d** (`phases/2026-12-07_swarmwm/iswm-planner-v3.md` §2,
+`a1-2-pref-design.md` §8i). Train scenes only; val/test untouched.
+- **Drift:** validity P(err ≤ 2 m) falls 0.69 → 0.33 over 5 s; 18.6% of messages are already false at send.
+  Validity model out-of-fold AUC 0.85 (rx_meta 0.84, packet only 0.76).
+- **Receiver:** validity-scored output Rc0.1 gives +0.023 AP for every policy (closed loop; own view, q3u, planners).
+  Output gates give ≈ 0 or less.
+- **Action-level alignment:**
+  - v2 risk (g3/g5) Spearman 0.17–0.25 with realised ΔAP;
+  - validity-weighted risk Ow is worse, and the terminal value lowers alignment;
+  - a declared rule chose sn7, which equals v2 in closed loop;
+  - 40% (greedy) / 65% (q3u) of executed messages have realised ΔAP < 0.
+- **Ablation:**
+  - the gate adds 0 and the objective adds 0;
+  - the H3 window + tail is n.s.;
+  - roll ≡ greedy-H3 (TOST ±0.0005 passed);
+  - planner − q3u on the same receiver is +0.001 to +0.002 AP at 0.10–0.12 kbit/s, and planners are below q3uc on G4 at
+    ≤ 0.05 kbit/s;
+  - communication is worth +0.0036 AP over own view, against +0.023 for the receiver output score;
+  - privileged forecasts (future_obs/both) are worth +0.0006 to +0.0012.
+- **Latency:** q3u 0.1–0.2 s, greedy 0.7–1.7 s, roll 6–12 s per decision in Python (frames about 0.5 s apart).
+- **PRef 0d (44 points):**
+  - ROLL1 beats the best tuned classical rule at all (0.24, 0.06) points, by up to +2.8% of ΔV, with the predicted
+    allocation, and it needs the movement model;
+  - it loses (down to −6%) under slow/symmetric hazards and R3;
+  - overall 13 / 18 / 13 points above / below / unresolved;
+  - LT − RFB-J ≤ 0.8%; LTB pacing hurts at K 6.
+
 **12–13/12: ISWM planner v2 + A1-2 PRef 0b/0c** (`phases/2026-12-07_swarmwm/iswm-planner-v2.md`,
 `a1-2-pref-design.md` §4–§7). Train scenes only; val after the design is locked; test untouched.
 - **Planner v2** (4523abf1, be048654, after review of 290c75e8):

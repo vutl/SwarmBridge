@@ -1,0 +1,30 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 PAIR3 rows=3040 177s
+scene 1/12 205s
+FINISHED scene_0018 PAIR3 rows=3040 310s
+scene 2/12 347s
+FINISHED scene_0252 PAIR3 rows=3032 121s
+scene 3/12 475s
+FINISHED scene_0036 PAIR3 rows=3040 335s
+scene 4/12 588s
+FINISHED scene_0269 PAIR3 rows=3040 122s
+scene 5/12 611s
+FINISHED scene_0287 PAIR3 rows=3024 104s
+scene 6/12 703s
+FINISHED scene_0504 PAIR3 rows=3040 93s
+scene 7/12 721s
+FINISHED scene_0520 PAIR3 rows=3040 159s
+scene 8/12 896s
+FINISHED scene_0538 PAIR3 rows=3040 189s
+scene 9/12 944s
+FINISHED scene_0756 PAIR3 rows=3040 352s
+scene 10/12 1294s
+FINISHED scene_0772 PAIR3 rows=3040 539s
+scene 11/12 1560s
+FINISHED scene_0789 PAIR3 rows=3040 490s
+scene 12/12 1862s
+O-OBJT                         kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.402 0.126 | full G2-4 0.793 0.402 0.126 | disc@1s None reacq@1s None
+done

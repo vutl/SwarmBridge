@@ -1,0 +1,17 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 q3u-T9.21-Rc0.1 bits=6048 ms=111 ties=0
+FINISHED scene_0000 greedy-objt-L0-Rc0.1-Osn7 bits=8256 ms=730 ties=0
+FINISHED scene_0000 greedy-objt-H3-L0-Rc0.1-Osn7_t0.7 bits=8064 ms=915 ties=0
+FINISHED scene_0000 roll-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam bits=7872 ms=6006 ties=0
+scene 1/2 795s
+FINISHED scene_0018 q3u-T9.21-Rc0.1 bits=7968 ms=239 ties=0
+FINISHED scene_0018 greedy-objt-L0-Rc0.1-Osn7 bits=8928 ms=1708 ties=3
+FINISHED scene_0018 greedy-objt-H3-L0-Rc0.1-Osn7_t0.7 bits=8640 ms=1984 ties=0
+FINISHED scene_0018 roll-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam bits=8736 ms=12433 ties=0
+scene 2/2 2457s
+q3u-T9.21-Rc0.1                kbit/s   0.2 AP 0.200 P 0.607 R 0.208 F1 0.310 | R@P G2-4 0.713 0.483 0.153 | full G2-4 0.713 0.483 0.153 | disc@1s None reacq@1s None
+greedy-objt-L0-Rc0.1-Osn7      kbit/s   0.2 AP 0.202 P 0.620 R 0.210 F1 0.314 | R@P G2-4 0.725 0.509 0.184 | full G2-4 0.725 0.509 0.184 | disc@1s None reacq@1s None
+greedy-objt-H3-L0-Rc0.1-Osn7_t0.7 kbit/s   0.2 AP 0.203 P 0.622 R 0.210 F1 0.315 | R@P G2-4 0.730 0.511 0.197 | full G2-4 0.730 0.511 0.197 | disc@1s None reacq@1s None
+roll-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam kbit/s   0.2 AP 0.203 P 0.622 R 0.210 F1 0.314 | R@P G2-4 0.731 0.510 0.189 | full G2-4 0.731 0.510 0.189 | disc@1s None reacq@1s None
+done

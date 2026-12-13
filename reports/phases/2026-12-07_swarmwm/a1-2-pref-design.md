@@ -1060,6 +1060,46 @@ Rule, declared now: the smallest M at which doubling gives no detectable gain. T
 | ROLL2 | 24,100 |
 | total | ≈ 101,600 (≈ 28 CPU-h, ≈ 9.4 h wall at 3 processes) |
 
+### 8i. Results (13–14/12; pilot 2 × 2,000 and confirmatory 5 × 2,000 episodes at all 44 points; 46,913 s wall)
+
+Files: `runs/swarmwm/a1/pref/step0d.json` (all arms, block means, per-arm statistics, difference in differences),
+`step0d_pilot.json`, `step0d_conf.jsonl`, `step0d.log`. Every number below is a paired contrast over the 5 confirmatory
+blocks, 95% t interval, as a percentage of ΔV. `*` = interval above 0, `−` = below 0.
+
+**Rollout vs the best classical rule (ROLL1 − best classical, pilot-selected).**
+- Above at 13 / 44 points, below at 18 / 44, unresolved at 13 / 44.
+- Above at all six (0.24, 0.06) points: +1.4%, +1.6%, +2.2%, +1.2%, +2.6%, +0.8% (K 2, 4, 6 × R5b4, R3), and +2.5% with
+  ε 0.2.
+- Also above at (0.12, 0.03) K 2 / 4 R5b4 (+0.5 / +0.8%), at the mirror (0.03, 0.12) K 4 R5b4 (+0.6%), and at
+  (0.15, 0.15) K 2 R3, K 4 / 6 R5b4 (+0.3 to +0.6%).
+- Below at every slow symmetric point with K ≥ 4 or R3 (down to −6.2% at (0.06, 0.06) K 6 R3), and at K 6 or R3 for
+  (0.12, 0.03) and its mirror (down to −4.3%).
+- Largest absolute gain: +0.017 J at (0.24, 0.06) K 6 R5b4 (ROLL1 0.2088 vs RFB-J 0.1921; ΔV 0.48).
+
+**Expectations (§8g):**
+
+| # | expectation | outcome |
+|---|---|---|
+| 1 | symmetric: LT = RFB-J; \|ROLL1 − RFB-J\| small | LT = RFB-J exactly. ROLL1 is within ±0.7% at R5b4 K 2, but −1% to −6% at R3 and at K ≥ 4 for slow hazards (approximate sender model) |
+| 2 | asymmetric: LT − RFB-J > 0 and > matched control; ROLL1 − LT > 0 | LT − RFB-J > 0 at 14 / 19 asymmetric points (incl. ε 0.2) (+0.1% to +0.8%). Difference in differences > 0 for LT − RFB-J in 13 / 18 pairs. ROLL1 − LT > 0 at all 6 (0.24, 0.06) points and at K 2 / 4 R5b4 for (0.12, 0.03) and the mirror; < 0 at K 6 and R3 there |
+| 3 | allocation: fewer fast, more slow sends; more budget left early | Yes at every asymmetric R5b4 point. E.g. (0.24, 0.06) K 4: fast / slow sends RFB-J 3.20 / 0.80, LT 2.99 / 1.00, ROLL1 2.55 / 1.44, ROLL2 2.47 / 1.51; budget left at t = 10: 1.30, 1.56, 2.17, 2.40 |
+| 4 | movement: ROLL1 − ROLL1-F > 0 | > 0 at 11 / 12 subset points (+0.4% to +4.4%), including the symmetric ones; +0.1% n.s. at (0.075, 0.075) K 6 |
+| 5 | ROLL2 ≈ ROLL1 | ROLL2 − ROLL1 from 0.0% to +1.3%, > 0 at 7 / 12 points; largest at K 6 |
+| 6 | LTB − LT ≥ 0 at K 6 | Not met. LTB − LT < 0 at 11 / 14 K 6 points (−0.3% to −1.5%); > 0 only at (0.03, 0.03) K 6 R3 (+0.4%) |
+| 7 | mirror shows the same sign pattern | Yes: (0.03, 0.12) matches (0.12, 0.03) in sign for LT − RFB-J and ROLL1 − LT at every K and regime |
+
+**Reading.**
+- Under strongly asymmetric hazards ((0.24, 0.06)) the rollout planner beats every tuned classical rule at every K,
+  regime and ε. The gain grows with K, up to +2.8% of ΔV over LT.
+- It comes with the predicted allocation (fewer sends of the fast fact, budget kept for later) and depends on the
+  movement model (ROLL1-F loses).
+- Under slow or symmetric hazards and in regime R3, ROLL1 is below the classical rules. Its open-loop continuation and
+  declared w-model approximation cost more than planning gains there.
+- The lifetime correction LT − RFB-J is real but small (≤ 0.8% of ΔV).
+- In absolute terms all differences are small next to ΔV (best +2.8%).
+
+**Computation:** ROLL1 0.17–1.6 ms per sender-decision (threshold arms ≈ 0.02 ms); ROLL2 about 3× ROLL1.
+
 ## 9. Secondary study, design only (not run): on-demand forward-link sensing
 
 This study is kept secondary to 0d. It needs its own code, tests and a final pre-declaration before any run.

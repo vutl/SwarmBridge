@@ -1,0 +1,14 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0000 ex-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam bits=7776 ms=19452 ties=0
+scene 1/3 1970s
+FINISHED scene_0018 ex-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam bits=8640 ms=36456 ties=0
+scene 2/3 3677s
+FINISHED scene_0036 ex-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam bits=9024 ms=42073 ties=0
+scene 3/3 4249s
+ex-objt-H3-L0-Rc0.1-Osn7_t0.7-Blam kbit/s   0.2 AP 0.243 P 0.630 R 0.255 F1 0.363 | R@P G2-4 0.722 0.430 0.196 | full G2-4 0.722 0.430 0.196 | disc@1s None reacq@1s None
+done

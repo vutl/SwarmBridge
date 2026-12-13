@@ -1,0 +1,67 @@
+O-OBJT                         kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.402 0.126 | full G2-4 0.793 0.402 0.126 | disc@1s None reacq@1s None
+q3u-T0                         kbit/s   0.2 AP 0.222 P 0.598 R 0.258 F1 0.361 | R@P G2-4 0.795 0.401 0.199 | full G2-4 0.797 0.415 0.208 | disc@1s None reacq@1s None
+q3u-T9.21                      kbit/s   0.1 AP 0.222 P 0.603 R 0.258 F1 0.361 | R@P G2-4 0.794 0.398 0.198 | full G2-4 0.795 0.409 0.207 | disc@1s None reacq@1s None
+q3u-T25                        kbit/s   0.1 AP 0.221 P 0.607 R 0.258 F1 0.362 | R@P G2-4 0.794 0.399 0.190 | full G2-4 0.794 0.407 0.196 | disc@1s None reacq@1s None
+q3u-T50                        kbit/s   0.1 AP 0.221 P 0.612 R 0.257 F1 0.362 | R@P G2-4 0.793 0.401 0.180 | full G2-4 0.793 0.406 0.184 | disc@1s None reacq@1s None
+q3u-T100                       kbit/s   0.0 AP 0.221 P 0.618 R 0.257 F1 0.363 | R@P G2-4 0.793 0.404 0.167 | full G2-4 0.793 0.405 0.169 | disc@1s None reacq@1s None
+q3uc-T9.21                     kbit/s   0.1 AP 0.222 P 0.609 R 0.258 F1 0.363 | R@P G2-4 0.797 0.405 0.201 | full G2-4 0.797 0.414 0.207 | disc@1s None reacq@1s None
+q3uc-T25                       kbit/s   0.1 AP 0.221 P 0.612 R 0.258 F1 0.363 | R@P G2-4 0.794 0.404 0.191 | full G2-4 0.794 0.409 0.195 | disc@1s None reacq@1s None
+q3uc-T50                       kbit/s   0.1 AP 0.221 P 0.616 R 0.257 F1 0.363 | R@P G2-4 0.793 0.407 0.181 | full G2-4 0.793 0.409 0.183 | disc@1s None reacq@1s None
+q3uc-T100                      kbit/s   0.0 AP 0.221 P 0.620 R 0.257 F1 0.363 | R@P G2-4 0.793 0.407 0.163 | full G2-4 0.793 0.408 0.165 | disc@1s None reacq@1s None
+greedy-objt-L0                 kbit/s   0.2 AP 0.224 P 0.614 R 0.260 F1 0.366 | R@P G2-4 0.805 0.434 0.239 | full G2-4 0.806 0.441 0.244 | disc@1s None reacq@1s None
+greedy-objt-L0.00003           kbit/s   0.1 AP 0.223 P 0.617 R 0.259 F1 0.365 | R@P G2-4 0.803 0.431 0.218 | full G2-4 0.803 0.437 0.222 | disc@1s None reacq@1s None
+greedy-objt-L0.0001            kbit/s   0.1 AP 0.221 P 0.620 R 0.257 F1 0.364 | R@P G2-4 0.800 0.422 0.164 | full G2-4 0.800 0.425 0.165 | disc@1s None reacq@1s None
+greedy-objt-L0.0003            kbit/s   0.0 AP 0.220 P 0.623 R 0.256 F1 0.363 | R@P G2-4 0.795 0.408 0.132 | full G2-4 0.795 0.408 0.132 | disc@1s None reacq@1s None
+greedy-objt-L0.001             kbit/s   0.0 AP 0.220 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.793 0.403 0.126 | full G2-4 0.793 0.403 0.126 | disc@1s None reacq@1s None
+roll-objt-H3-L0                kbit/s   0.2 AP 0.223 P 0.616 R 0.260 F1 0.366 | R@P G2-4 0.806 0.433 0.231 | full G2-4 0.806 0.437 0.234 | disc@1s None reacq@1s None
+roll-objt-H3-L0.00003          kbit/s   0.1 AP 0.223 P 0.618 R 0.260 F1 0.366 | R@P G2-4 0.803 0.431 0.226 | full G2-4 0.803 0.434 0.228 | disc@1s None reacq@1s None
+roll-objt-H3-L0.0001           kbit/s   0.1 AP 0.222 P 0.620 R 0.258 F1 0.364 | R@P G2-4 0.797 0.423 0.189 | full G2-4 0.797 0.425 0.191 | disc@1s None reacq@1s None
+roll-objt-H3-L0.0003           kbit/s   0.0 AP 0.220 P 0.621 R 0.256 F1 0.363 | R@P G2-4 0.794 0.407 0.147 | full G2-4 0.794 0.408 0.147 | disc@1s None reacq@1s None
+roll-objt-H3-L0.001            kbit/s   0.0 AP 0.220 P 0.621 R 0.256 F1 0.362 | R@P G2-4 0.793 0.404 0.145 | full G2-4 0.793 0.404 0.145 | disc@1s None reacq@1s None
+roll-objt-H5-L0                kbit/s   0.1 AP 0.223 P 0.618 R 0.259 F1 0.366 | R@P G2-4 0.803 0.426 0.223 | full G2-4 0.804 0.429 0.225 | disc@1s None reacq@1s None
+roll-objt-H10-L0               kbit/s   0.1 AP 0.222 P 0.620 R 0.259 F1 0.365 | R@P G2-4 0.802 0.425 0.203 | full G2-4 0.803 0.427 0.204 | disc@1s None reacq@1s None
+roll-cv-H3-L0                  kbit/s   0.1 AP 0.222 P 0.621 R 0.259 F1 0.365 | R@P G2-4 0.802 0.422 0.210 | full G2-4 0.802 0.424 0.211 | disc@1s None reacq@1s None
+roll-future_obs-H3-L0          kbit/s   0.1 AP 0.223 P 0.622 R 0.260 F1 0.366 | R@P G2-4 0.805 0.425 0.231 | full G2-4 0.805 0.427 0.232 | disc@1s None reacq@1s None
+roll-future_obs-H3-L0.00003    kbit/s   0.1 AP 0.222 P 0.624 R 0.258 F1 0.365 | R@P G2-4 0.799 0.421 0.197 | full G2-4 0.799 0.421 0.197 | disc@1s None reacq@1s None
+roll-future_obs-H3-L0.0001     kbit/s   0.0 AP 0.221 P 0.624 R 0.256 F1 0.363 | R@P G2-4 0.795 0.411 0.158 | full G2-4 0.795 0.411 0.158 | disc@1s None reacq@1s None
+roll-future_both-H3-L0         kbit/s   0.1 AP 0.223 P 0.622 R 0.260 F1 0.367 | R@P G2-4 0.806 0.432 0.244 | full G2-4 0.806 0.434 0.245 | disc@1s None reacq@1s None
+roll-future_both-H3-L0.00003   kbit/s   0.1 AP 0.222 P 0.624 R 0.259 F1 0.366 | R@P G2-4 0.803 0.425 0.210 | full G2-4 0.803 0.425 0.210 | disc@1s None reacq@1s None
+roll-future_both-H3-L0.0001    kbit/s   0.0 AP 0.221 P 0.624 R 0.257 F1 0.364 | R@P G2-4 0.798 0.417 0.163 | full G2-4 0.798 0.417 0.164 | disc@1s None reacq@1s None
+beam-objt-H3-W2-L0             kbit/s   0.2 AP 0.224 P 0.613 R 0.260 F1 0.365 | R@P G2-4 0.806 0.430 0.235 | full G2-4 0.806 0.439 0.240 | disc@1s None reacq@1s None
+beam-objt-H3-W8-L0             kbit/s   0.2 AP 0.224 P 0.614 R 0.260 F1 0.366 | R@P G2-4 0.804 0.433 0.238 | full G2-4 0.805 0.441 0.244 | disc@1s None reacq@1s None
+roll-objt-H3 - greedy-objt @ 0.03: AP +0.00005 [-0.00037,+0.00048] G4@p +0.0085
+roll-objt-H3 - greedy-objt @ 0.05: AP +0.00017 [-0.00041,+0.00070] G4@p +0.0120
+roll-objt-H3 - greedy-objt @ 0.08: AP +0.00044 [-0.00048,+0.00133] G4@p +0.0203
+roll-objt-H3 - greedy-objt @ 0.1: AP +0.00041 [-0.00034,+0.00110] G4@p +0.0175
+roll-objt-H3 - greedy-objt @ 0.12: AP +0.00037 [-0.00034,+0.00116] G4@p +0.0147
+roll-objt-H3 - greedy-objt @ 0.15: AP +0.00008 [-0.00043,+0.00060] G4@p +0.0031
+roll-objt-H3 - q3u @ 0.05: AP -0.00016 [-0.00080,+0.00038] G4@p -0.0126
+roll-objt-H3 - q3u @ 0.08: AP +0.00053 [-0.00043,+0.00130] G4@p +0.0055
+roll-objt-H3 - q3u @ 0.1: AP +0.00098 [+0.00030,+0.00166] G4@p +0.0167
+roll-objt-H3 - q3u @ 0.12: AP +0.00144 [+0.00079,+0.00217] G4@p +0.0292
+roll-objt-H3 - q3u @ 0.15: AP +0.00156 [+0.00087,+0.00234] G4@p +0.0317
+greedy-objt - q3u @ 0.05: AP -0.00033 [-0.00125,+0.00064] G4@p -0.0246
+greedy-objt - q3u @ 0.08: AP +0.00008 [-0.00095,+0.00130] G4@p -0.0148
+greedy-objt - q3u @ 0.1: AP +0.00057 [-0.00036,+0.00152] G4@p -0.0008
+greedy-objt - q3u @ 0.12: AP +0.00107 [+0.00018,+0.00188] G4@p +0.0145
+greedy-objt - q3u @ 0.15: AP +0.00148 [+0.00084,+0.00221] G4@p +0.0286
+roll-objt-H3 - q3uc @ 0.03: AP -0.00048 [-0.00105,+0.00003] G4@p -0.0182
+roll-objt-H3 - q3uc @ 0.05: AP -0.00038 [-0.00087,+0.00016] G4@p -0.0185
+roll-objt-H3 - q3uc @ 0.08: AP +0.00033 [-0.00040,+0.00100] G4@p -0.0004
+roll-objt-H3 - q3uc @ 0.1: AP +0.00071 [+0.00028,+0.00126] G4@p +0.0115
+q3uc - q3u @ 0.05: AP +0.00022 [-0.00008,+0.00047] G4@p +0.0059
+q3uc - q3u @ 0.08: AP +0.00020 [-0.00019,+0.00056] G4@p +0.0060
+q3uc - q3u @ 0.1: AP +0.00027 [-0.00019,+0.00069] G4@p +0.0052
+roll-future_obs-H3 - roll-objt-H3 @ 0.03: AP +0.00062 [+0.00035,+0.00089] G4@p +0.0177
+roll-future_obs-H3 - roll-objt-H3 @ 0.05: AP +0.00093 [+0.00054,+0.00137] G4@p +0.0299
+roll-future_obs-H3 - roll-objt-H3 @ 0.08: AP +0.00056 [+0.00004,+0.00128] G4@p +0.0205
+roll-future_obs-H3 - roll-objt-H3 @ 0.1: AP +0.00028 [-0.00010,+0.00073] G4@p +0.0144
+roll-future_both-H3 - roll-objt-H3 @ 0.03: AP +0.00078 [+0.00033,+0.00132] G4@p +0.0182
+roll-future_both-H3 - roll-objt-H3 @ 0.05: AP +0.00123 [+0.00080,+0.00176] G4@p +0.0349
+roll-future_both-H3 - roll-objt-H3 @ 0.08: AP +0.00105 [+0.00054,+0.00172] G4@p +0.0318
+roll-future_both-H3 - roll-objt-H3 @ 0.1: AP +0.00080 [+0.00038,+0.00128] G4@p +0.0266
+roll-future_both-H3 - roll-future_obs-H3 @ 0.03: AP +0.00016 [-0.00010,+0.00051] G4@p +0.0005
+roll-future_both-H3 - roll-future_obs-H3 @ 0.05: AP +0.00030 [+0.00005,+0.00055] G4@p +0.0049
+roll-future_both-H3 - roll-future_obs-H3 @ 0.08: AP +0.00049 [+0.00023,+0.00075] G4@p +0.0113
+roll-future_both-H3 - roll-future_obs-H3 @ 0.1: AP +0.00052 [+0.00023,+0.00078] G4@p +0.0122
+done
