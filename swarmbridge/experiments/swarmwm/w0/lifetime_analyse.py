@@ -202,6 +202,10 @@ def ap_from(scores, tps, n_all):
 def pair(args):
     files = sorted(glob.glob(os.path.join(args.dir, f"pair_{args.arm}_*.pkl.gz")))
     D = [pickle.load(gzip.open(fn, "rb")) for fn in files]
+    V3 = []                                        # PAIR3 v3-objective predictions, keyed (rx, f, cand, obj code)
+    for fn, d in zip(files, D):
+        f3 = fn.replace(f"pair_{args.arm}_", f"pair3_{args.arm}_")
+        V3.append(pickle.load(gzip.open(f3, "rb")) if os.path.exists(f3) else {})
     # base pool
     keys, base = [], []
     n_all = 0
@@ -253,7 +257,10 @@ def pair(args):
                 parts_c = np.array(v["parts"], float)
                 dp = (parts_c - parts_skip).sum(0)             # n, missed, false, loc, false_near
                 tr = np.array(v["trace"], float).reshape(-1, 4)
-                pr = v["pred"] or {}
+                pr = dict(v["pred"] or {})
+                for (r3, f3_, c3, oc), val in V3[si].items():
+                    if r3 == rx and f3_ == f and c3 == c:
+                        pr[f"v3_{oc}"] = val
                 recs.append(dict(si=si, rx=rx, f=f, cand=list(c), executed=int(c == dec["executed"]),
                                  in_short=int(c in dec["shortlist"]), gid=v["gid"],
                                  dAP=ap_c - ap_skip, dTP=cnt_c["tp"] - cnt_skip["tp"], dFP=cnt_c["fp"] - cnt_skip["fp"],

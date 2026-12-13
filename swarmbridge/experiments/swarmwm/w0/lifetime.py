@@ -239,6 +239,37 @@ def pair_scene(scene, gt, bad, groups, seed, actions):
     return base_rows, decisions
 
 
+# ----------------------------------------------------------------------------- PAIR3 (v3 objective predictions)
+V3_OBJS = os.environ.get("LIFE_V3", "v2,w,wt0.7,sn7,w_sn6,w_sn7,w_sn8,w_sn7_t0.7").split(",")
+
+
+def pair3_scene(scene, seed, actions, cand_sets):
+    """v3 objective predictions (receiver R0 with validity computed, so the realised PAIR effects apply):
+    greedy over the H3 window (+ tail) for each candidate in cand_sets[(rx, f)], cost(cand) - cost(SKIP)."""
+    import planning3 as P3
+    rx = dict(P3.parse_rx("0"), need_u=True)
+    act = collections.defaultdict(dict)
+    for r_, f, s, tid in actions:
+        act[int(r_)][int(f)] = (int(s), int(tid))
+    out = {}
+    for r_ in range(5):
+        table, pending = {}, []
+        for f in range(NF):
+            cands = cand_sets.get((r_, f), [])
+            if cands:
+                inflight = [(sent, pkt) for due, sent, pkt in pending]
+                fc = P3.Forecast(scene, f, 3, "objt", r_, rx)
+                byid = {(m[0][0], m[0][1]): m for m in fc.cands[0]}
+                for oc in V3_OBJS:
+                    pl = P3.Planner(fc, table, inflight, seed, 0.0, rx, P3.parse_obj(oc), base="lam")
+                    c0 = pl.skip_cost(pl.root, None)
+                    for c in cands:
+                        if c is not None and c in byid:
+                            out[(r_, f, c, oc)] = pl.skip_cost(pl.root, byid[c]) - c0
+            table, pending, _ = step_rx(scene, r_, seed, f, table, pending, act[r_].get(f))
+    return out
+
+
 # ----------------------------------------------------------------------------- job
 def scene_job(args):
     name, T, dets, gt, bad, arms, model, norm, si = args
@@ -255,6 +286,13 @@ def scene_job(args):
         rows = drift_rows(scene, gt, bad)
         np.savez_compressed(OUT / f"drift_{name}.npz", rows=rows, cols=np.array(DRIFT_COLS))
         n_out = len(rows)
+    elif MODE == "PAIR3":
+        actions = json.load(open(Path(SRC) / f"{name}_{SRC_ARM}.json"))["actions"]
+        d = pickle.load(gzip.open(OUT / f"pair_{SRC_ARM}_{name}.pkl.gz", "rb"))
+        cand_sets = {(x["rx"], x["f"]): list(x["cands"]) for x in d["decisions"]}
+        preds = pair3_scene(scene, si, actions, cand_sets)
+        pickle.dump(preds, gzip.open(OUT / f"pair3_{SRC_ARM}_{name}.pkl.gz", "wb"))
+        n_out = len(preds)
     else:
         actions = json.load(open(Path(SRC) / f"{name}_{SRC_ARM}.json"))["actions"]
         base_rows, decisions = pair_scene(scene, gt, bad, groups, si, actions)

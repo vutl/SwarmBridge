@@ -81,18 +81,33 @@ def parse_rx(code):
 
 
 def parse_obj(code):
-    cfg = dict(weighted=False, tail=None)
+    """v2 | tokens joined by '_': w (validity in the match cost), s<x> (report weight = sigmoid((score - x) / SCORE_TAU)
+    with the receiver's output score; 'n' = minus, e.g. sn7 -> x = -7), t<g> (terminal value). Legacy: w, wt<g>."""
+    cfg = dict(weighted=False, tail=None, s0=None)
     code = code or "v2"
     if code == "v2":
         return cfg
-    if code.startswith("w"):
-        cfg["weighted"] = True
-        code = code[1:]
-    if code.startswith("t"):
-        cfg["tail"] = float(code[1:])
-    elif code:
-        raise ValueError(code)
+    toks = code.split("_") if "_" in code else ([code[0], code[1:]] if code.startswith("wt") else [code])
+    for tok in toks:
+        if not tok:
+            continue
+        if tok == "w":
+            cfg["weighted"] = True
+        elif tok[0] == "t":
+            cfg["tail"] = float(tok[1:])
+        elif tok[0] == "s":
+            cfg["s0"] = -float(tok[2:]) if tok[1] == "n" else float(tok[1:])
+        else:
+            raise ValueError(code)
     return cfg
+
+
+SCORE_TAU = float(os.environ.get("PLAN_SCORE_TAU", "1.0"))
+
+
+def report_weight(e, rx, s0):
+    z = (score(e, rx) - s0) / SCORE_TAU
+    return 1.0 / (1.0 + math.exp(-max(min(z, 50), -50)))
 
 
 def parse(arm):
@@ -292,18 +307,19 @@ def greedy_eval(est, xy, rx):
 
 
 # ----------------------------------------------------------------------------- risk
-def risk(estimates, targets, weighted):
-    """expected set risk per target (normalised by c/2 * n). estimates (pos, var, u); targets (pos, var, r)."""
+def risk(estimates, targets, weighted, wfun=None):
+    """expected set risk per target (normalised by c/2 * n). estimates (pos, var, u); targets (pos, var, r).
+    u = validity if weighted else 1; report weight w = wfun(e) if given, else u."""
     n = len(targets)
     if n == 0:
         return 0.0
     half = GOSPA_C / 2
     tr = np.array([r for _, _, r in targets])
     m = len(estimates)
-    w = np.array([e[2] if weighted else 1.0 for e in estimates]) if m else np.zeros(0)
+    u = np.array([e[2] if weighted else 1.0 for e in estimates]) if m else np.zeros(0)
+    w = np.array([wfun(e) for e in estimates]) if (m and wfun is not None) else u
     total = tr.sum() * half + w.sum() * half
     if m:
-        u = w                                    # validity = report weight (Ow); 1 for v2
         tp = np.array([p for p, _, _ in targets])
         ep = np.array([e[0] for e in estimates])
         es = np.sqrt(np.array([e[1] for e in estimates]).sum(1))
@@ -367,6 +383,8 @@ class Forecast(P2.Forecast):
 class Planner(P2.Planner):
     def __init__(self, fc, table, inflight, seed, lam, rx, obj, base="thr", base_thr=9.21):
         self.rx, self.obj, self.base = rx, obj, base
+        s0 = obj.get("s0")
+        self.wfun = (lambda e: report_weight(e, rx, s0)) if s0 is not None else None
         super().__init__(fc, table, inflight, seed, lam, base_thr)
 
     def packet(self, msg):
@@ -409,7 +427,7 @@ class Planner(P2.Planner):
                 q.append((f + self.delay(f, action[0][0], s), self.packet(action)))
             tab, q = arrive(tab, q, f)
             new.append((tab, q))
-            costs.append(risk(self.fused(k, tab, t), self.fc.targets[k], self.obj["weighted"]))
+            costs.append(risk(self.fused(k, tab, t), self.fc.targets[k], self.obj["weighted"], self.wfun))
             self.evals += 1
         dt = (self.fc.times[k + 1] - t) if k + 1 < self.fc.steps else (
             self.fc.times[1] - self.fc.times[0] if self.fc.steps > 1 else 0.5)
@@ -431,7 +449,7 @@ class Planner(P2.Planner):
             for tab, q in states:
                 tab2, _ = arrive(tab, list(q), self.fc.frame + k + tau)
                 cs.append(risk(self.fused(k, tab2, t_end, age_shift=tau * dt, t_pos=t_end), self.fc.targets[k],
-                               self.obj["weighted"]))
+                               self.obj["weighted"], self.wfun))
                 self.evals += 1
             tot += (g ** tau) * float(np.mean(cs)) * dt
         return tot

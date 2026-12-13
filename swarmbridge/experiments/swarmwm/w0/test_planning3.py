@@ -124,11 +124,30 @@ def test_lambda_aware_base_respects_price(monkeypatch):
 def test_parse_arms():
     c = P.parse("roll-objt-H3-L0.0001-Rg2.5_c0.1-Owt0.8-Blam")
     assert c["mode"] == "roll" and c["h"] == 3 and c["rx"]["gate_age"] == 2.5 and c["rx"]["conf"] == 0.1
-    assert c["obj"] == dict(weighted=True, tail=0.8) and c["base"] == "lam"
+    assert c["obj"] == dict(weighted=True, tail=0.8, s0=None) and c["base"] == "lam"
     c = P.parse("O-OBJT-Rg3")
     assert c["mode"] == "O" and c["rx"]["gate_age"] == 3.0
     c = P.parse("q3uc-T25-Rc0.1_m")
     assert c["thr"] == 25.0 and c["rx"]["meta"]
+
+
+def test_score_weighted_objective():
+    c = P.parse_obj("w_sn7_t0.8")
+    assert c == dict(weighted=True, tail=0.8, s0=-7.0)
+    assert P.parse_obj("wt0.7") == dict(weighted=True, tail=0.7, s0=None)
+    rng = np.random.default_rng(1)
+    est = [(rng.uniform(0, 9, 2), rng.uniform(.01, 3, 2), float(rng.uniform(.1, 1))) for _ in range(6)]
+    tg = [(rng.uniform(0, 9, 2), np.ones(2), float(rng.uniform(.1, 1))) for _ in range(4)]
+    # weight 1 and no validity = v2
+    assert abs(P.risk(est, tg, False, lambda e: 1.0) - P2.risk([(e[0], e[1]) for e in est], tg)) < 1e-12
+    # a far false estimate with a low output score (large variance) costs less than one with a high score
+    rx = P.parse_rx("0")
+    wf = lambda e: P.report_weight(e, rx, -1.0)
+    good = [(np.array([0., 0.]), np.full(2, .01), 1.0)]
+    t1 = [(np.array([0., 0.]), np.ones(2), 1.0)]
+    lo = good + [(np.array([30., 0.]), np.full(2, 50.0), 1.0)]
+    hi = good + [(np.array([30., 0.]), np.full(2, .01), 1.0)]
+    assert P.risk(lo, t1, False, wf) < P.risk(hi, t1, False, wf)
 
 
 if __name__ == "__main__":
