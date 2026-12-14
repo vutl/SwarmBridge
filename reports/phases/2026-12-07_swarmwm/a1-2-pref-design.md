@@ -1109,89 +1109,133 @@ blocks, 95% t interval, as a percentage of ΔV. `*` = interval above 0, `−` = 
 
 **Computation:** ROLL1 0.17–1.6 ms per sender-decision (threshold arms ≈ 0.02 ms); ROLL2 about 3× ROLL1.
 
-## 9. Secondary study, design only (not run): on-demand forward-link sensing
+## 9. Secondary study, design only (not run, not implemented): on-demand forward-link sensing
 
-This study is kept secondary to 0d. It needs its own code, tests and a final pre-declaration before any run.
+**Redesigned 15/12/2026** after the 15/12 review and the Deep Research update. They found the first design (13/12)
+invalid in one place: with e_bad = 1.0 (`channel.py`), a forward probe can never return a Bad report. The earlier
+design text is in git history (commit `29de5067`).
 
-Background:
-- 0c part 3 found fixed-schedule link reports useful at 0 of 9 points at a report cost of 1/16 of a send. The
+This is kept secondary to the A-D transition study ([../2026-12-15_cisdm/pref-transition-prereg.md](../2026-12-15_cisdm/pref-transition-prereg.md)):
+- it reuses that study's observation-aware rollout;
+- no code is written until that rollout exists and is tested;
+- a final pre-declaration comes before any run.
+
+**Background:**
+- 0c part 3 found fixed-schedule link reports useful at 0 of 9 points, at a report cost of 1/16 of a send. The
   break-even cost was ≤ 1/30.
-- The reviewer asked for adaptive sensing that is used only when the expected observation could change the send
-  decision.
-- The fixed-schedule negative result is not evidence against every adaptive sensing policy.
+- The reviewer asked for adaptive sensing, used only when the expected observation could change the send decision.
+- The fixed-schedule negative result is not evidence against every adaptive policy.
+- The 0d reading also points here: if PRIV − best causal arm stays large in the A-D study, the missing piece is
+  current-state information.
 
-### 9a. Model (planned `pref5.py`, extending pref4)
+### 9a. Why the first design was wrong
 
-**Probe action.** New action PROBE_k: in the slot, the sender sends a probe (pilot plus request) on channel k's
-forward link instead of a fact packet. The one-packet-per-step rule still holds.
+- Under R5b4 the forward link loses every packet in Bad (e_bad = 1.0) and almost none in Good (e_good = 0.01).
+- A probe on the forward link is itself a forward packet. In Bad it is never received, so the receiver cannot report
+  "Bad".
+- The outcomes of a probe are therefore **{report Good, nothing}**, and "nothing" mixes forward Bad with reverse
+  loss.
+- The old test "a zero-cost probe every slot reproduces L3 d 1" is false. L3 reported F_t whatever its value.
+  **Removed.**
+- A fact SEND already acts as a probe: its piggybacked receipt reveals delivery, and so F_t, at a cost of one budget
+  unit.
+- So a PROBE can only be worth more than a SEND when two things hold:
+  - it is cheaper (κ_p < 1);
+  - the information changes a later send decision enough to pay for the occupied slot.
 
-**Forward and reverse links.**
-- The probe is received iff the forward link delivers in slot t. It uses the same uniform as a fact packet in that
-  slot and depends on the GE state F_t.
-- The receiver measures F_t from the probe: exactly in the primary model; flipped with probability q_m = 0.1 in a
-  variant.
-- It replies in the same slot over the reverse link r → a. This is the independent GE chain that also carries r's own
-  packets to a, and with them the piggybacked receipts.
-- The forward and reverse links stay independent, as in `channel.draw_trace`. There is no reciprocity.
+### 9b. Model (planned `pref6.py` on top of `pref5.py`)
 
-**What the sender learns.**
-- At decision t + 1 the sender has either a report of F_t or nothing.
-- "Nothing" is informative: P(nothing | F_t, R_t) = 1 − (1 − e_{F_t})(1 − e_{R_t}).
-- The filter therefore tracks the reverse state R jointly, b(F, R, v, w) per channel, and conditions exactly on the
-  outcome.
-- R is also updated by the arrival of r's own packets. A missing packet stays uninformative (the missing-at-random
-  approximation of §4b).
-- Reverse-report loss is modelled explicitly, not abstracted away as in 0c part 3.
+**Action set per sender and slot:** {SKIP, SEND_0, SEND_1, PROBE_0, PROBE_1}.
+- One action per slot.
+- A PROBE occupies the slot, so no fact is sent in that slot. This **opportunity cost** is part of the dynamics, not a
+  separate charge.
 
-**Response content.**
-- Primary: a 1-bit forward-state report.
-- Variant S-LR: the response also carries the receiver's held version (a receipt), so that link information can be
-  separated from knowledge information.
+**Forward leg.**
+- PROBE_k is received iff the forward link of channel k delivers in slot t: the same uniform as a fact packet, so
+  P = 1 − e_{F_t}.
 
-**Delay.** The report about F_t is used at t + 1. A variant uses it at t + 2.
+**Pilot-detection variant (declared PHY assumption).**
+- The receiver detects a probe's pilot even when it cannot decode it: with probability d_B in Bad, and always in
+  Good.
+- A detected-but-not-decoded probe produces a "Bad" report.
+- d_B ∈ {0 (primary, follows e_bad = 1.0), 0.5}.
 
-**Costs.**
-- The probe (request plus pilot) costs κ_p of a send from the sender's budget.
-- The response costs κ_r from the responder's budget; the responder is itself a sender.
-- A responder with less than κ_r left does not respond. The sender treats this case as a loss; this is a declared
-  approximation that matters only late in an episode.
-- The probe occupies the slot, so a send is deferred by at least one slot. This delay cost is part of the dynamics,
-  not a separate charge.
-- Grid: κ_p ∈ {0 (zero-cost reference, labelled), 1/32, 1/16, 1/8, 1/4} and κ_r ∈ {0, κ_p}.
+**Reverse leg.**
+- The receiver replies in the same slot over the reverse link r → a: the independent GE chain R that also carries r's
+  own packets and the piggybacked receipts.
+- The reply is lost with probability e_{R_t}.
+- Forward and reverse links stay independent, as in `channel.draw_trace` (no reciprocity).
 
-### 9b. Arms
+**Outcomes at t + 1:** {report Good, report Bad (only if d_B > 0), nothing}, with
 
-All arms use the extended belief. The send policy is the 0d pilot-best causal arm at that point, frozen.
-- **S0**: no sensing (the 0d best arm).
-- **S-PER(P)**: probe every P slots, P ∈ {2, 4, 8}, on the channel with the larger S_joint (ties to fact 0).
-- **S-EVT(p_lo, p_hi)**: probe channel k when the send policy would send fact k now and P(F_t = Bad) ∈ [p_lo, p_hi],
-  i.e. when the decision is link-uncertain. Grid p_lo ∈ {0.1, 0.2}, p_hi ∈ {0.5, 0.8}.
-- **S-VOI**: probe channel k iff VoI_k(b) > κ_p λ̂.
-  - VoI_k(b) = E_o[max_a Q(b^o, a)] − max_a Q(b, a), with outcomes o ∈ {report Good, report Bad, nothing}.
-  - Q comes from the 0d rollout machinery. Q(b^o, ·) is evaluated at t + 1, so the slot spent on the probe is
-    charged.
-  - λ̂ is a rollout estimate of the value of one budget unit.
-  - Screening: if the best action is the same under every outcome, VoI = 0 and there is no probe. This implements
-    "probe only if the observation could change the decision".
-- References: L4 (exact current F_t, free; privileged), L3 d 1 at zero cost (0c, fixed schedule), REF-KL.
+P(nothing | F_t, R_t) = 1 − [(1 − e_{F_t}) + e_{F_t} d_B 1(F_t = B)] (1 − e_{R_t}).
 
-### 9c. Points, statistics, reporting
+- The filter tracks b(F, R, v, w) per channel and conditions exactly on the outcome.
+- R is also updated by the arrival of r's own packets. A missing own packet stays uninformative (missing-at-random,
+  §4b).
 
-- R5b4 only; under R3 the forward state is degenerate (F ≡ Good), which a test will check.
+**Costs:**
+- κ_p from the prober's budget;
+- κ_r from the responder's budget. A responder with less than κ_r left does not respond (an explicit outcome
+  "nothing", modelled, not a loss approximation);
+- grid κ_p ∈ {0 (labelled reference), 1/32, 1/16, 1/8, 1/4, 1/2}, κ_r ∈ {0, κ_p}.
+
+**Variants:**
+- **S-LR:** the reply also carries the receiver's held version, separating link information from knowledge
+  information;
+- **delay 2:** the report is used at t + 2.
+
+### 9c. Planning with PROBE as a competing action
+
+PROBE competes with SEND / SKIP **at the same state, in the same planner**.
+- The ROLL1 rollout of the A-D study gets the two PROBE roots.
+- Their values come from the observation-aware imagination:
+  - the probe outcome is **sampled** per particle from the model;
+  - the continuation belief is updated from the sampled outcome;
+  - the continuation then acts on it, starting at t + 1.
+- No realised future observation is replayed.
+- With CRN across roots, and the same M and the same rollout streams as the transition arms.
+
+**Arms** (send policy frozen per point from the A-D study):
+- **S0:** no PROBE action (the best causal A-D arm).
+- **S-ROLL:** ROLL1 over {SKIP, SEND_k, PROBE_k}.
+- **S-VOI:** a classical myopic value-of-information rule.
+  - Probe k iff VoI_k(b) > κ_p λ̂.
+  - VoI_k(b) = E_o[max_a Q(b^o, a)] − max_a Q(b, a), with Q evaluated at t + 1. The slot is charged.
+  - λ̂ = a rollout estimate of the value of one budget unit.
+  - If the best action is the same under every outcome, VoI = 0.
+- **S-EVT(p_lo, p_hi):** probe when the send policy would send fact k now and P(F_t = B) ∈ [p_lo, p_hi]. Grid
+  p_lo ∈ {0.1, 0.2}, p_hi ∈ {0.5, 0.8}.
+- **References:**
+  - L4 (exact current F_t, free; privileged);
+  - PRIV of the A-D study;
+  - REF-KL.
+
+### 9d. Points, statistics, reporting
+
+- R5b4 (and R5b16 if the A-D study uses it). Under R3 the forward state is degenerate, so probing has no
+  informational value: a check, not a study.
 - ε 0; hazards (0.03, 0.03), (0.06, 0.06), (0.12, 0.03), (0.24, 0.06); K {2, 4, 6}: 12 points.
-- Fresh seeds (pilot 13,000,000 + …, confirmatory 14,000,000 + …), with the same block design and statistics as 0d.
-- Reported per arm and κ_p:
-  - J, and the gain over S0 with its interval;
-  - probes per episode, probe delivery rate, response loss rate, budget spent on probes;
-  - break-even κ_p, i.e. the largest κ_p at which the gain's interval is above 0;
+- Seeds: pilot 13,000,000 + …, confirmatory 14,000,000 + … (reserved since 0d). Block design and statistics as 0d.
+- **Reported per arm and κ_p:**
+  - J and the gain over S0 with its interval;
+  - probes per episode, the probe outcome mix, budget spent on probes, slots spent on probes;
+  - break-even κ_p (the largest κ_p whose gain interval is above 0);
   - decision time.
-- There is no gate. A negative result would be specific to this model and cost grid.
+- There is no gate. A negative result is specific to this model and cost grid.
 
-### 9d. Tests to write before any run
+### 9e. Tests to write before any run
 
-- Causality: perturb the forward and reverse traces from slot t on.
-- Calibration of P(F_t = Bad) after probes.
-- R3 is vacuous.
-- VoI ≥ 0 up to Monte Carlo noise, with common random numbers.
-- With a lossless reverse link, a zero-cost probe every slot reproduces the information pattern of L3 d 1.
-- The likelihood of "nothing received" agrees with brute-force enumeration on a tiny case.
+- **Causality:** perturbing the forward and reverse traces, switches and other senders' actions from t on leaves the
+  decision at t unchanged.
+- **Outcome likelihood:** the P(outcome | F, R) used by the filter agrees with brute-force enumeration of the slot's
+  uniforms, on a tiny case, for d_B = 0 and d_B = 0.5.
+- **e_bad = 1, d_B = 0:** a "report Bad" outcome is never generated.
+- **Dominance:**
+  - with κ_p ≥ 1 and κ_r ≥ 0, PROBE is never chosen in the exact PRef-mini DP extended with PROBE (it is dominated
+    by SEND);
+  - the rollout planner does the same up to MC noise.
+- **R3:** the exact mini-DP never probes (no persistent state, and the slot has a cost); S-VOI's VoI = 0 up to MC
+  noise.
+- **VoI ≥ 0** up to MC noise, with CRN.
+- **Calibration** of P(F_t = B) after probe outcomes.
