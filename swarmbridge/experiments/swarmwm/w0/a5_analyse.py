@@ -111,7 +111,7 @@ def build_labels(procs):
             out["M"].append(M)
             n = len(L)
             out["scene"].append(np.full(n, int(scene.split("_")[1]), np.int32))
-            out["arm"].append(np.full(n, ARMS.index(arm), np.int8))
+            out["arm"].append(np.full(n, ARMS.index(arm) if arm in ARMS else len(ARMS), np.int8))   # aggregation-round arm = 3
             out["off"].append(np.full(n, off, np.int8))
     cat = {k: np.concatenate(v) for k, v in out.items()}
     np.savez_compressed(CACHE, **cat, feats=np.array(feats), labs=np.array(LAB), s_op=s_op, p_target=p_target)
