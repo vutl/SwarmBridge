@@ -365,9 +365,11 @@ force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
   - privileged forecasts (future_obs/both) are worth +0.0006 to +0.0012.
 - **Latency:** q3u 0.1–0.2 s, greedy 0.7–1.7 s, roll 6–12 s per decision in Python (frames about 0.5 s apart).
 - **PRef 0d (44 points):**
-  - ROLL1 beats the best tuned classical rule at all (0.24, 0.06) points, by up to +2.8% of ΔV, with the predicted
-    allocation, and it needs the movement model;
-  - it loses (down to −6%) under slow/symmetric hazards and R3;
+  - ROLL1 beats the best tuned classical rule at all (0.24, 0.06) points (R5b4 and R3), by up to +2.6% of ΔV over the
+    best classical rule (+2.8% over LT, +3.5% / +0.0167 J over RFB-J), with the predicted allocation, and it needs
+    the movement model;
+  - it loses (down to −6%) at slow symmetric hazards with K ≥ 4 or R3, and at K 6 / R3 under moderate asymmetry
+    (the sign depends on the interaction of asymmetry, budget and regime);
   - overall 13 / 18 / 13 points above / below / unresolved;
   - LT − RFB-J ≤ 0.8%; LTB pacing hurts at K 6.
 

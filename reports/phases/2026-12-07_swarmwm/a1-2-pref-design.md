@@ -1074,7 +1074,12 @@ blocks, 95% t interval, as a percentage of ΔV. `*` = interval above 0, `−` = 
   (0.15, 0.15) K 2 R3, K 4 / 6 R5b4 (+0.3 to +0.6%).
 - Below at every slow symmetric point with K ≥ 4 or R3 (down to −6.2% at (0.06, 0.06) K 6 R3), and at K 6 or R3 for
   (0.12, 0.03) and its mirror (down to −4.3%).
-- Largest absolute gain: +0.017 J at (0.24, 0.06) K 6 R5b4 (ROLL1 0.2088 vs RFB-J 0.1921; ΔV 0.48).
+- Maxima, all at (0.24, 0.06) K 6 R5b4 ε 0 (ΔV 0.48220; J: ROLL1 0.20885, MYO 0.19614 = best classical, LT 0.19540,
+  RFB-J 0.19215). Each maximum is stated with its comparator (corrected 15/12; the first version mixed comparators):
+  - ROLL1 − best classical (MYO): +0.01271 J [+0.01106, +0.01436] = +2.64% of ΔV;
+  - ROLL1 − LT: +0.01345 J [+0.01135, +0.01555] = +2.79%;
+  - ROLL1 − RFB-J: +0.01670 J [+0.01473, +0.01868] = +3.46%;
+  - ROLL2 − best classical: +0.01617 J = +3.35%; ROLL2 − RFB-J: +0.02016 J = +4.18%.
 
 **Expectations (§8g):**
 
@@ -1093,8 +1098,12 @@ blocks, 95% t interval, as a percentage of ΔV. `*` = interval above 0, `−` = 
   regime and ε. The gain grows with K, up to +2.8% of ΔV over LT.
 - It comes with the predicted allocation (fewer sends of the fast fact, budget kept for later) and depends on the
   movement model (ROLL1-F loses).
-- Under slow or symmetric hazards and in regime R3, ROLL1 is below the classical rules. Its open-loop continuation and
-  declared w-model approximation cost more than planning gains there.
+- The sign depends on the interaction of hazard asymmetry, budget and channel regime, not on one factor:
+  - at (0.24, 0.06) ROLL1 wins under both R5b4 and R3 at every K;
+  - at moderate asymmetry ((0.12, 0.03) and its mirror) it wins at K 2 / 4 R5b4 and loses at K 6 and under R3;
+  - at slow symmetric hazards it loses mostly at K ≥ 4 and under R3 (R3 = i.i.d. loss, no link state to exploit).
+  - Candidate causes (not yet separated): the open-loop continuation belief, the declared w-model approximation, and
+    Monte Carlo noise.
 - The lifetime correction LT − RFB-J is real but small (≤ 0.8% of ΔV).
 - In absolute terms all differences are small next to ΔV (best +2.8%).
 
