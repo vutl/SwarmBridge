@@ -1,0 +1,3 @@
+fit {'n_train': 2735462, 'n_val': 304538, 'val_nll': 0.09777644276618958, 'epochs': 17, 'n_files': 38, 'm1_cells': [1400, 3353, 3353], 'wall_s': 88.63207364082336}
+one-step done 137
+eval done

@@ -30,6 +30,7 @@ Search: greedy-H<h> (one decision then SKIP over the same H window as roll), rol
   Base policy B: 'thr' (v2 fixed threshold) or 'lam' (send the top candidate if its one-step model improvement exceeds
   lambda * bits). Shortlist priority aggregated over delivery scenarios (v2 used scenario 0 only).
 Arms: O-OBJT-R<rx> | q3u-T<t>-R<rx> | q3uc-T<t>-R<rx> | <mode>-<kind>-H<h>-L<lam>-R<rx>-O<obj>[-B<base>]
+  | a5-<rule>-T<thr>-R<rx> (A5 scoring rule, a5policy.py; negative thresholds written with n, e.g. Tn0.5)
   | rand-P<p>-R<rx> (A5 behaviour policy, 15/12: send w.p. p a uniformly random sendable message; stream
   (seed, frame, receiver, 777))
 GT is read only in scene_job (evaluation).
@@ -119,6 +120,9 @@ def parse(arm):
     rest = p[1:]
     if p[0] == "O":
         rest = p[2:]
+    if p[0] == "a5":
+        cfg["rule"] = p[1]
+        rest = p[2:]
     for x in rest:
         if x in ("cv", "objt", "future_obs", "future_both"):
             cfg["kind"] = x
@@ -129,7 +133,7 @@ def parse(arm):
         elif x[0] == "W":
             cfg["w"] = int(x[1:])
         elif x[0] == "T":
-            cfg["thr"] = float(x[1:])
+            cfg["thr"] = float(x[1:].replace("n", "-"))
         elif x[0] == "R":
             cfg["rx"], cfg["rx_code"] = parse_rx(x[1:]), x[1:]
         elif x[0] == "O":
@@ -564,7 +568,7 @@ def run(scene, arm, seed):
     rx = cfg["rx"]
     frames, diag = [], dict(bits=0, actions=[], planner_s=[], evals=0, rhat=[])
     for r_ in range(5):
-        table, pending = {}, []
+        table, pending, sent_log = {}, [], []
         for f in range(NF):
             t0 = time.perf_counter()
             inflight = [(sent, pkt) for due, sent, pkt in pending]
@@ -576,6 +580,9 @@ def run(scene, arm, seed):
                     a = q3u(fc, table, inflight, cfg["thr"], cfg["mode"] == "q3uc", rx)
                 elif cfg["mode"] == "rand":
                     a = rand_action(fc, seed, f, r_, cfg["p"])
+                elif cfg["mode"] == "a5":
+                    import a5policy
+                    a = a5policy.action(scene, fc, table, inflight, sent_log, r_, f, cfg["rule"], cfg["thr"], rx)
                 else:
                     pl = Planner(fc, table, inflight, seed, cfg["lam"], rx, cfg["obj"], cfg["base"])
                     a = pl.choose(cfg["mode"], cfg["w"])
@@ -588,6 +595,7 @@ def run(scene, arm, seed):
                     pkt = pkt + (quant_r(a[2]),)
                     bits += META_BITS
                 pending.append((f + P2.delay_actual(seed, f, sender, r_), f, pkt))
+                sent_log.append((f, int(sender), int(tid), f + P2.delay_actual(seed, f, sender, r_), pkt[5]))
                 diag["bits"] += bits
                 diag["actions"].append([r_, f, int(sender), int(tid)])
             q = [(due, pkt) for due, sent, pkt in pending]

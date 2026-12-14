@@ -235,7 +235,7 @@ def classical_scores(X, feats):
     return out
 
 
-def mlp_fit_predict(Xtr, Ytr, Xte, seed=0, val_frac=0.15, groups=None):
+def mlp_fit_predict(Xtr, Ytr, Xte, seed=0, val_frac=0.15, groups=None, on_done=None):
     import torch
     torch.manual_seed(seed)
     torch.set_num_threads(int(os.environ.get("A5_THREADS", "4")))
@@ -272,6 +272,8 @@ def mlp_fit_predict(Xtr, Ytr, Xte, seed=0, val_frac=0.15, groups=None):
             if bad >= 5:
                 break
     net.load_state_dict(state)
+    if on_done is not None:
+        on_done(net)
     with torch.no_grad():
         P = net(torch.tensor((Xte - mu) / sd, dtype=torch.float32)).numpy() * ysd
     return P

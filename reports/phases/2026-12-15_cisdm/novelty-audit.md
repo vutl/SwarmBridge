@@ -34,11 +34,11 @@ The broader audits stay as they were:
 | MirrorComm (arXiv 2611.02405) | F (S0), DR | mirrored world models at sender and receiver with synchronised histories; sends corrections | same synchronisation assumption; no budget-aware long-horizon value |
 | WorldGT / Guess and Send (arXiv 2610.29587) | F (S0), DR | ACK-synchronised receiver twin; **counterfactual task-impact** of a packet before sending | current task impact in a near-synchronous twin. Ours: utility over the message lifetime (validity, far-false drift, G4, finite memory, delayed delivery); a learned value. **Closest to A5** |
 | Agentic LinkDreamer (arXiv 2610.39258) | F (S0), DR | causal collaborator memory, latent prediction, freshness, uncertainty, link quality, residual budget → reuse / imagine / refresh | missing BEV features under intermittent links; no model of the teammate's private information-state transition; no SEND/SKIP counterfactual value |
-| CoDreamer (arXiv 2406.13600) | A, DR | communication inside decentralised learned world models and policies (GNN) | no explicit information-state ledger, stochastic packets or bit budget |
+| CoDreamer (arXiv 2406.13600) | F (15/12; appendix via summary) | always-on GNN message passing inside each agent's RSSM (reward/terminal heads) and actor-critic; range-gated edges ‖p_i−p_j‖≤C; agents "implicitly" capture others, "does not need to explicitly model all other agents"; results on Estimate Game, VMAS (marginal), Melting Pot | no SEND/SKIP action, no loss/delay/bit budget/ACK, no teammate-knowledge state; imagination reuses the start graph |
 | Dreamer-CPC | DR (to read) | messages generated from latent world-model histories | same as CoDreamer |
 | MA-JEPA (arXiv 2609.33563) | F (S0), DR | action-conditioned latent dynamics and imagination, multi-agent | no communication |
 | MAMBA (AAMAS 2022) | F (R1) | per-agent world models with learned latent messages, ideal synchronous channel | no stochastic delivery or budget; no receiver-knowledge model |
-| Dreaming of Others (arXiv 2605.31361) | DR (to read) | factorised world model with a teammate latent and a ToM head predicting partner **behaviour** from partial histories (proposal, no results) | partner policy / intent, not partner **knowledge state** under our own communication actions. **Closest to A-D's framing** |
+| Dreaming of Others (arXiv 2605.31361) | F (15/12) | RSSM latent split [z_env, z_team]; ToM head supervised by the teammate's **next action** ("character, intent, and predicted actions"); 5-page conceptual workshop paper, "we do not report empirical results" | setting explicitly excludes "explicit communication channels"; models policy, not knowledge state; no communication action. Closest in framing to A-D but does not occupy it |
 | Roth, Simmons, Veloso, AAMAS 2005 (DEC-COMM) and the 2006 what-to-communicate follow-up | F (R2) for 2005 | distribution over possible joint beliefs; communicate when it changes the team action; the 2006 work picks content by expected reward | no learning; no stochastic delivery or finite budget; exact joint-belief tree. The concept of belief-aware communication is theirs |
 | Spaan, Oliehoek, Vlassis, ICAPS 2008 | F (R2) | communication inside decentralised planning, with communication cost and stochastic delay | classical planning; no learned transition |
 | com-POMDP-IR | DR (to read) | approximates another agent's beliefs for proactive communication planning | to check: whether it learns the transition and whether it handles budgets |
@@ -66,13 +66,14 @@ The combination the reports allow, in their words:
 
 ## 4. Open reading list (to do alongside the experiments)
 
-1. Dreaming of Others (2605.31361): full text. Is the "teammate latent" a knowledge state? Is there any
-   communication action?
+1. ~~Dreaming of Others~~ (done 15/12: behaviour latent, no communication).
 2. Dreamer-CPC: full text. Message semantics and any channel model.
 3. com-POMDP-IR: what belief approximation it uses; budgets; learning.
 4. Roth–Simmons–Veloso 2006 (what to communicate): any delivery stochasticity.
-5. CoDreamer: full text, to check the channel model and whether messages carry knowledge-state information.
+5. ~~CoDreamer~~ (done 15/12: range-gated always-on GNN, no channel model).
+6. MA-Dreamer (2204.04687), MACI, Intention Sharing, GAWM (2501.10116): new leads.
 
 ## 5. Log
 
-- 15/12: created from the two Deep Research reports and the S0 / R1 / R2 audits. No new reads yet.
+- 15/12: created from the two Deep Research reports and the S0 / R1 / R2 audits.
+- 15/12 (later): read in full: Dreaming of Others, CoDreamer (main text verbatim, appendix via summary). Neither models the teammate's held-information transition under the sender's own communication action, and neither has a stochastic budgeted channel. Not found yet (the automated search was blocked): Dreamer-CPC, com-POMDP-IR. Exact ids are needed. Leads from related work, not yet read: MA-Dreamer (arXiv 2204.04687, communication via shared latent rollouts), MACI (Pretorius et al.), Intention Sharing (Kim et al., ICLR 2021), GAWM (arXiv 2501.10116).
