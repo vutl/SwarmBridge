@@ -329,7 +329,7 @@ def scene_job(args):
     if os.environ.get("A5_CHECK"):
         check_scene(scene, gt, bad, groups, si, actions, out, src)
     base, decisions, n_gt, base_gospa = out
-    pickle.dump(dict(scene=name, si=si, arm=ARM, rx=RX_CODE, feats=FEATS, n_s=len(FEAT_S), n_c=len(FEAT_C),
+    pickle.dump(dict(scene=name, si=si, off=int(os.environ.get("COV2_SCENE_OFFSET", "-1")), arm=ARM, rx=RX_CODE, feats=FEATS, n_s=len(FEAT_S), n_c=len(FEAT_C),
                      base=base, decisions=decisions, n_gt=n_gt, base_gospa=base_gospa), gzip.open(OUT / f"pair5_{ARM}_{name}.pkl.gz", "wb"))
     print(f"FINISHED {name} PAIR5 {ARM} cands={sum(len(d['keys']) for d in decisions)} {time.time() - t0:.0f}s",
           flush=True)
