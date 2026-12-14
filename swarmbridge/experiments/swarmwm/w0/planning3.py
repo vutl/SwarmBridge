@@ -30,6 +30,8 @@ Search: greedy-H<h> (one decision then SKIP over the same H window as roll), rol
   Base policy B: 'thr' (v2 fixed threshold) or 'lam' (send the top candidate if its one-step model improvement exceeds
   lambda * bits). Shortlist priority aggregated over delivery scenarios (v2 used scenario 0 only).
 Arms: O-OBJT-R<rx> | q3u-T<t>-R<rx> | q3uc-T<t>-R<rx> | <mode>-<kind>-H<h>-L<lam>-R<rx>-O<obj>[-B<base>]
+  | rand-P<p>-R<rx> (A5 behaviour policy, 15/12: send w.p. p a uniformly random sendable message; stream
+  (seed, frame, receiver, 777))
 GT is read only in scene_job (evaluation).
 """
 import collections
@@ -134,6 +136,8 @@ def parse(arm):
             cfg["obj"], cfg["obj_code"] = parse_obj(x[1:]), x[1:]
         elif x[0] == "B":
             cfg["base"] = x[1:]
+        elif x[0] == "P":
+            cfg["p"] = float(x[1:])
         else:
             raise ValueError(arm)
     return cfg
@@ -544,6 +548,16 @@ def q3u(fc, table, inflight, thr, use_c, rx):
     return best
 
 
+def rand_action(fc, seed, f, r_, p):
+    """rate-constrained random behaviour policy (A5 data): w.p. p a uniformly random sendable message."""
+    g = np.random.default_rng((int(seed), int(f), int(r_), 777))
+    u, pick = g.random(), g.random()
+    cands = fc.cands[0]
+    if u >= p or not cands:
+        return None
+    return cands[min(int(pick * len(cands)), len(cands) - 1)]
+
+
 # ----------------------------------------------------------------------------- simulator
 def run(scene, arm, seed):
     cfg = parse(arm)
@@ -560,6 +574,8 @@ def run(scene, arm, seed):
                               cfg["kind"] if cfg["mode"] not in ("q3u", "q3uc") else "objt", r_, rx)
                 if cfg["mode"] in ("q3u", "q3uc"):
                     a = q3u(fc, table, inflight, cfg["thr"], cfg["mode"] == "q3uc", rx)
+                elif cfg["mode"] == "rand":
+                    a = rand_action(fc, seed, f, r_, cfg["p"])
                 else:
                     pl = Planner(fc, table, inflight, seed, cfg["lam"], rx, cfg["obj"], cfg["base"])
                     a = pl.choose(cfg["mode"], cfg["w"])

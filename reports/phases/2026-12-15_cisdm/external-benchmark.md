@@ -107,3 +107,9 @@ Held-out:
 
 - 15/12: plan written. Implementation of `swarmbridge/experiments/swarmwm/ext/speaker_listener.py` (numpy env, comm
   layer, scripted baselines, tests) started.
+- 15/12 (adapter v0): `ext/speaker_listener.py` + `ext/test_speaker_listener.py` written; 10 tests pass (original-task
+  reproduction vs an independent scalar loop, causality, budget, delay, ACK, loss rates, dynamic goal). Parity
+  correction vs §3: PettingZoo integrates position first with the OLD velocity, then velocity (§3 wrote it the other
+  way round). Other §3 values verified from PettingZoo 1.24.3 source text. A listener obs symbol sent at t is first
+  visible at t+1 (d=0 == MPE timing). Docs page and `master` raw paths returned 404; verification is from the 1.24.3
+  tag via a text summariser, so re-check against the exact source before the paper. Smoke seeds 23,000,000+ only.
