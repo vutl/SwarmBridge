@@ -344,6 +344,32 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**15/12: CISDM phase** (`phases/2026-12-15_cisdm/`). Approved by the user from two Deep Research reports;
+CISDM is a working hypothesis, and the two branches are not forced into one architecture.
+- Pre-registrations committed (dd352f84): A5 counterfactual SEND/SKIP utility on UAV3D (`a5-prereg.md`) and the PRef
+  teammate-held-information transition (`pref-transition-prereg.md`). Also committed: the novelty audit, the plan
+  for an in-house external benchmark (speaker-listener, numpy, no package install), and a redesign of sensing §9
+  in `a1-2-pref-design.md` (PROBE competes with SEND/SKIP; the invalid free-probe test was removed). Sensing is not
+  implemented.
+- A5 code:
+  - rand-P arm, PAIR5 counterfactual data with S/C/G features; the replay/causality check passes (ea416f19);
+  - offline analysis (797a5e57);
+  - closed-loop rule arm and O-closed oracle (f69b6028 and later).
+- A5 data chain: logging 8 offsets × 3 arms, then PAIR5. Running.
+- PRef transition (f69b6028, `pref-transition-results.md`):
+  - C0 predicts a w-change rate of 0.093, but held w changes at about 0.027;
+  - the learned M1 (count table) and M2 (MLP) cut NLL by 25–33% and ECE to ≤ 0.006 on every held-out set;
+  - the filter's p(w_true) rises from 0.80 to 0.86;
+  - M2 ≈ M1 (NLL −0.003 to −0.006);
+  - LT duplicates RFB-J at 33/62 points, so it is a weak held-out-policy test;
+  - the ρ = h path is only ≥ 97% episode-identical, not bit-exact (deviation).
+- PRef planning factorial: 44 points × 11 arms × 5 blocks on 18M seeds. Running, about 13–14 h. Analysis script
+  `pref5_plan_analyse.py`.
+- External adapter v0: speaker-listener + comm layer, 10 tests pass.
+- Novelty: Dreaming of Others = teammate behaviour latent, no communication, no results. CoDreamer = always-on
+  range-gated GNN with no channel model. Neither occupies the held-information transition under the sender's own
+  communication action. Dreamer-CPC and com-POMDP-IR have not been found yet.
+
 **13–14/12: ISWM planner v3 + A1-2 PRef step 0d** (`phases/2026-12-07_swarmwm/iswm-planner-v3.md` §2,
 `a1-2-pref-design.md` §8i). Train scenes only; val/test untouched.
 - **Drift:** validity P(err ≤ 2 m) falls 0.69 → 0.33 over 5 s; 18.6% of messages are already false at send.
