@@ -33,6 +33,10 @@ CONF_BASE, EB, NB = 18_000_000, 2000, 5
 ARMS = {"C0": dict(), "TW": dict(wmode="true"), "M1o": dict(rho="M1"), "M2o": dict(rho="M2"),
         "M1c": dict(rho="M1", imag="obs"), "M2c": dict(rho="M2", imag="obs"), "C0c": dict(imag="obs"),
         "PRIV": dict(wmode="priv")}
+# 16/12 privileged current-state decomposition (external review): same planner as C0 (open continuation), exact current
+# access to each non-empty subset of {F, v, w}; P_w and P_Fvw re-run TW / PRIV with the full-shape mask
+PRIV_ARMS = {f"P_{c}": dict(wmode=f"p{c}") for c in ("F", "v", "w", "Fv", "Fw", "vw", "Fvw")}
+ARMS.update(PRIV_ARMS)
 REFS = ("nocomm", "REFC", "BEST")
 _MODELS = {}
 
@@ -80,9 +84,11 @@ def jobs_for(stage, arm_extra=None):
     if stage == "main":
         js = []
         for pt in D.points():
-            for n in list(REFS) + list(ARMS):
+            for n in list(REFS) + [a for a in ARMS if a not in PRIV_ARMS]:
                 js += [(pt, n, b, EB, CONF_BASE, 31, 256) for b in range(NB)]
         return js
+    if stage == "privdec":
+        return [(pt, n, b, EB, CONF_BASE, 31, 256) for pt in D.points() for n in PRIV_ARMS for b in range(NB)]
     if stage == "mcvar":
         sub = [p for p in D.points() if p[2] == "R5b4" and p[3] == 0.0 and p[0] in D.SUB_HZ]
         js = []
@@ -96,7 +102,7 @@ def jobs_for(stage, arm_extra=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["smoke", "main", "mcvar"], default="smoke")
+    ap.add_argument("--stage", choices=["smoke", "main", "mcvar", "privdec"], default="smoke")
     ap.add_argument("--procs", type=int, default=6)
     ap.add_argument("--arm", default=None, help="extra arm for mcvar")
     ap.add_argument("--resume", action="store_true")

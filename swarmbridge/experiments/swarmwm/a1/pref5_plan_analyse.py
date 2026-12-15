@@ -141,6 +141,11 @@ def summarise(res):
 
 def main():
     stage = sys.argv[1] if len(sys.argv) > 1 else "main"
+    if stage == "privdec":
+        r = privdec()
+        json.dump(r, open(os.path.join(RES, "plan_privdec_analysis.json"), "w"), indent=1)
+        print(json.dumps(r["summary"], indent=1), r["n_points"])
+        return
     res, checks = analyse(stage)
     summ = summarise(res)
     out = dict(design="2026-12-15_cisdm/pref-transition-prereg.md s5-s7", stage=stage, n_points=len(res),
@@ -157,6 +162,58 @@ def main():
     for c in sorted(summ):
         print(c, json.dumps(summ[c]["all"]))
 
+
+
+
+# ----------------------------------------------------------------------------- privileged decomposition (16/12)
+SUBSETS = ("F", "v", "w", "Fv", "Fw", "vw", "Fvw")
+
+
+def privdec(nb=5):
+    """value of exact current access to subsets of {F, v, w}: v(S) = J(P_S) - J(C0), paired by block (C0 from the main
+    stage, same seeds and rollout stream). Shapley share of each component, main effects and the 3-way interaction,
+    each with a t95 interval over blocks; summary by 0d group. Also: P_w - TW and P_Fvw - PRIV (old partial-mask
+    fallback vs full mask; expected ~0)."""
+    main_rows, pd_rows = load("main"), load("privdec")
+    zd = zero_d()
+    from itertools import combinations
+    from math import factorial
+    out = {}
+    for pt in sorted({k[0] for k in pd_rows}):
+        try:
+            J0 = np.array([main_rows[(pt, "C0", 31, 256)][b]["J"] for b in range(nb)])
+            V = {"": np.zeros(nb)}
+            for c in SUBSETS:
+                V[c] = np.array([pd_rows[(pt, f"P_{c}", 31, 256)][b]["J"] for b in range(nb)]) - J0
+        except KeyError:
+            continue
+        key = lambda S: "".join(x for x in "Fvw" if x in S)
+        shap = {}
+        for i in "Fvw":
+            rest = [x for x in "Fvw" if x != i]
+            phi = np.zeros(nb)
+            for r in range(3):
+                for S in combinations(rest, r):
+                    wgt = factorial(r) * factorial(3 - r - 1) / factorial(3)
+                    phi += wgt * (V[key(S + (i,))] - V[key(S)])
+            shap[i] = ci(phi)
+        inter3 = V["Fvw"] - V["Fv"] - V["Fw"] - V["vw"] + V["F"] + V["v"] + V["w"]
+        o = dict(group=dict(asym=asym_class(pt), sign0d=zd.get(pt, {}).get("sign")),
+                 value={c: ci(V[c]) for c in SUBSETS}, shapley=shap, interaction_Fvw=ci(inter3),
+                 interaction_pairs={p: ci(V[p] - V[p[0]] - V[p[1]]) for p in ("Fv", "Fw", "vw")})
+        for new, old in (("P_w", "TW"), ("P_Fvw", "PRIV")):
+            ob = main_rows.get((pt, old, 31, 256), {})
+            if len(ob) == nb:
+                o[f"{new}-{old}"] = ci(np.array([pd_rows[(pt, new, 31, 256)][b]["J"] - ob[b]["J"] for b in range(nb)]))
+        out[pt] = o
+    summ = {}
+    for i in "Fvw":
+        sh = np.array([o["shapley"][i][0] for o in out.values()])
+        tot = np.array([o["value"]["Fvw"][0] for o in out.values()])
+        summ[i] = dict(mean_shapley=float(sh.mean()) if len(sh) else None,
+                       median_share=float(np.median(sh / np.where(np.abs(tot) > 1e-9, tot, np.nan))) if len(sh) else None)
+    return dict(design="16/12 external review: privileged current-state decomposition {F, v, w}", n_points=len(out),
+                summary=summ, points=out)
 
 if __name__ == "__main__":
     main()

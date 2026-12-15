@@ -19,7 +19,8 @@ Pieces:
   (ii) imag 'obs': the continuation belief q(F, stale) per particle is updated from the particle's sampled receiver move
   and sampled receipts (separate random stream) instead of open-loop.
 - `simulate5`: pref4.simulate plus rho models, wmode 'filter' | 'true' (true current w given to the rollout; privileged,
-  current only) | 'priv' (true current F, held version and w; privileged), imag 'open' | 'obs', record_w (transition
+  current only) | 'priv' (true current F, held version and w; privileged) | 'p<subset of Fvw>' (privileged subset,
+  PRIV_COMPS), imag 'open' | 'obs', record_w (transition
   data), eval_models (extra filters for transition metrics).
 """
 from __future__ import annotations
@@ -39,6 +40,10 @@ from pref import link_model  # noqa: E402
 DIM, N, T = P4.DIM, P4.N, P4.T
 R_IDX, K_IDX, P_A, P_K, ACT = P4.R_IDX, P4.K_IDX, P4.P_A, P4.P_K, P4.ACT
 NMAX = 8
+# privileged current-state access (16/12 decomposition): wmode -> components given exactly at the decision
+# (F = current channel states, v = receiver-held version, w = receiver-held other component)
+PRIV_COMPS = {"true": "w", "priv": "Fvw", "pF": "F", "pv": "v", "pw": "w", "pFv": "Fv", "pFw": "Fw", "pvw": "vw",
+              "pFvw": "Fvw"}
 FEAT_W = ["t", "nhat", "since_chg", "stat", "left_frac", "psi", "K", "h_f", "h_o", "pdel", "is_ge", "lburst", "eps"]
 N_HIST = 4          # since_chg, stat, left_frac, psi: frozen inside rollouts
 
@@ -592,10 +597,14 @@ def simulate5(data, arm, param=None, K=4, joint=True, record=False, timing=None,
                             else:
                                 roots = np.stack([np.zeros(len(ii), np.int64), np.where(Sa[ii, 0], 1, 2)], 1)
                             bel = b[e_, a_]
-                            if wmode in ("true", "priv"):               # privileged: current state only
-                                msk = (np.arange(W) == wt[e_, a_][..., None])[:, :, None, None, :]
-                                if wmode == "priv":
+                            if wmode != "filter":                        # privileged: current state only
+                                comps = PRIV_COMPS[wmode]
+                                msk = np.ones(bel.shape, bool)           # full shape: the z = 0 fallback is normalised
+                                if "w" in comps:
+                                    msk = msk & (np.arange(W) == wt[e_, a_][..., None])[:, :, None, None, :]
+                                if "F" in comps:
                                     msk = msk & (np.arange(2) == badc[e_, a_, :, t][..., None])[:, :, :, None, None]
+                                if "v" in comps:
                                     msk = msk & (vr == hv_ch[e_, a_][..., None])[:, :, None, :, None]
                                 bm = bel * msk
                                 z = bm.sum((2, 3, 4), keepdims=True)
