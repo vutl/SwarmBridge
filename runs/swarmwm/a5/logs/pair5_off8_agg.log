@@ -1,0 +1,46 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0298 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=677 66s
+scene 1/11 89s
+FINISHED scene_0280 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=678 70s
+scene 2/11 95s
+FINISHED scene_0264 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=719 191s
+scene 3/11 254s
+FINISHED scene_0549 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=715 200s
+scene 4/11 291s
+FINISHED scene_0532 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=727 273s
+scene 5/11 382s
+FINISHED scene_0516 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=738 391s
+scene 6/11 513s
+FINISHED scene_0012 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=754 477s
+scene 7/11 598s
+FINISHED scene_0047 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=743 499s
+scene 8/11 634s
+FINISHED scene_0029 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=746 639s
+scene 9/11 790s
+FINISHED scene_0784 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=755 1641s
+scene 10/11 1895s
+FINISHED scene_0767 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=748 2386s
+scene 11/11 2663s
+O-OBJT                         kbit/s   0.0 AP 0.214 P 0.629 R 0.252 F1 0.360 | R@P G2-4 0.824 0.463 0.153 | full G2-4 0.824 0.463 0.153 | disc@1s None reacq@1s None
+done

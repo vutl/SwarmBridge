@@ -17,7 +17,7 @@ import planning2  # noqa: E402,F401
 
 
 def family(arm):
-    return "-".join(x for x in arm.split("-") if not (x[:1] in ("L", "T") and x[1:2].replace(".", "").isdigit()))
+    return "-".join(x for x in arm.split("-") if not (x[:1] in ("L", "T") and x[1:].lstrip("n")[:1].replace(".", "").isdigit()))
 
 
 def interp(xs, ys, r):

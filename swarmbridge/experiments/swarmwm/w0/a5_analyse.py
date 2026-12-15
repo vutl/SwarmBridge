@@ -128,6 +128,7 @@ def groups_of(D):
 
 def decision_eval(score, U, gid, thr):
     """chosen per decision = argmax score among candidates if max score > thr, else SKIP (U = 0)."""
+    gid = np.unique(gid, return_inverse=True)[1].ravel()          # re-index (a CV fold holds a subset)
     order = np.lexsort((-score, gid))
     g_s = gid[order]
     first = np.r_[True, g_s[1:] != g_s[:-1]]
@@ -161,6 +162,7 @@ def fit_thr(score, U, gid):
 
 
 def rank_metrics(score, U, gid):
+    gid = np.unique(gid, return_inverse=True)[1].ravel()          # re-index (a CV fold holds a subset)
     from scipy.stats import spearmanr
     from sklearn.metrics import average_precision_score, roc_auc_score
     pos = U > 0
@@ -190,6 +192,7 @@ def rank_metrics(score, U, gid):
 
 
 def util_rate_curve(score, U, gid, qs=(0.1, 0.2, 0.3, 0.5, 0.7, 1.0)):
+    gid = np.unique(gid, return_inverse=True)[1].ravel()          # re-index (a CV fold holds a subset)
     order = np.lexsort((-score, gid))
     g_s = gid[order]
     top = order[np.r_[True, g_s[1:] != g_s[:-1]]]
@@ -371,7 +374,7 @@ def main():
     ap.add_argument("--stage", choices=["labels", "diag", "cv", "all"], default="all")
     ap.add_argument("--procs", type=int, default=8)
     a = ap.parse_args()
-    path = RES / "offline.json"
+    path = RES / os.environ.get("A5_RESFILE", "offline.json")
     res = json.load(open(path)) if path.exists() else {}
     if a.stage in ("labels", "all"):
         res["labels"] = build_labels(a.procs)

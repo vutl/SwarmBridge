@@ -1,0 +1,64 @@
+{
+ "scenes": 12,
+ "p_target": 0.620203054559986,
+ "p_target_from": "a5-mlp_SC-T0.17633-Rc0.1",
+ "km_grid_s": [
+  0.25,
+  0.5,
+  1.0,
+  2.0,
+  3.0,
+  5.0
+ ],
+ "arms": {
+  "a5-mlp_SC-T0.17633-Rc0.1": {
+   "AP": 0.2378318260889153,
+   "precision": 0.620203054559986,
+   "recall": 0.2502216848045143,
+   "F1": 0.356580520324386,
+   "maxF1": 0.3658483762742647,
+   "recall_full_by_group": {
+    "G1": 0.9961737509504305,
+    "G2": 0.8237240075614367,
+    "G3": 0.5055105011436889,
+    "G4": 0.21712647796488713
+   },
+   "recall_at_p_by_group": {
+    "G1": 0.9961737509504305,
+    "G2": 0.8237240075614367,
+    "G3": 0.5055105011436889,
+    "G4": 0.21712647796488713
+   },
+   "recall_at_p": 0.2502216848045143,
+   "p_target": 0.620203054559986,
+   "loc_err": 0.6337828106441517,
+   "n_est": 80077,
+   "kbit_per_rx_s": 0.14120104438642297,
+   "bits_per_rx_frame": 67.6,
+   "id_collisions": 0,
+   "discovery_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "discovery_n": 0,
+   "discovery_censored_frac": null,
+   "reacq_km": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "reacq_n": 0,
+   "reacq_censored_frac": null
+  }
+ },
+ "contrasts": {},
+ "factorial": {},
+ "factorial_boot": {}
+}

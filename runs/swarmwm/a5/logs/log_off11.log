@@ -1,0 +1,70 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0250 greedy-objt-L0-Rc0.1-Osn7 bits=7008 ms=670 ties=0
+FINISHED scene_0286 greedy-objt-L0-Rc0.1-Osn7 bits=7680 ms=713 ties=1
+FINISHED scene_0250 q3u-T9.21-Rc0.1 bits=1056 ms=87 ties=0
+FINISHED scene_0286 q3u-T9.21-Rc0.1 bits=1728 ms=103 ties=0
+FINISHED scene_0250 rand-P0.3-Rc0.1 bits=3264 ms=83 ties=0
+scene 1/11 104s
+FINISHED scene_0286 rand-P0.3-Rc0.1 bits=2880 ms=93 ties=0
+scene 2/11 113s
+FINISHED scene_0268 greedy-objt-L0-Rc0.1-Osn7 bits=8352 ms=1513 ties=1
+FINISHED scene_0502 greedy-objt-L0-Rc0.1-Osn7 bits=8736 ms=1502 ties=0
+FINISHED scene_0268 q3u-T9.21-Rc0.1 bits=4128 ms=210 ties=0
+FINISHED scene_0502 q3u-T9.21-Rc0.1 bits=5760 ms=242 ties=0
+FINISHED scene_0268 rand-P0.3-Rc0.1 bits=2784 ms=179 ties=0
+scene 3/11 232s
+FINISHED scene_0502 rand-P0.3-Rc0.1 bits=3168 ms=211 ties=0
+scene 4/11 242s
+FINISHED scene_0519 greedy-objt-L0-Rc0.1-Osn7 bits=8640 ms=2477 ties=0
+FINISHED scene_0519 q3u-T9.21-Rc0.1 bits=7584 ms=369 ties=0
+FINISHED scene_0537 greedy-objt-L0-Rc0.1-Osn7 bits=8832 ms=2953 ties=0
+FINISHED scene_0519 rand-P0.3-Rc0.1 bits=3552 ms=312 ties=0
+scene 5/11 380s
+FINISHED scene_0537 q3u-T9.21-Rc0.1 bits=6816 ms=398 ties=0
+FINISHED scene_0537 rand-P0.3-Rc0.1 bits=2880 ms=328 ties=0
+scene 6/11 441s
+FINISHED scene_0017 greedy-objt-L0-Rc0.1-Osn7 bits=8832 ms=3797 ties=1
+FINISHED scene_0017 q3u-T9.21-Rc0.1 bits=7968 ms=472 ties=0
+FINISHED scene_0017 rand-P0.3-Rc0.1 bits=2496 ms=382 ties=0
+scene 7/11 543s
+FINISHED scene_0034 greedy-objt-L0-Rc0.1-Osn7 bits=9120 ms=5479 ties=0
+FINISHED scene_0034 q3u-T9.21-Rc0.1 bits=8160 ms=853 ties=0
+FINISHED scene_0034 rand-P0.3-Rc0.1 bits=2208 ms=684 ties=0
+scene 8/11 817s
+FINISHED scene_0754 greedy-objt-L0-Rc0.1-Osn7 bits=9024 ms=8749 ties=1
+FINISHED scene_0754 q3u-T9.21-Rc0.1 bits=9120 ms=998 ties=0
+FINISHED scene_0754 rand-P0.3-Rc0.1 bits=2688 ms=750 ties=0
+scene 9/11 1181s
+FINISHED scene_0788 greedy-objt-L0-Rc0.1-Osn7 bits=8256 ms=11274 ties=0
+FINISHED scene_0770 greedy-objt-L0-Rc0.1-Osn7 bits=8928 ms=11928 ties=0
+FINISHED scene_0788 q3u-T9.21-Rc0.1 bits=9024 ms=1412 ties=0
+FINISHED scene_0770 q3u-T9.21-Rc0.1 bits=9120 ms=1477 ties=0
+FINISHED scene_0788 rand-P0.3-Rc0.1 bits=2496 ms=1078 ties=0
+scene 10/11 1530s
+FINISHED scene_0770 rand-P0.3-Rc0.1 bits=2496 ms=1001 ties=0
+scene 11/11 1606s
+greedy-objt-L0-Rc0.1-Osn7      kbit/s   0.2 AP 0.255 P 0.586 R 0.273 F1 0.373 | R@P G2-4 0.820 0.471 0.258 | full G2-4 0.820 0.471 0.258 | disc@1s None reacq@1s None
+q3u-T9.21-Rc0.1                kbit/s   0.1 AP 0.252 P 0.575 R 0.271 F1 0.368 | R@P G2-4 0.807 0.436 0.215 | full G2-4 0.807 0.446 0.217 | disc@1s None reacq@1s None
+rand-P0.3-Rc0.1                kbit/s   0.1 AP 0.251 P 0.591 R 0.268 F1 0.369 | R@P G2-4 0.806 0.439 0.147 | full G2-4 0.806 0.439 0.147 | disc@1s None reacq@1s None
+done

@@ -1,0 +1,100 @@
+{'s_op': -4.719170093536377, 'p_target': 0.6142047349116372, 's_op_info': {'precision': 0.6142055784226623, 'recall_tp': 403046, 'n': 679252}, 'n_files': 279, 'n_cands': 163809}
+{
+ "n_cands": 163809,
+ "n_decisions": 26469,
+ "label_mean_sd": {
+  "dTP": [
+   0.5365211923642779,
+   1.6676494034478029
+  ],
+  "dFP": [
+   1.6858353326129822,
+   2.9138198881693187
+  ],
+  "dFP_far": [
+   1.4226141420801055,
+   2.6553213459923155
+  ],
+  "dG4": [
+   0.39585737047414976,
+   1.4554905578396888
+  ],
+  "dE_loc": [
+   -0.040936026313532055,
+   0.41411225501877214
+  ],
+  "L_valid": [
+   3.095428212125097,
+   3.808659012722725
+  ],
+  "L_drift": [
+   2.0493318437936865,
+   3.1425236103337495
+  ],
+  "dU": [
+   -1.1493141402487044,
+   3.4537000146960066
+  ],
+  "dU05": [
+   -0.3063964739422132,
+   2.2873483724594155
+  ],
+  "dTP_G1": [
+   0.0007936071888601969,
+   0.06470837871974706
+  ],
+  "dTP_G2": [
+   0.03740942194873297,
+   0.3489532502507524
+  ],
+  "dTP_G3": [
+   0.09407907990403458,
+   0.6948212510293098
+  ],
+  "dTP_G5": [
+   0.008381712848500388,
+   0.18145382865693097
+  ],
+  "dU_k4": [
+   -0.15232984756637302,
+   1.5298392456281467
+  ]
+ },
+ "rankable_frac": 0.9248554913294798,
+ "frac_dec_best_send_positive": 0.4610298840152631,
+ "behaviour|greedy-objt-L0-Rc0.1-Osn7": {
+  "exec_U_per_dec": -0.724130114473535,
+  "oracle_U_per_dec": 1.471948316899014,
+  "exec_negative_frac": 0.3951965065502183,
+  "n_dec": 8823
+ },
+ "behaviour|q3u-T9.21-Rc0.1": {
+  "exec_U_per_dec": -2.3076051229740453,
+  "oracle_U_per_dec": 1.756432052589822,
+  "exec_negative_frac": 0.7007465108730931,
+  "n_dec": 8823
+ },
+ "behaviour|rand-P0.3-Rc0.1": {
+  "exec_U_per_dec": -0.3267596055763346,
+  "oracle_U_per_dec": 1.975291850844384,
+  "exec_negative_frac": 0.31824764663287475,
+  "n_dec": 8823
+ },
+ "f0_sign_agreement_vs_BG": {
+  "frac": null,
+  "n": 0
+ }
+}
+Traceback (most recent call last):
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/a5_analyse.py", line 389, in <module>
+    main()
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/a5_analyse.py", line 383, in main
+    res["cv"] = run_cv()
+                ^^^^^^^^
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/a5_analyse.py", line 319, in run_cv
+    de, _, _ = decision_eval(s[te], U[te], gid[te], thr)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/USER/Documents/SwarmBridge/swarmbridge/experiments/swarmwm/w0/a5_analyse.py", line 143, in decision_eval
+    reg = best_u - chosen
+          ~~~~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (25614,) (6825,) 

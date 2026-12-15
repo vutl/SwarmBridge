@@ -1,0 +1,24 @@
+2026-12-15 02:57:23 waiting for chain_done
+2026-12-15 15:11:26 chain done
+2026-12-15 15:11:26 analyse round1 start
+2026-12-15 15:13:05 analyse round1 exit 1
+2026-12-15 15:14:29 policy round1 exit 0
+2026-12-15 15:14:29 closed loop round1 start
+2026-12-15 16:27:47 closed loop round1 exit 0
+2026-12-15 16:27:47 oracle start s_op=-4.719170093536377
+2026-12-15 22:35:00 oracle exit 0
+2026-12-15 22:35:00 aggregation arm a5-mlp_SC-T0.17633-Rc0.1
+2026-12-15 22:40:02 agg log off 1 exit 0
+2026-12-15 22:45:07 agg log off 2 exit 0
+2026-12-15 22:50:47 agg log off 4 exit 0
+2026-12-15 22:55:38 agg log off 5 exit 0
+2026-12-15 23:00:30 agg log off 7 exit 0
+2026-12-15 23:05:03 agg log off 8 exit 0
+2026-12-15 23:09:40 agg log off 10 exit 0
+2026-12-15 23:14:06 agg log off 11 exit 0
+2026-12-15 23:37:01 agg pair5 off 1 exit 0
+2026-12-16 00:00:00 agg pair5 off 2 exit 0
+2026-12-16 00:26:10 agg pair5 off 4 exit 0
+2026-12-16 00:48:10 agg pair5 off 5 exit 0
+2026-12-16 01:16:51 agg pair5 off 7 exit 0
+2026-12-16 02:01:50 agg pair5 off 8 exit 0

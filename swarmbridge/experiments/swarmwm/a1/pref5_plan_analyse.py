@@ -11,8 +11,9 @@ Per point, it reports:
 - gap recovery (J_arm - J_C0) / (J_PRIV - J_C0), only where the PRIV - C0 interval excludes 0;
 - allocation (sends, fast/slow, budget left at t = 10/20/30) and decision wall time.
 
-Check: C0 uses the same seeds and rollout stream as 0d ROLL1, so its block J must equal step0d.json ROLL1
-J_blocks.
+Sanity comparison (not an identity check): 0d ran its confirmatory blocks on seeds 11,000,000 + ..., while this
+factorial uses fresh seeds 18,000,000 + ... (prereg s5). C0 is the same planner as 0d ROLL1, so only the point-level
+means should agree to within seed noise. (An earlier version wrongly asserted block identity.)
 
 Groups (the 0d reading, computed mechanically, not hand-picked):
 - 0d sign of ROLL1 - best classical from the 0d confirmatory blocks: win / loss / tie (95% CI);
@@ -121,7 +122,8 @@ def analyse(stage="main", stream=31, M=256, nb=5):
                                        for a in J if a in CAUSAL + ("TW",)}
         if pt in zd:
             ref = np.array(zd[pt]["roll1_blocks"])
-            checks.append(dict(point=pt, max_abs_diff_C0_vs_0d=float(np.abs(J["C0"] - ref).max())))
+            checks.append(dict(point=pt, C0_mean_18M=float(J["C0"].mean()), roll1_mean_0d_11M=float(ref.mean()),
+                               diff=float(J["C0"].mean() - ref.mean())))
         res[pt] = out
     return res, checks
 
@@ -142,11 +144,12 @@ def main():
     res, checks = analyse(stage)
     summ = summarise(res)
     out = dict(design="2026-12-15_cisdm/pref-transition-prereg.md s5-s7", stage=stage, n_points=len(res),
-               check_C0_equals_0d=checks, summary=summ, points=res)
+               C0_vs_0d_means_different_seeds=checks, summary=summ, points=res)
     json.dump(out, open(os.path.join(RES, f"plan_analysis_{stage}.json"), "w"), indent=1)
     print(f"points complete: {len(res)}")
     if checks:
-        print(f"C0 vs 0d ROLL1 max |dJ| over points: {max(c['max_abs_diff_C0_vs_0d'] for c in checks):.2e}")
+        dd = np.array([c["diff"] for c in checks])
+        print(f"C0 (18M) - 0d ROLL1 (11M) point means: mean {dd.mean():+.4f}, max |.| {np.abs(dd).max():.4f}")
     for pt, o in res.items():
         cs = " ".join(f"{k}={v[0]:+.4f}[{v[1]:+.4f},{v[2]:+.4f}]" for k, v in o["contrasts"].items()
                       if k.endswith("-C0") or k == "C0-BEST")
