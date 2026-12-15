@@ -232,3 +232,64 @@ FINISHED scene_0756 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=51
 FINISHED scene_0789 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=4800 ms=2306 ties=0
 FINISHED scene_0772 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=7008 ms=2347 ties=0
 FINISHED scene_0036 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9120 ms=1059 ties=0
+FINISHED scene_0756 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=5760 ms=912 ties=0
+FINISHED scene_0756 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6240 ms=937 ties=0
+FINISHED scene_0036 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=4800 ms=1092 ties=0
+FINISHED scene_0789 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6624 ms=2052 ties=0
+FINISHED scene_0772 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=8064 ms=2067 ties=0
+FINISHED scene_0756 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=7104 ms=996 ties=0
+FINISHED scene_0036 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=5472 ms=1063 ties=0
+FINISHED scene_0756 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=971 ties=0
+scene 9/12 2073s
+FINISHED scene_0036 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6144 ms=1041 ties=0
+FINISHED scene_0789 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=2068 ties=0
+FINISHED scene_0772 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8544 ms=2149 ties=0
+FINISHED scene_0036 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6720 ms=1036 ties=0
+FINISHED scene_0036 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7200 ms=1040 ties=0
+scene 10/12 2310s
+FINISHED scene_0789 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8544 ms=1984 ties=0
+FINISHED scene_0772 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9024 ms=2073 ties=0
+FINISHED scene_0789 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=1912 ties=0
+FINISHED scene_0772 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4512 ms=1971 ties=0
+FINISHED scene_0789 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=3744 ms=1909 ties=0
+FINISHED scene_0772 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6912 ms=1955 ties=0
+FINISHED scene_0789 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6336 ms=1878 ties=0
+FINISHED scene_0772 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7872 ms=1966 ties=0
+FINISHED scene_0789 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7584 ms=1902 ties=0
+FINISHED scene_0772 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8544 ms=1969 ties=0
+FINISHED scene_0789 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8448 ms=1903 ties=0
+FINISHED scene_0772 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9024 ms=1979 ties=0
+FINISHED scene_0789 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9120 ms=1918 ties=0
+FINISHED scene_0772 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=4800 ms=1955 ties=0
+FINISHED scene_0789 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=5280 ms=1926 ties=0
+FINISHED scene_0772 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=5280 ms=1961 ties=0
+FINISHED scene_0789 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=5664 ms=1910 ties=0
+FINISHED scene_0772 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6528 ms=1966 ties=0
+FINISHED scene_0789 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6240 ms=1881 ties=0
+FINISHED scene_0772 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=7008 ms=1938 ties=0
+FINISHED scene_0789 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6720 ms=1897 ties=0
+FINISHED scene_0772 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=1968 ties=0
+scene 11/12 4322s
+FINISHED scene_0789 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=1839 ties=0
+scene 12/12 4423s
+a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 kbit/s   0.1 AP 0.243 P 0.624 R 0.255 F1 0.362 | R@P G2-4 0.794 0.402 0.127 | full G2-4 0.794 0.402 0.127 | disc@1s None reacq@1s None
+a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 kbit/s   0.1 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.795 0.404 0.127 | full G2-4 0.795 0.404 0.127 | disc@1s None reacq@1s None
+a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 kbit/s   0.2 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.795 0.404 0.127 | full G2-4 0.795 0.404 0.127 | disc@1s None reacq@1s None
+a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 kbit/s   0.1 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.794 0.403 0.127 | full G2-4 0.794 0.403 0.127 | disc@1s None reacq@1s None
+a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 kbit/s   0.1 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.795 0.405 0.127 | full G2-4 0.795 0.405 0.127 | disc@1s None reacq@1s None
+a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.405 0.127 | full G2-4 0.795 0.405 0.127 | disc@1s None reacq@1s None
+a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 kbit/s   0.2 AP 0.243 P 0.621 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 kbit/s   0.1 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.794 0.403 0.127 | full G2-4 0.794 0.403 0.127 | disc@1s None reacq@1s None
+a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 kbit/s   0.1 AP 0.243 P 0.623 R 0.255 F1 0.362 | R@P G2-4 0.795 0.404 0.127 | full G2-4 0.795 0.404 0.127 | disc@1s None reacq@1s None
+a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.406 0.127 | full G2-4 0.795 0.406 0.127 | disc@1s None reacq@1s None
+a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 kbit/s   0.2 AP 0.243 P 0.622 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 kbit/s   0.2 AP 0.243 P 0.621 R 0.255 F1 0.362 | R@P G2-4 0.795 0.407 0.128 | full G2-4 0.795 0.407 0.128 | disc@1s None reacq@1s None
+a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 kbit/s   0.1 AP 0.242 P 0.623 R 0.256 F1 0.363 | R@P G2-4 0.801 0.430 0.134 | full G2-4 0.801 0.430 0.134 | disc@1s None reacq@1s None
+a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 kbit/s   0.1 AP 0.242 P 0.623 R 0.257 F1 0.363 | R@P G2-4 0.802 0.434 0.136 | full G2-4 0.802 0.434 0.136 | disc@1s None reacq@1s None
+a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 kbit/s   0.1 AP 0.242 P 0.622 R 0.257 F1 0.363 | R@P G2-4 0.802 0.438 0.138 | full G2-4 0.802 0.438 0.138 | disc@1s None reacq@1s None
+a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 kbit/s   0.1 AP 0.242 P 0.622 R 0.257 F1 0.363 | R@P G2-4 0.803 0.438 0.138 | full G2-4 0.803 0.438 0.138 | disc@1s None reacq@1s None
+a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 kbit/s   0.2 AP 0.242 P 0.621 R 0.257 F1 0.364 | R@P G2-4 0.803 0.440 0.138 | full G2-4 0.803 0.440 0.138 | disc@1s None reacq@1s None
+done
