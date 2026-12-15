@@ -1,0 +1,205 @@
+{
+ "rows": [
+  "town03_row1",
+  "town06_row1",
+  "town07_row1",
+  "town10_row1"
+ ],
+ "excluded": "scene_0850..scene_0869 (v1.0-mini: development and decoder fine-tuning)",
+ "scenes_by_row_split": {
+  "town03_row1/test": 6,
+  "town03_row1/train": 35,
+  "town03_row1/val": 9,
+  "town06_row1/test": 9,
+  "town06_row1/train": 35,
+  "town06_row1/val": 6,
+  "town07_row1/test": 6,
+  "town07_row1/train": 35,
+  "town07_row1/val": 9,
+  "town10_row1/test": 9,
+  "town10_row1/train": 35,
+  "town10_row1/val": 6
+ },
+ "scenes_by_split": {
+  "train": 140,
+  "val": 30,
+  "test": 30
+ },
+ "frames_by_split": {
+  "train": 2800,
+  "val": 600,
+  "test": 600
+ },
+ "image_files_total": 100000,
+ "det_caches": {
+  "det_train": {
+   "chunks": {
+    "chunk0": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk1": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk2": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk3": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk4": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk5": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    },
+    "chunk6": {
+     "tokens": 400,
+     "done": true,
+     "agents": [
+      "agent0",
+      "agent1",
+      "agent2",
+      "agent3",
+      "agent4",
+      "agentft0",
+      "agentft1",
+      "agentft2",
+      "agentft3",
+      "agentft4",
+      "official"
+     ]
+    }
+   },
+   "n_scenes": 140,
+   "split_of_scenes": {
+    "train": 140
+   },
+   "frames": 2800
+  },
+  "det_val": {
+   "chunks": {},
+   "n_scenes": 0,
+   "split_of_scenes": {},
+   "frames": 0
+  },
+  "det_test": null
+ },
+ "gt_tracks": {
+  "gt_tracks_train.npz": {
+   "rows": 464441,
+   "scenes": 140,
+   "cols": 7
+  },
+  "gt_tracks_val.npz": {
+   "rows": 98354,
+   "scenes": 30,
+   "cols": 7
+  }
+ }
+}
+key                              design          rest128 std_diff   mw_p
+duration_s                9.758±4.624      9.525±4.309       0.05  0.835
+obj_per_frame           165.000±35.507   164.960±34.788      0.00  0.938
+distinct_obj            166.667±35.740   166.852±34.785     -0.01  0.901
+bad_ids                   1.083±1.832      0.898±1.635       0.11  0.962
+speed_med                 4.630±0.217      4.629±0.206       0.01  0.944
+speed_p90                 5.896±1.683      5.906±1.615      -0.01  0.914
+moving_share              0.836±0.084      0.835±0.082       0.01  1.000
+recall_uav_mean           0.226±0.113      0.226±0.110       0.00  0.991
+recall_uav_min            0.206±0.107      0.209±0.104      -0.03  0.991
+recall_uav_max            0.240±0.119      0.239±0.116       0.00  0.967
+vis0                      0.717±0.156      0.714±0.157       0.02  0.879
+vis1                      0.022±0.022      0.024±0.027      -0.09  0.955
+vis2p                     0.261±0.137      0.261±0.135      -0.00  0.920
+union_recall              0.283±0.156      0.286±0.157      -0.02  0.879
+fp_per_uav_frame         13.421±14.730    15.834±20.088     -0.12  0.929
+g1                        0.226±0.113      0.226±0.110       0.00  0.994
+g3p                       0.063±0.047      0.064±0.054      -0.01  0.926
+g4                        0.033±0.028      0.033±0.029      -0.00  0.852
+g5                        0.678±0.180      0.677±0.180       0.00  0.997
+never_own_but_other       0.034±0.028      0.035±0.028      -0.02  0.908
+towns {'design': {'town03_row1': 3, 'town06_row1': 3, 'town07_row1': 3, 'town10_row1': 3}, 'oof_3_6_9': {'town03_row1': 9, 'town06_row1': 9, 'town07_row1': 8, 'town10_row1': 9}, 'a5_train': {'town03_row1': 23, 'town06_row1': 23, 'town07_row1': 24, 'town10_row1': 23}, 'rest_128': {'town03_row1': 32, 'town06_row1': 32, 'town07_row1': 32, 'town10_row1': 32}, 'all_140': {'town03_row1': 35, 'town06_row1': 35, 'town07_row1': 35, 'town10_row1': 35}}

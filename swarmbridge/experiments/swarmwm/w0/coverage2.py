@@ -477,7 +477,11 @@ def main():
     norm = (Ftr.mean(0), Ftr.std(0) + 1e-3)
     del Ftr
     names = [n for n in sorted(gt) if n in tb]
-    names = names[int(os.environ.get("COV2_SCENE_OFFSET", "0"))::int(os.environ.get("COV2_SCENE_STRIDE", "1"))]   # stride spreads scenes over towns; offset picks a disjoint subset
+    st_ = int(os.environ.get("COV2_SCENE_STRIDE", "1"))
+    if os.environ.get("COV2_SCENE_OFFSETS"):            # union of several offsets (e.g. "3,6,9"), sorted by name
+        names = sorted(set().union(*[names[int(o)::st_] for o in os.environ["COV2_SCENE_OFFSETS"].split(",")]))
+    else:
+        names = names[int(os.environ.get("COV2_SCENE_OFFSET", "0"))::st_]   # stride spreads scenes over towns; offset picks a disjoint subset
     if a.max_scenes:
         names = names[:a.max_scenes]
     D = [C.load_dets(a.det_root, j, 0.3, tok2sf) for j in range(5)]

@@ -344,6 +344,20 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**16/12: UAV3D coverage audit** (`phases/2026-12-15_cisdm/uav3d-coverage-audit.md`, `uav3d-scene-usage.md`).
+- Local data is 75 GB, one row per town: 200 scenes (140/30/30), RGB only. The "350 GB" figure was an extrapolation and
+  was never downloaded. det_train covers all 140 train scenes, det_val all 30 val scenes; there is no test detection
+  or GT-track cache.
+- The 12 design scenes match the 140 train scenes on every descriptor: density, speed, per-UAV recall, overlap, G4
+  share (all |std. diff| <= 0.12).
+- Variation is by town: the G4 (complementary) share is 0.004 in town06 and 0.073 in town10, an 18x range.
+- Exposures:
+  - OBJ-T and the existence model are in-sample on the design scenes;
+  - val was used for development (coverage, ISWM, Q/C);
+  - the test split is untouched except for its annotation counts (windows.json).
+- Frozen generalisation runs queued (`a5_gen.sh`): 35 out-of-fold + 93 in-sample train scenes, plus tie-safe
+  classical rules on the design set.
+
 **15/12: CISDM phase** (`phases/2026-12-15_cisdm/`). Approved by the user from two Deep Research reports;
 CISDM is a working hypothesis, and the two branches are not forced into one architecture.
 - Pre-registrations committed (dd352f84): A5 counterfactual SEND/SKIP utility on UAV3D (`a5-prereg.md`) and the PRef
