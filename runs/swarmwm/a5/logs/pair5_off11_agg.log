@@ -36,3 +36,11 @@ FINISHED scene_0017 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=748 660s
 scene 7/11 799s
 FINISHED scene_0034 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=753 859s
 scene 8/11 1057s
+FINISHED scene_0754 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=750 1320s
+scene 9/11 1557s
+FINISHED scene_0788 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=736 2015s
+scene 10/11 2307s
+FINISHED scene_0770 PAIR5 a5-mlp_SC-T0.17633-Rc0.1 cands=751 2163s
+scene 11/11 2459s
+O-OBJT                         kbit/s   0.0 AP 0.219 P 0.594 R 0.268 F1 0.369 | R@P G2-4 0.805 0.436 0.144 | full G2-4 0.805 0.436 0.144 | disc@1s None reacq@1s None
+done

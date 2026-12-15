@@ -1,0 +1,232 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0252 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5280 ms=195 ties=0
+FINISHED scene_0252 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=5760 ms=112 ties=0
+FINISHED scene_0252 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7104 ms=107 ties=0
+FINISHED scene_0287 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5568 ms=259 ties=0
+FINISHED scene_0269 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=4800 ms=279 ties=0
+FINISHED scene_0252 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8064 ms=144 ties=0
+FINISHED scene_0252 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=8160 ms=159 ties=0
+FINISHED scene_0287 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6624 ms=287 ties=0
+FINISHED scene_0269 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6240 ms=261 ties=0
+FINISHED scene_0504 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5280 ms=513 ties=0
+FINISHED scene_0252 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5280 ms=164 ties=0
+FINISHED scene_0287 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7200 ms=306 ties=0
+FINISHED scene_0269 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7008 ms=313 ties=0
+FINISHED scene_0252 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=5760 ms=174 ties=0
+FINISHED scene_0252 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7104 ms=134 ties=0
+FINISHED scene_0000 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5280 ms=572 ties=0
+FINISHED scene_0504 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6720 ms=429 ties=0
+FINISHED scene_0287 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=7680 ms=256 ties=0
+FINISHED scene_0252 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8064 ms=165 ties=0
+FINISHED scene_0269 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=7584 ms=317 ties=0
+FINISHED scene_0287 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=8160 ms=198 ties=0
+FINISHED scene_0252 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=8160 ms=151 ties=0
+FINISHED scene_0538 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5664 ms=638 ties=0
+FINISHED scene_0520 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5280 ms=761 ties=0
+FINISHED scene_0504 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7200 ms=413 ties=0
+FINISHED scene_0252 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4032 ms=158 ties=0
+FINISHED scene_0269 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=8928 ms=324 ties=0
+FINISHED scene_0287 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5568 ms=207 ties=0
+FINISHED scene_0000 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=7104 ms=507 ties=0
+FINISHED scene_0252 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6240 ms=171 ties=0
+FINISHED scene_0269 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=4800 ms=259 ties=0
+FINISHED scene_0287 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6720 ms=294 ties=0
+FINISHED scene_0252 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=6912 ms=153 ties=0
+FINISHED scene_0504 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=7680 ms=347 ties=0
+FINISHED scene_0252 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=7968 ms=152 ties=0
+FINISHED scene_0287 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7200 ms=174 ties=0
+FINISHED scene_0269 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6240 ms=243 ties=0
+FINISHED scene_0018 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5184 ms=1157 ties=0
+FINISHED scene_0000 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7680 ms=481 ties=0
+FINISHED scene_0538 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=7200 ms=716 ties=0
+FINISHED scene_0252 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=8160 ms=117 ties=0
+FINISHED scene_0520 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6624 ms=766 ties=0
+FINISHED scene_0252 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=3360 ms=114 ties=0
+FINISHED scene_0287 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8064 ms=241 ties=0
+FINISHED scene_0504 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9024 ms=484 ties=0
+FINISHED scene_0252 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=3648 ms=121 ties=0
+FINISHED scene_0269 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7008 ms=352 ties=0
+FINISHED scene_0287 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=8160 ms=254 ties=0
+FINISHED scene_0252 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=5664 ms=159 ties=0
+FINISHED scene_0756 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=3744 ms=1391 ties=0
+FINISHED scene_0000 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8640 ms=543 ties=0
+FINISHED scene_0252 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6240 ms=106 ties=0
+FINISHED scene_0538 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7680 ms=544 ties=0
+FINISHED scene_0520 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7584 ms=618 ties=0
+FINISHED scene_0504 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5280 ms=425 ties=0
+FINISHED scene_0269 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=7584 ms=375 ties=0
+FINISHED scene_0252 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=6720 ms=155 ties=0
+scene 1/12 326s
+FINISHED scene_0036 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=5280 ms=1515 ties=0
+FINISHED scene_0287 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=5184 ms=287 ties=0
+FINISHED scene_0287 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6144 ms=249 ties=0
+FINISHED scene_0504 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6720 ms=288 ties=0
+FINISHED scene_0269 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=8928 ms=280 ties=0
+FINISHED scene_0018 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6624 ms=1065 ties=0
+FINISHED scene_0000 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9120 ms=542 ties=0
+FINISHED scene_0287 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7392 ms=249 ties=0
+FINISHED scene_0538 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8160 ms=696 ties=0
+FINISHED scene_0504 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7200 ms=338 ties=0
+FINISHED scene_0269 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4800 ms=369 ties=0
+FINISHED scene_0287 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=7968 ms=249 ties=0
+FINISHED scene_0520 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8640 ms=813 ties=0
+FINISHED scene_0287 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=8256 ms=214 ties=0
+FINISHED scene_0000 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5280 ms=602 ties=0
+FINISHED scene_0269 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6048 ms=334 ties=0
+FINISHED scene_0504 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=7680 ms=458 ties=0
+FINISHED scene_0538 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9120 ms=608 ties=0
+FINISHED scene_0287 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=3168 ms=236 ties=0
+FINISHED scene_0269 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7104 ms=272 ties=0
+FINISHED scene_0756 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6144 ms=1468 ties=0
+FINISHED scene_0036 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6720 ms=1331 ties=0
+FINISHED scene_0287 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=4704 ms=184 ties=0
+FINISHED scene_0018 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7680 ms=1069 ties=0
+FINISHED scene_0504 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=404 ties=0
+FINISHED scene_0000 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=7104 ms=555 ties=0
+FINISHED scene_0287 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6624 ms=162 ties=0
+FINISHED scene_0269 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=7968 ms=326 ties=0
+FINISHED scene_0520 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=8640 ms=822 ties=0
+FINISHED scene_0504 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4512 ms=283 ties=0
+FINISHED scene_0287 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6720 ms=235 ties=0
+FINISHED scene_0538 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5664 ms=658 ties=0
+FINISHED scene_0269 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=8640 ms=299 ties=0
+FINISHED scene_0504 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6336 ms=259 ties=0
+FINISHED scene_0287 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=287 ties=0
+scene 2/12 536s
+FINISHED scene_0000 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=580 ties=0
+FINISHED scene_0269 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=3072 ms=256 ties=0
+FINISHED scene_0772 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=4320 ms=2833 ties=0
+FINISHED scene_0538 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=7200 ms=451 ties=0
+FINISHED scene_0018 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8544 ms=886 ties=0
+FINISHED scene_0504 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7584 ms=303 ties=0
+FINISHED scene_0756 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7488 ms=1051 ties=0
+FINISHED scene_0520 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5280 ms=747 ties=0
+FINISHED scene_0269 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=4032 ms=243 ties=0
+FINISHED scene_0036 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=8160 ms=1269 ties=0
+FINISHED scene_0504 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=7968 ms=285 ties=0
+FINISHED scene_0269 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6048 ms=236 ties=0
+FINISHED scene_0000 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8640 ms=551 ties=0
+FINISHED scene_0538 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=447 ties=0
+FINISHED scene_0269 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=7104 ms=199 ties=0
+FINISHED scene_0504 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9024 ms=261 ties=0
+FINISHED scene_0520 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6624 ms=618 ties=0
+FINISHED scene_0269 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=190 ties=0
+scene 3/12 628s
+FINISHED scene_0000 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=370 ties=0
+FINISHED scene_0504 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=2112 ms=231 ties=0
+FINISHED scene_0538 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8160 ms=399 ties=0
+FINISHED scene_0018 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9024 ms=801 ties=0
+FINISHED scene_0756 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8160 ms=865 ties=0
+FINISHED scene_0504 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=2976 ms=212 ties=0
+FINISHED scene_0000 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4512 ms=291 ties=0
+FINISHED scene_0520 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=398 ties=0
+FINISHED scene_0538 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=348 ties=0
+FINISHED scene_0036 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8640 ms=902 ties=0
+FINISHED scene_0504 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=5376 ms=214 ties=0
+FINISHED scene_0000 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6720 ms=296 ties=0
+FINISHED scene_0018 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5184 ms=576 ties=0
+FINISHED scene_0504 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6528 ms=215 ties=0
+FINISHED scene_0520 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8640 ms=398 ties=0
+FINISHED scene_0538 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4608 ms=350 ties=0
+FINISHED scene_0789 a5-r_only_ts-T0.99796832352876663-Q0-Rc0.1 bits=4800 ms=1827 ties=0
+FINISHED scene_0000 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7872 ms=298 ties=0
+FINISHED scene_0756 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=8640 ms=729 ties=0
+FINISHED scene_0504 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7200 ms=213 ties=0
+scene 4/12 723s
+FINISHED scene_0772 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=7008 ms=1828 ties=0
+FINISHED scene_0538 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6816 ms=333 ties=0
+FINISHED scene_0520 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=8640 ms=388 ties=0
+FINISHED scene_0000 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8640 ms=290 ties=0
+FINISHED scene_0018 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6624 ms=573 ties=0
+FINISHED scene_0036 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9120 ms=796 ties=0
+FINISHED scene_0538 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7968 ms=334 ties=0
+FINISHED scene_0000 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9120 ms=288 ties=0
+FINISHED scene_0520 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4704 ms=374 ties=0
+FINISHED scene_0756 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=3744 ms=684 ties=0
+FINISHED scene_0000 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=3744 ms=256 ties=0
+FINISHED scene_0538 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8160 ms=296 ties=0
+FINISHED scene_0018 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=527 ties=0
+FINISHED scene_0520 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6720 ms=325 ties=0
+FINISHED scene_0000 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=4320 ms=228 ties=0
+FINISHED scene_0036 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=5280 ms=697 ties=0
+FINISHED scene_0538 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9120 ms=262 ties=0
+FINISHED scene_0520 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=8064 ms=300 ties=0
+FINISHED scene_0756 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6144 ms=562 ties=0
+FINISHED scene_0789 a5-r_only_ts-T0.99636459350585938-Q0.520833-Rc0.1 bits=6624 ms=1323 ties=0
+FINISHED scene_0000 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=5664 ms=234 ties=0
+FINISHED scene_0018 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8640 ms=466 ties=0
+FINISHED scene_0538 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=3552 ms=261 ties=0
+FINISHED scene_0772 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=8064 ms=1342 ties=0
+FINISHED scene_0000 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6720 ms=220 ties=0
+FINISHED scene_0520 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8640 ms=286 ties=0
+FINISHED scene_0538 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=4224 ms=240 ties=0
+FINISHED scene_0036 a5-age_only_ts-T6.0009962951987985-Q0.760417-Rc0.1 bits=6720 ms=598 ties=0
+FINISHED scene_0000 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=212 ties=0
+scene 5/12 894s
+FINISHED scene_0018 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=420 ties=0
+FINISHED scene_0756 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=7680 ms=524 ties=0
+FINISHED scene_0520 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=8928 ms=275 ties=0
+FINISHED scene_0538 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=5760 ms=227 ties=0
+FINISHED scene_0538 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6720 ms=219 ties=0
+FINISHED scene_0520 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=2688 ms=256 ties=0
+FINISHED scene_0018 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=2880 ms=381 ties=0
+FINISHED scene_0036 a5-age_only_ts-T6.0009938496351243-Q0.585938-Rc0.1 bits=8160 ms=527 ties=0
+FINISHED scene_0756 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8160 ms=468 ties=0
+FINISHED scene_0538 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=212 ties=0
+scene 6/12 947s
+FINISHED scene_0789 a5-r_only_ts-T0.99395036697387695-Q0.86875-Rc0.1 bits=7680 ms=1003 ties=0
+FINISHED scene_0520 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=3072 ms=230 ties=0
+FINISHED scene_0772 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8544 ms=1158 ties=0
+FINISHED scene_0018 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6432 ms=561 ties=0
+FINISHED scene_0520 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=4128 ms=648 ties=0
+FINISHED scene_0756 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=8640 ms=905 ties=0
+FINISHED scene_0036 a5-age_only_ts-T6.0009897342622285-Q0.708333-Rc0.1 bits=8640 ms=990 ties=0
+FINISHED scene_0520 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=5568 ms=555 ties=0
+FINISHED scene_0018 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7680 ms=1022 ties=0
+FINISHED scene_0520 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7680 ms=568 ties=0
+scene 7/12 1128s
+FINISHED scene_0756 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=2880 ms=1239 ties=0
+FINISHED scene_0018 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8544 ms=814 ties=0
+FINISHED scene_0036 a5-age_only_ts-T6.0009821794703599-Q0-Rc0.1 bits=9120 ms=1343 ties=0
+FINISHED scene_0789 a5-r_only_ts-T0.98996409773826599-Q1-Rc0.1 bits=8544 ms=2708 ties=0
+FINISHED scene_0772 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9024 ms=2791 ties=0
+FINISHED scene_0018 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=9024 ms=840 ties=0
+FINISHED scene_0756 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=5568 ms=1060 ties=0
+FINISHED scene_0036 a5-cov_only_ts-T1000000.0009979523-Q0.5274-Rc0.1 bits=4704 ms=1227 ties=0
+FINISHED scene_0018 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=4704 ms=865 ties=0
+FINISHED scene_0756 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=7392 ms=1062 ties=0
+FINISHED scene_0036 a5-cov_only_ts-T1000000.0009963014-Q0.539655-Rc0.1 bits=6720 ms=1106 ties=0
+FINISHED scene_0018 a5-analytic_lifetime_ts-T6.2950868651424665-Q0-Rc0.1 bits=5568 ms=827 ties=0
+FINISHED scene_0756 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8160 ms=1044 ties=0
+FINISHED scene_0789 a5-r_only_ts-T0.98260480165481567-Q0.453125-Rc0.1 bits=9120 ms=2631 ties=0
+FINISHED scene_0772 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=4320 ms=2289 ties=0
+FINISHED scene_0018 a5-analytic_lifetime_ts-T5.1321873807275562-Q1-Rc0.1 bits=6144 ms=850 ties=0
+FINISHED scene_0036 a5-cov_only_ts-T1000000.0009938651-Q0.547562-Rc0.1 bits=8064 ms=1358 ties=0
+FINISHED scene_0756 a5-cov_only_ts-T1000000.0009822036-Q0.570861-Rc0.1 bits=8640 ms=1088 ties=0
+FINISHED scene_0018 a5-analytic_lifetime_ts-T4.7156573432589362-Q1-Rc0.1 bits=6240 ms=858 ties=0
+FINISHED scene_0036 a5-cov_only_ts-T1000000.0009897517-Q0.540483-Rc0.1 bits=8544 ms=1282 ties=0
+FINISHED scene_0018 a5-analytic_lifetime_ts-T3.4773009643021364-Q0.226563-Rc0.1 bits=7584 ms=805 ties=0
+scene 8/12 1682s
+FINISHED scene_0756 a5-analytic_lifetime_ts-T7.0018310619279482-Q0-Rc0.1 bits=5184 ms=1018 ties=0
+FINISHED scene_0789 a5-age_only_ts-T6.0009979492723939-Q0.648438-Rc0.1 bits=4800 ms=2306 ties=0
