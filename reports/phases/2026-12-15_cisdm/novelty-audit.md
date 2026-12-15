@@ -35,7 +35,7 @@ The broader audits stay as they were:
 | WorldGT / Guess and Send (arXiv 2610.29587) | F (S0), DR | ACK-synchronised receiver twin; **counterfactual task-impact** of a packet before sending | current task impact in a near-synchronous twin. Ours: utility over the message lifetime (validity, far-false drift, G4, finite memory, delayed delivery); a learned value. **Closest to A5** |
 | Agentic LinkDreamer (arXiv 2610.39258) | F (S0), DR | causal collaborator memory, latent prediction, freshness, uncertainty, link quality, residual budget → reuse / imagine / refresh | missing BEV features under intermittent links; no model of the teammate's private information-state transition; no SEND/SKIP counterfactual value |
 | CoDreamer (arXiv 2406.13600) | F (15/12; appendix via summary) | always-on GNN message passing inside each agent's RSSM (reward/terminal heads) and actor-critic; range-gated edges ‖p_i−p_j‖≤C; agents "implicitly" capture others, "does not need to explicitly model all other agents"; results on Estimate Game, VMAS (marginal), Melting Pot | no SEND/SKIP action, no loss/delay/bit budget/ACK, no teammate-knowledge state; imagination reuses the start graph |
-| Dreamer-CPC | DR (to read) | messages generated from latent world-model histories | same as CoDreamer |
+| Dreamer-CPC (arXiv 2607.19809, Takayama et al., Jul 2026) | A (16/12) | each agent keeps its own DreamerV3 world model + message module; messages inferred from latent states (observation/action history), CPC-based; Observer and CatchApple tasks, beats IPPO-CPC / no-comm | abstract states no loss, delay or budget. Occupies "world-model history makes better messages" |
 | MA-JEPA (arXiv 2609.33563) | F (S0), DR | action-conditioned latent dynamics and imagination, multi-agent | no communication |
 | MAMBA (AAMAS 2022) | F (R1) | per-agent world models with learned latent messages, ideal synchronous channel | no stochastic delivery or budget; no receiver-knowledge model |
 | Dreaming of Others (arXiv 2605.31361) | F (15/12) | RSSM latent split [z_env, z_team]; ToM head supervised by the teammate's **next action** ("character, intent, and predicted actions"); 5-page conceptual workshop paper, "we do not report empirical results" | setting explicitly excludes "explicit communication channels"; models policy, not knowledge state; no communication action. Closest in framing to A-D but does not occupy it |
@@ -77,3 +77,17 @@ The combination the reports allow, in their words:
 
 - 15/12: created from the two Deep Research reports and the S0 / R1 / R2 audits.
 - 15/12 (later): read in full: Dreaming of Others, CoDreamer (main text verbatim, appendix via summary). Neither models the teammate's held-information transition under the sender's own communication action, and neither has a stochastic budgeted channel. Not found yet (the automated search was blocked): Dreamer-CPC, com-POMDP-IR. Exact ids are needed. Leads from related work, not yet read: MA-Dreamer (arXiv 2204.04687, communication via shared latent rollouts), MACI (Pretorius et al.), Intention Sharing (Kim et al., ICLR 2021), GAWM (arXiv 2501.10116).
+- 16/12: ChatGPT external review (Deep Research PDF, 16/12) added two items, checked against arXiv abstracts:
+  - **Receiver-Specific Interventional Valuation of Semantic Atoms** (arXiv 2610.21504, Dehghani et al., Oct 2026).
+    Abstract read (A):
+    - signed per-receiver value of message atoms, identified by prospective randomized controlled delivery;
+    - a shadow receiver estimates the utility from transmitter-available information;
+    - LOO and Shapley atom values; limited link budget;
+    - four-receiver intersection benchmark.
+    - The abstract states no stochastic loss or delay.
+    - **This is the closest prior art to A5.** Learned signed SEND/SKIP or receiver-specific utility is not novel.
+  - com-POMDP-IR, Renoux et al. RO-MAN 2020 (via Spaan's publication page): the fetch timed out, so it is still
+    not verified first-hand. The review states that recipient knowledge is modelled with duplicated state factors,
+    together with proactive communication actions and robustness to lost messages. Until verified, the audit
+    assumes this is correct, so no claim "first to model what a teammate knows for communication planning".
+  - Ask-type multi-agent POMDP VoI (IEEE RA-L 2026, doc 11560930): not read.
