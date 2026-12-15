@@ -86,3 +86,6 @@
 }
 fold 0 done
 fold 1 done
+fold 2 done
+fold 3 done
+EXIT 0
