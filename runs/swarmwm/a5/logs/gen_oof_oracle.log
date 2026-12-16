@@ -100,3 +100,31 @@ FINISHED scene_0039 ocl-L4-Rc0.1 bits=1728 ms=16468 ties=0
 scene 26/35 3648s
 FINISHED scene_0759 ocl-L0-Rc0.1 bits=6048 ms=19040 ties=0
 FINISHED scene_0798 ocl-L0-Rc0.1 bits=5184 ms=11880 ties=0
+FINISHED scene_0750 ocl-L0-Rc0.1 bits=5088 ms=23565 ties=0
+FINISHED scene_0798 ocl-L4-Rc0.1 bits=1632 ms=9910 ties=0
+scene 27/35 5721s
+FINISHED scene_0794 ocl-L0-Rc0.1 bits=5568 ms=24275 ties=0
+FINISHED scene_0759 ocl-L4-Rc0.1 bits=2784 ms=15036 ties=0
+scene 28/35 5982s
+FINISHED scene_0764 ocl-L0-Rc0.1 bits=5952 ms=33907 ties=0
+FINISHED scene_0750 ocl-L4-Rc0.1 bits=1728 ms=16664 ties=0
+scene 29/35 6611s
+FINISHED scene_0780 ocl-L0-Rc0.1 bits=5952 ms=38541 ties=0
+FINISHED scene_0794 ocl-L4-Rc0.1 bits=1920 ms=16332 ties=0
+scene 30/35 7548s
+FINISHED scene_0777 ocl-L0-Rc0.1 bits=5856 ms=46904 ties=0
+FINISHED scene_0786 ocl-L0-Rc0.1 bits=5088 ms=48414 ties=0
+FINISHED scene_0768 ocl-L0-Rc0.1 bits=5952 ms=54070 ties=0
+FINISHED scene_0764 ocl-L4-Rc0.1 bits=3264 ms=21951 ties=0
+scene 31/35 8512s
+FINISHED scene_0780 ocl-L4-Rc0.1 bits=1920 ms=24409 ties=0
+scene 32/35 9667s
+FINISHED scene_0777 ocl-L4-Rc0.1 bits=3168 ms=30010 ties=0
+scene 33/35 11050s
+FINISHED scene_0786 ocl-L4-Rc0.1 bits=2592 ms=31094 ties=0
+scene 34/35 11378s
+FINISHED scene_0768 ocl-L4-Rc0.1 bits=2880 ms=33177 ties=0
+scene 35/35 11912s
+ocl-L0-Rc0.1                   kbit/s   0.1 AP 0.246 P 0.603 R 0.262 F1 0.365 | R@P G2-4 0.834 0.527 0.294 | full G2-4 0.834 0.527 0.294 | disc@1s None reacq@1s None
+ocl-L4-Rc0.1                   kbit/s   0.0 AP 0.244 P 0.603 R 0.259 F1 0.363 | R@P G2-4 0.825 0.512 0.249 | full G2-4 0.825 0.512 0.249 | disc@1s None reacq@1s None
+done
