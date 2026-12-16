@@ -1,24 +1,57 @@
 #!/bin/bash
-# Download selected UAV3D v1.0 files from the official Google Drive folder (README of huiyegit/UAV3D).
-# Usage: uav3d_download.sh <path-in-drive> [<path-in-drive> ...]   e.g. v1.0/v1.0.zip  v1.0/sweeps/town10_row1.zip
-# Files go to ~/data/uav3d/<path-in-drive>; resumable (skips files whose size matches a finished download marker).
+# Download + extract the remaining UAV3D v1.0 rows (RGB only; *_seg.png skipped as in uav3d_extract.sh):
+# gdown (separate venv ~/envs/gdl, pinned 5.2.0) -> zip in WSL ext4 -> unzip -x '*_seg.png' -> delete zip.
+# - Google Drive applies a per-file download quota ("too many users ... recently"): a row that fails is skipped and
+#   retried in the next pass; passes repeat every PASS_SLEEP s for up to DAYS days.
+# - Several workers can run this script at once: a row is claimed with an atomic mkdir lock.
+# - No resume (gdown -c merged a stale partial into a corrupt 280 MB zip on 16/12): failed partials are deleted.
+# - The WSL disk (ext4.vhdx) lives on C:, so the HOST free space is the limit: before each row the script checks C:
+#   free space (df /mnt/c) and stops if it is below MIN_FREE_GB + ZIP_GB.
+# usage: uav3d_download.sh            (log: runs/swarmwm/logs/uav3d_download.log)
 set -u
-DIR=$(cd "$(dirname "$0")" && pwd)
-LOG=$DIR/../logs/uav3d_download.log
-PY=/home/uservutl/envs/uav3d/bin/python
-DST=/home/uservutl/data/uav3d
-mkdir -p "$DST"
-for want in "$@"; do
-  id=$(awk -F'\t' -v p="$want" '$2==p{print $1}' "$DIR/uav3d_drive_files.tsv")
-  [ -z "$id" ] && { echo "$(date -Is) unknown $want" >> "$LOG"; continue; }
-  out="$DST/$want"; mkdir -p "$(dirname "$out")"
-  [ -f "$out.done" ] && { echo "$(date -Is) skip $want (done)" >> "$LOG"; continue; }
-  echo "$(date -Is) start $want ($id)" >> "$LOG"
-  if "$PY" -m gdown --continue -O "$out" "$id" >> "$LOG.raw" 2>&1; then
-    sha=$(sha256sum "$out" | cut -c1-64); sz=$(stat -c %s "$out")
-    echo "$sz $sha" > "$out.done"; echo "$(date -Is) done $want $sz bytes sha256 $sha" >> "$LOG"
-  else
-    echo "$(date -Is) FAIL $want (see $LOG.raw)" >> "$LOG"
-  fi
+IDS=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/scripts/uav3d_drive_files.tsv
+DST=/home/uservutl/data/uav3d/v1.0/sweeps; ZIP=/home/uservutl/data/uav3d_zips; LCK=$ZIP/locks
+LOG=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/logs/uav3d_download.log
+GD=/home/uservutl/envs/gdl/bin/gdown
+MIN_FREE_GB=${MIN_FREE_GB:-45}; ZIP_GB=${ZIP_GB:-60}      # 60 = up to 3 concurrent 19 GB zips
+PASS_SLEEP=${PASS_SLEEP:-3600}; DAYS=${DAYS:-7}
+ORDER="town03_row2 town06_row2 town07_row2 town10_row2 town03_row3 town06_row3 town07_row3 town10_row4 town03_row4 town06_row4 town07_row4 town10_row5 town03_row5 town06_row5 town07_row5 town10_row3"
+mkdir -p "$ZIP" "$DST" "$LCK"
+say() { echo "$(date '+%F %T') [w$$] $*" >> "$LOG"; }
+end=$(( $(date +%s) + DAYS * 86400 ))
+say "worker start"
+while [ "$(date +%s)" -lt "$end" ]; do
+  left=0
+  for r in $ORDER; do
+    [ -f "$DST/$r.done" ] && continue
+    left=$((left + 1))
+    mkdir "$LCK/$r" 2>/dev/null || continue                 # another worker has it
+    free=$(df -BG --output=avail /mnt/c | tail -1 | tr -dc 0-9)
+    if [ "$free" -lt $((MIN_FREE_GB + ZIP_GB)) ]; then
+      say "SPACE STOP: C: free ${free} GB < ${MIN_FREE_GB}+${ZIP_GB} GB (before $r)"; rmdir "$LCK/$r"
+      touch "$ZIP/SPACE_STOP"; exit 0
+    fi
+    id=$(grep "sweeps/$r.zip" "$IDS" | cut -f1)
+    rm -f "$ZIP/$r.zip" "$ZIP/$r.zip"*.part
+    say "$r download start (C: free ${free} GB)"
+    if (cd "$ZIP" && $GD "$id" -O "$ZIP/$r.zip" > "$LOG.$r.gdown" 2>&1); then
+      sz=$(du -BG "$ZIP/$r.zip" | cut -f1)
+      if unzip -q -o "$ZIP/$r.zip" -x '*_seg.png' -d "$DST" >> "$LOG" 2>&1; then
+        n=$(find "$DST/$r" -name '*.png' | wc -l)
+        echo "$n" > "$DST/$r.done"
+        say "$r DONE (zip $sz, $n png, $(du -sh "$DST/$r" | cut -f1)); C: free $(df -BG --output=avail /mnt/c | tail -1 | tr -dc 0-9) GB"
+      else
+        say "$r extract FAILED (zip $sz) -> retry next pass"
+      fi
+    else
+      if grep -q "Too many users\|can't access" "$LOG.$r.gdown"; then say "$r quota-blocked -> next pass"
+      else say "$r download error: $(tr '\r' '\n' < "$LOG.$r.gdown" | grep -v '%|' | tail -1)"; fi
+    fi
+    rm -f "$ZIP/$r.zip" "$ZIP/$r.zip"*.part
+    rmdir "$LCK/$r"
+  done
+  [ "$left" -eq 0 ] && { say "ALL ROWS DONE; $(du -sh /home/uservutl/data/uav3d | cut -f1)"; exit 0; }
+  say "pass end, $left rows left; sleep ${PASS_SLEEP}s"
+  sleep "$PASS_SLEEP"
 done
-echo "$(date -Is) ALL_DONE $*" >> "$LOG"
+say "worker deadline reached"
