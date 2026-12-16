@@ -11,6 +11,7 @@
 # usage: uav3d_download.sh            (log: runs/swarmwm/logs/uav3d_download.log)
 set -u
 IDS=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/scripts/uav3d_drive_files.tsv
+COPIES=/mnt/c/Users/USER/uav3d_upload/uav3d_drive_copies.tsv          # outside the repo (personal Drive IDs)
 DST=/home/uservutl/data/uav3d/v1.0/sweeps; ZIP=/home/uservutl/data/uav3d_zips; LCK=$ZIP/locks
 LOG=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/logs/uav3d_download.log
 MIN_FREE_GB=${MIN_FREE_GB:-45}; ZIP_GB=${ZIP_GB:-60}      # 60 = up to 3 concurrent 19 GB zips
@@ -31,7 +32,10 @@ while [ "$(date +%s)" -lt "$end" ]; do
       say "SPACE STOP: C: free ${free} GB < ${MIN_FREE_GB}+${ZIP_GB} GB (before $r)"; rmdir "$LCK/$r"
       touch "$ZIP/SPACE_STOP"; exit 0
     fi
-    id=$(grep "sweeps/$r.zip" "$IDS" | cut -f1)
+    # Google's documented workaround for a quota-blocked shared file: a copy in the user's own Drive (folder
+    # uav3d_transfer, link-shared by the user). Copy IDs (row<TAB>id) are listed in uav3d_drive_copies.tsv.
+    id=$(grep -P "^$r\t" "$COPIES" 2>/dev/null | cut -f2 | head -1)
+    [ -n "$id" ] || id=$(grep "sweeps/$r.zip" "$IDS" | cut -f1)
     say "$r download start (C: free ${free} GB)"
     # While Drive's download quota is active the server returns its "Quota exceeded" HTML page: the PK check
     # rejects it and the row is retried in the next pass.
@@ -56,6 +60,9 @@ while [ "$(date +%s)" -lt "$end" ]; do
   done
   [ "$left" -eq 0 ] && { say "ALL ROWS DONE; $(du -sh /home/uservutl/data/uav3d | cut -f1)"; exit 0; }
   say "pass end, $left rows left; sleep ${PASS_SLEEP}s"
-  sleep "$PASS_SLEEP"
+  for _ in $(seq $((PASS_SLEEP / 60))); do                 # wake early when a new copy ID is added
+    [ "$COPIES" -nt "$ZIP/.last_pass" ] && break; sleep 60
+  done
+  touch "$ZIP/.last_pass"
 done
 say "worker deadline reached"
