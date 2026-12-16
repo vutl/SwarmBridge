@@ -22,6 +22,18 @@ Scene-usage table: [uav3d-scene-usage.md](uav3d-scene-usage.md) (file:line evide
 The detector checkpoint was trained on the official train split, so train-scene detections are cleaner than val/test
 detections (train-deployment shift; s0-revision-r1).
 
+**Full dataset (verified 16/12 from the repo, the paper and the local `splits.py`; details and open points in
+[uav3d-full-inventory.md](uav3d-full-inventory.md)):**
+- 1,000 scenes = 4 towns x 5 rows x 50 scenes; official split 700 / 150 / 150, interleaved by scene index (val = index
+  mod 20 in {1, 3, 5}, test = mod 20 in {11, 13, 15}).
+- We hold 4 of 20 rows = 20% of the scenes. The 16 missing rows are about 270 GB RGB-only (full RGB about 340 GB; the
+  paper's ~400 GB likely includes segmentation).
+- Download: Google Drive folders (and a Baidu mirror), no Hugging Face mirror. No dataset licence file and no access
+  form; the only legal text is an ARL federal-purpose rights clause and a citation request. The earlier repo note that
+  the download "requires accepting terms" is not supported by anything found. The use stays research-only, with no
+  images or per-image artifacts in git.
+- Local free space: 771 GB (WSL), so all remaining rows fit.
+
 ## 2. Which scenes each experiment used
 
 The full table (27 rows) is in [uav3d-scene-usage.md](uav3d-scene-usage.md). Summary:
