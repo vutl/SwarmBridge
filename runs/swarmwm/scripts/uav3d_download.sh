@@ -26,7 +26,14 @@ while [ "$(date +%s)" -lt "$end" ]; do
   for r in $ORDER; do
     [ -f "$DST/$r.done" ] && continue
     left=$((left + 1))
-    mkdir "$LCK/$r" 2>/dev/null || continue                 # another worker has it
+    if ! mkdir "$LCK/$r" 2>/dev/null; then                 # another worker has it ...
+      # ... unless that worker died (e.g. killed with its launching session): no process mentions the row
+      # (curl/unzip/find/du all carry it in their command line) on two checks at least 10 min apart -> reclaim.
+      if pgrep -f "uav3d_zips/$r.zip|sweeps/$r" > /dev/null; then rm -f "$LCK/$r.suspect"; continue; fi
+      if [ ! -f "$LCK/$r.suspect" ]; then touch "$LCK/$r.suspect"; continue; fi
+      [ $(( $(date +%s) - $(stat -c %Y "$LCK/$r.suspect") )) -ge 600 ] || continue
+      say "$r: stale lock (no process for >=10 min) -> reclaimed"; rm -f "$LCK/$r.suspect"
+    fi
     free=$(df -BG --output=avail /mnt/c | tail -1 | tr -dc 0-9)
     if [ "$free" -lt $((MIN_FREE_GB + ZIP_GB)) ]; then
       say "SPACE STOP: C: free ${free} GB < ${MIN_FREE_GB}+${ZIP_GB} GB (before $r)"; rmdir "$LCK/$r"
