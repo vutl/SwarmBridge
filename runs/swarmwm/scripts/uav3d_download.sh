@@ -60,6 +60,9 @@ while [ "$(date +%s)" -lt "$end" ]; do
     else
       say "$r download error ($(du -h "$ZIP/$r.zip" 2>/dev/null | cut -f1) kept for resume): $(tail -1 "$LOG.$r.gdown")"
       [ "$(head -c 2 "$ZIP/$r.zip" 2>/dev/null)" = "PK" ] || rm -f "$ZIP/$r.zip"
+      # Drive answers an open-ended resume request (Range: bytes=N-) with a full 200 response, so curl -C - fails
+      # with error 33 and the partial can never be completed: drop it and restart the row from byte 0.
+      grep -q "(33)" "$LOG.$r.gdown" && { rm -f "$ZIP/$r.zip"; say "$r: resume unsupported -> partial dropped, restart from 0"; }
       rmdir "$LCK/$r"; continue
     fi
     rm -f "$ZIP/$r.zip"
