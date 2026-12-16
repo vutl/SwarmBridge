@@ -1,0 +1,102 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0257 ocl-L0-Rc0.1 bits=2208 ms=1245 ties=0
+FINISHED scene_0257 ocl-L4-Rc0.1 bits=480 ms=1040 ties=0
+scene 1/35 271s
+FINISHED scene_0260 ocl-L0-Rc0.1 bits=3264 ms=2452 ties=0
+FINISHED scene_0048 ocl-L0-Rc0.1 bits=3072 ms=4246 ties=0
+FINISHED scene_0260 ocl-L4-Rc0.1 bits=1536 ms=2169 ties=0
+scene 2/35 523s
+FINISHED scene_0009 ocl-L0-Rc0.1 bits=4128 ms=4605 ties=0
+FINISHED scene_0266 ocl-L0-Rc0.1 bits=3168 ms=2513 ties=0
+FINISHED scene_0274 ocl-L0-Rc0.1 bits=1536 ms=677 ties=0
+FINISHED scene_0006 ocl-L0-Rc0.1 bits=4608 ms=5679 ties=0
+FINISHED scene_0274 ocl-L4-Rc0.1 bits=384 ms=626 ties=0
+scene 3/35 677s
+FINISHED scene_0278 ocl-L0-Rc0.1 bits=1728 ms=777 ties=0
+FINISHED scene_0266 ocl-L4-Rc0.1 bits=1056 ms=2284 ties=0
+scene 4/35 801s
+FINISHED scene_0278 ocl-L4-Rc0.1 bits=288 ms=676 ties=0
+scene 5/35 849s
+FINISHED scene_0282 ocl-L0-Rc0.1 bits=1440 ms=405 ties=0
+FINISHED scene_0282 ocl-L4-Rc0.1 bits=192 ms=359 ties=0
+scene 6/35 893s
+FINISHED scene_0290 ocl-L0-Rc0.1 bits=864 ms=497 ties=0
+FINISHED scene_0048 ocl-L4-Rc0.1 bits=1536 ms=3880 ties=0
+scene 7/35 913s
+FINISHED scene_0290 ocl-L4-Rc0.1 bits=288 ms=465 ties=0
+scene 8/35 964s
+FINISHED scene_0009 ocl-L4-Rc0.1 bits=1632 ms=4296 ties=0
+scene 9/35 976s
+FINISHED scene_0296 ocl-L0-Rc0.1 bits=1824 ms=668 ties=0
+FINISHED scene_0299 ocl-L0-Rc0.1 bits=2976 ms=533 ties=0
+FINISHED scene_0299 ocl-L4-Rc0.1 bits=864 ms=456 ties=0
+scene 10/35 1031s
+FINISHED scene_0044 ocl-L0-Rc0.1 bits=5280 ms=9328 ties=0
+FINISHED scene_0296 ocl-L4-Rc0.1 bits=576 ms=622 ties=0
+scene 11/35 1046s
+FINISHED scene_0006 ocl-L4-Rc0.1 bits=1632 ms=4902 ties=0
+scene 12/35 1149s
+FINISHED scene_0508 ocl-L0-Rc0.1 bits=3552 ms=3289 ties=0
+FINISHED scene_0030 ocl-L0-Rc0.1 bits=6144 ms=14222 ties=0
+FINISHED scene_0014 ocl-L0-Rc0.1 bits=4896 ms=14742 ties=0
+FINISHED scene_0508 ocl-L4-Rc0.1 bits=1248 ms=3078 ties=0
+scene 13/35 1659s
+FINISHED scene_0027 ocl-L0-Rc0.1 bits=3936 ms=15886 ties=0
+FINISHED scene_0512 ocl-L0-Rc0.1 bits=4128 ms=6900 ties=0
+FINISHED scene_0517 ocl-L0-Rc0.1 bits=3456 ms=6589 ties=0
+FINISHED scene_0022 ocl-L0-Rc0.1 bits=4512 ms=17024 ties=0
+FINISHED scene_0526 ocl-L0-Rc0.1 bits=3936 ms=7721 ties=0
+FINISHED scene_0044 ocl-L4-Rc0.1 bits=2496 ms=8200 ties=0
+scene 14/35 1902s
+FINISHED scene_0039 ocl-L0-Rc0.1 bits=4704 ms=17742 ties=0
+FINISHED scene_0529 ocl-L0-Rc0.1 bits=5088 ms=7990 ties=0
+FINISHED scene_0542 ocl-L0-Rc0.1 bits=2016 ms=2215 ties=0
+FINISHED scene_0542 ocl-L4-Rc0.1 bits=576 ms=2116 ties=0
+scene 15/35 2387s
+FINISHED scene_0517 ocl-L4-Rc0.1 bits=960 ms=6067 ties=0
+scene 16/35 2398s
+FINISHED scene_0512 ocl-L4-Rc0.1 bits=864 ms=6331 ties=0
+scene 17/35 2401s
+FINISHED scene_0534 ocl-L0-Rc0.1 bits=3744 ms=8326 ties=0
+FINISHED scene_0526 ocl-L4-Rc0.1 bits=1440 ms=7295 ties=0
+scene 18/35 2662s
+FINISHED scene_0547 ocl-L0-Rc0.1 bits=2208 ms=3257 ties=0
+FINISHED scene_0529 ocl-L4-Rc0.1 bits=2304 ms=7628 ties=0
+scene 19/35 2817s
+FINISHED scene_0030 ocl-L4-Rc0.1 bits=3744 ms=13602 ties=0
+scene 20/35 2990s
+FINISHED scene_0014 ocl-L4-Rc0.1 bits=2880 ms=14242 ties=0
+scene 21/35 3082s
+FINISHED scene_0547 ocl-L4-Rc0.1 bits=480 ms=3019 ties=0
+scene 22/35 3084s
+FINISHED scene_0027 ocl-L4-Rc0.1 bits=1440 ms=14872 ties=0
+scene 23/35 3283s
+FINISHED scene_0534 ocl-L4-Rc0.1 bits=1344 ms=8108 ties=0
+scene 24/35 3414s
+FINISHED scene_0022 ocl-L4-Rc0.1 bits=1824 ms=16172 ties=0
+scene 25/35 3539s
+FINISHED scene_0039 ocl-L4-Rc0.1 bits=1728 ms=16468 ties=0
+scene 26/35 3648s
+FINISHED scene_0759 ocl-L0-Rc0.1 bits=6048 ms=19040 ties=0
+FINISHED scene_0798 ocl-L0-Rc0.1 bits=5184 ms=11880 ties=0

@@ -2775,3 +2775,68 @@ FINISHED scene_0797 a5-mlp_S-T0.36037-Rc0.1 bits=9120 ms=714 ties=0
 FINISHED scene_0799 a5-mlp_S-T0.17105-Rc0.1 bits=9120 ms=479 ties=0
 FINISHED scene_0778 a5-mlp_SC-Tn0.39803-Rc0.1 bits=9120 ms=1698 ties=0
 FINISHED scene_0796 greedy-objt-L0.0001-Rc0.1-Osn7 bits=0 ms=3074 ties=0
+FINISHED scene_0799 a5-mlp_S-Tn0.036484-Rc0.1 bits=9120 ms=529 ties=0
+FINISHED scene_0797 a5-mlp_S-T0.17105-Rc0.1 bits=9120 ms=798 ties=0
+FINISHED scene_0787 a5-mlp_S-T0.36037-Rc0.1 bits=9120 ms=1276 ties=0
+FINISHED scene_0799 a5-mlp_S-Tn0.27272-Rc0.1 bits=9120 ms=577 ties=0
+scene 89/93 29795s
+FINISHED scene_0797 a5-mlp_S-Tn0.036484-Rc0.1 bits=9120 ms=808 ties=0
+FINISHED scene_0778 a5-mlp_S-T0.5794-Rc0.1 bits=9120 ms=1856 ties=0
+FINISHED scene_0787 a5-mlp_S-T0.17105-Rc0.1 bits=9120 ms=1290 ties=0
+FINISHED scene_0797 a5-mlp_S-Tn0.27272-Rc0.1 bits=9120 ms=698 ties=0
+scene 90/93 29904s
+FINISHED scene_0787 a5-mlp_S-Tn0.036484-Rc0.1 bits=9120 ms=976 ties=0
+FINISHED scene_0796 greedy-objt-L0.0003-Rc0.1-Osn7 bits=0 ms=3037 ties=0
+FINISHED scene_0778 a5-mlp_S-T0.36037-Rc0.1 bits=9120 ms=1439 ties=0
+FINISHED scene_0787 a5-mlp_S-Tn0.27272-Rc0.1 bits=9120 ms=1022 ties=0
+scene 91/93 30088s
+FINISHED scene_0796 a5-gbdt_SC-T1.5191-Rc0.1 bits=1824 ms=849 ties=0
+FINISHED scene_0778 a5-mlp_S-T0.17105-Rc0.1 bits=9120 ms=1282 ties=0
+FINISHED scene_0796 a5-gbdt_SC-T0.5795-Rc0.1 bits=7200 ms=748 ties=0
+FINISHED scene_0796 a5-gbdt_SC-T0.18578-Rc0.1 bits=8256 ms=764 ties=0
+FINISHED scene_0778 a5-mlp_S-Tn0.036484-Rc0.1 bits=9120 ms=1245 ties=0
+FINISHED scene_0796 a5-gbdt_SC-Tn0.078854-Rc0.1 bits=8928 ms=749 ties=0
+FINISHED scene_0796 a5-gbdt_SC-Tn0.43148-Rc0.1 bits=9120 ms=740 ties=0
+FINISHED scene_0778 a5-mlp_S-Tn0.27272-Rc0.1 bits=9120 ms=1255 ties=0
+scene 92/93 30407s
+FINISHED scene_0796 a5-mlp_SC-T1.2894-Rc0.1 bits=1536 ms=689 ties=0
+FINISHED scene_0796 a5-mlp_SC-T0.56621-Rc0.1 bits=7392 ms=688 ties=0
+FINISHED scene_0796 a5-mlp_SC-T0.17633-Rc0.1 bits=8544 ms=689 ties=0
+FINISHED scene_0796 a5-mlp_SC-Tn0.11032-Rc0.1 bits=9120 ms=679 ties=0
+FINISHED scene_0796 a5-mlp_SC-Tn0.39803-Rc0.1 bits=9120 ms=699 ties=0
+FINISHED scene_0796 a5-mlp_S-T0.5794-Rc0.1 bits=8832 ms=683 ties=0
+FINISHED scene_0796 a5-mlp_S-T0.36037-Rc0.1 bits=9120 ms=687 ties=0
+FINISHED scene_0796 a5-mlp_S-T0.17105-Rc0.1 bits=9120 ms=690 ties=0
+FINISHED scene_0796 a5-mlp_S-Tn0.036484-Rc0.1 bits=9120 ms=686 ties=0
+FINISHED scene_0796 a5-mlp_S-Tn0.27272-Rc0.1 bits=9120 ms=689 ties=0
+scene 93/93 31081s
+O-OBJT-Rc0.1                   kbit/s   0.0 AP 0.245 P 0.603 R 0.259 F1 0.363 | R@P G2-4 0.813 0.465 0.152 | full G2-4 0.813 0.465 0.152 | disc@1s None reacq@1s None
+q3u-T0-Rc0.1                   kbit/s   0.2 AP 0.246 P 0.581 R 0.262 F1 0.361 | R@P G2-4 0.815 0.452 0.228 | full G2-4 0.816 0.481 0.232 | disc@1s None reacq@1s None
+q3u-T9.21-Rc0.1                kbit/s   0.1 AP 0.246 P 0.584 R 0.262 F1 0.362 | R@P G2-4 0.814 0.454 0.226 | full G2-4 0.815 0.476 0.229 | disc@1s None reacq@1s None
+q3u-T25-Rc0.1                  kbit/s   0.1 AP 0.246 P 0.589 R 0.262 F1 0.362 | R@P G2-4 0.813 0.457 0.218 | full G2-4 0.813 0.472 0.220 | disc@1s None reacq@1s None
+q3u-T50-Rc0.1                  kbit/s   0.1 AP 0.246 P 0.593 R 0.261 F1 0.363 | R@P G2-4 0.813 0.460 0.207 | full G2-4 0.813 0.469 0.208 | disc@1s None reacq@1s None
+q3u-T100-Rc0.1                 kbit/s   0.0 AP 0.245 P 0.598 R 0.261 F1 0.363 | R@P G2-4 0.813 0.464 0.192 | full G2-4 0.813 0.468 0.193 | disc@1s None reacq@1s None
+q3uc-T9.21-Rc0.1               kbit/s   0.1 AP 0.246 P 0.591 R 0.262 F1 0.363 | R@P G2-4 0.816 0.466 0.239 | full G2-4 0.816 0.478 0.240 | disc@1s None reacq@1s None
+q3uc-T25-Rc0.1                 kbit/s   0.1 AP 0.246 P 0.595 R 0.262 F1 0.363 | R@P G2-4 0.814 0.465 0.225 | full G2-4 0.814 0.473 0.226 | disc@1s None reacq@1s None
+q3uc-T50-Rc0.1                 kbit/s   0.0 AP 0.246 P 0.597 R 0.261 F1 0.363 | R@P G2-4 0.813 0.466 0.210 | full G2-4 0.813 0.470 0.210 | disc@1s None reacq@1s None
+q3uc-T100-Rc0.1                kbit/s   0.0 AP 0.246 P 0.600 R 0.261 F1 0.363 | R@P G2-4 0.813 0.467 0.193 | full G2-4 0.813 0.468 0.194 | disc@1s None reacq@1s None
+greedy-objt-L0-Rc0.1-Osn7      kbit/s   0.2 AP 0.248 P 0.595 R 0.264 F1 0.366 | R@P G2-4 0.824 0.496 0.265 | full G2-4 0.825 0.503 0.266 | disc@1s None reacq@1s None
+greedy-objt-L0.00003-Rc0.1-Osn7 kbit/s   0.1 AP 0.248 P 0.597 R 0.263 F1 0.365 | R@P G2-4 0.822 0.495 0.246 | full G2-4 0.822 0.499 0.246 | disc@1s None reacq@1s None
+greedy-objt-L0.0001-Rc0.1-Osn7 kbit/s   0.1 AP 0.246 P 0.599 R 0.261 F1 0.364 | R@P G2-4 0.818 0.479 0.189 | full G2-4 0.818 0.481 0.189 | disc@1s None reacq@1s None
+greedy-objt-L0.0003-Rc0.1-Osn7 kbit/s   0.0 AP 0.245 P 0.602 R 0.259 F1 0.363 | R@P G2-4 0.814 0.469 0.157 | full G2-4 0.814 0.469 0.157 | disc@1s None reacq@1s None
+a5-gbdt_SC-T1.5191-Rc0.1       kbit/s   0.0 AP 0.248 P 0.607 R 0.263 F1 0.367 | R@P G2-4 0.823 0.510 0.226 | full G2-4 0.823 0.510 0.226 | disc@1s None reacq@1s None
+a5-gbdt_SC-T0.5795-Rc0.1       kbit/s   0.1 AP 0.249 P 0.607 R 0.264 F1 0.368 | R@P G2-4 0.828 0.525 0.242 | full G2-4 0.828 0.525 0.242 | disc@1s None reacq@1s None
+a5-gbdt_SC-T0.18578-Rc0.1      kbit/s   0.2 AP 0.249 P 0.607 R 0.264 F1 0.368 | R@P G2-4 0.829 0.528 0.244 | full G2-4 0.829 0.528 0.244 | disc@1s None reacq@1s None
+a5-gbdt_SC-Tn0.078854-Rc0.1    kbit/s   0.2 AP 0.249 P 0.607 R 0.264 F1 0.368 | R@P G2-4 0.829 0.528 0.244 | full G2-4 0.829 0.528 0.244 | disc@1s None reacq@1s None
+a5-gbdt_SC-Tn0.43148-Rc0.1     kbit/s   0.2 AP 0.249 P 0.607 R 0.264 F1 0.368 | R@P G2-4 0.829 0.528 0.244 | full G2-4 0.829 0.528 0.244 | disc@1s None reacq@1s None
+a5-mlp_SC-T1.2894-Rc0.1        kbit/s   0.1 AP 0.248 P 0.606 R 0.263 F1 0.367 | R@P G2-4 0.822 0.507 0.221 | full G2-4 0.822 0.507 0.221 | disc@1s None reacq@1s None
+a5-mlp_SC-T0.56621-Rc0.1       kbit/s   0.1 AP 0.248 P 0.606 R 0.263 F1 0.367 | R@P G2-4 0.825 0.516 0.234 | full G2-4 0.825 0.516 0.234 | disc@1s None reacq@1s None
+a5-mlp_SC-T0.17633-Rc0.1       kbit/s   0.1 AP 0.249 P 0.605 R 0.264 F1 0.367 | R@P G2-4 0.826 0.519 0.235 | full G2-4 0.826 0.519 0.235 | disc@1s None reacq@1s None
+a5-mlp_SC-Tn0.11032-Rc0.1      kbit/s   0.2 AP 0.249 P 0.605 R 0.264 F1 0.367 | R@P G2-4 0.826 0.519 0.235 | full G2-4 0.826 0.519 0.235 | disc@1s None reacq@1s None
+a5-mlp_SC-Tn0.39803-Rc0.1      kbit/s   0.2 AP 0.249 P 0.605 R 0.264 F1 0.367 | R@P G2-4 0.826 0.519 0.234 | full G2-4 0.826 0.519 0.234 | disc@1s None reacq@1s None
+a5-mlp_S-T0.5794-Rc0.1         kbit/s   0.1 AP 0.246 P 0.605 R 0.261 F1 0.364 | R@P G2-4 0.820 0.495 0.172 | full G2-4 0.820 0.495 0.172 | disc@1s None reacq@1s None
+a5-mlp_S-T0.36037-Rc0.1        kbit/s   0.1 AP 0.246 P 0.604 R 0.261 F1 0.364 | R@P G2-4 0.820 0.497 0.173 | full G2-4 0.820 0.497 0.173 | disc@1s None reacq@1s None
+a5-mlp_S-T0.17105-Rc0.1        kbit/s   0.2 AP 0.246 P 0.604 R 0.261 F1 0.364 | R@P G2-4 0.820 0.498 0.173 | full G2-4 0.820 0.498 0.173 | disc@1s None reacq@1s None
+a5-mlp_S-Tn0.036484-Rc0.1      kbit/s   0.2 AP 0.246 P 0.604 R 0.261 F1 0.364 | R@P G2-4 0.820 0.498 0.173 | full G2-4 0.820 0.498 0.173 | disc@1s None reacq@1s None
+a5-mlp_S-Tn0.27272-Rc0.1       kbit/s   0.2 AP 0.246 P 0.604 R 0.261 F1 0.364 | R@P G2-4 0.820 0.498 0.173 | full G2-4 0.820 0.498 0.173 | disc@1s None reacq@1s None
+done
