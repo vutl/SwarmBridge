@@ -114,6 +114,10 @@ Analysis plan, fixed before the results:
 
 Estimated time: G1 about 20 min, G2 about 5-6 h, G3 about 5-6 h, G4 about 5 h (11 processes).
 
+**First results (16/12, 35 out-of-fold scenes, see results-2026-12-16.md s3.2):** every design-set sign carries
+over with narrower CIs (gbdt S+C - greedy +0.0011 to +0.0023, CI > 0 at all rates). The communication gain per scene
+correlates with the G4 share (Spearman 0.85). Town06: +0.0007 AP; towns 03/07: +0.0035 to +0.0037.
+
 ## 5. Roadmap: full val (30) and test (30)
 
 1. **Val (30 scenes), after the A5 / planner-v3 design is locked.** All inputs exist: `det_val`, `gt_tracks_val`,
