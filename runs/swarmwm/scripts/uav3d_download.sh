@@ -15,7 +15,7 @@ COPIES=/mnt/c/Users/USER/uav3d_upload/uav3d_drive_copies.tsv          # outside 
 DST=/home/uservutl/data/uav3d/v1.0/sweeps; ZIP=/home/uservutl/data/uav3d_zips; LCK=$ZIP/locks
 LOG=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/logs/uav3d_download.log
 MIN_FREE_GB=${MIN_FREE_GB:-45}; ZIP_GB=${ZIP_GB:-60}      # 60 = up to 3 concurrent 19 GB zips
-PASS_SLEEP=${PASS_SLEEP:-3600}; DAYS=${DAYS:-7}
+PASS_SLEEP=${PASS_SLEEP:-900}; DAYS=${DAYS:-7}
 ORDER="town03_row2 town06_row2 town07_row2 town10_row2 town03_row3 town06_row3 town07_row3 town10_row4 town03_row4 town06_row4 town07_row4 town10_row5 town03_row5 town06_row5 town07_row5 town10_row3"
 mkdir -p "$ZIP" "$DST" "$LCK"
 say() { echo "$(date '+%F %T') [w$$] $*" >> "$LOG"; }
