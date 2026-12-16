@@ -344,6 +344,15 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**16/12 overnight: CISDM results** (`phases/2026-12-15_cisdm/results-2026-12-16.md` s3).
+- A5 round 2: learned S+C > greedy, CI > 0 at every rate (+0.0015 to +0.0025); GBDT >= MLP; O-closed - learned ~+0.001.
+- Frozen round-1 policies on 35 out-of-fold train scenes: same signs, narrower CIs (gbdt - greedy +0.0011 to +0.0023).
+  Holds in every town. The gain over own view per scene tracks the G4 share (Spearman 0.85).
+- Tie-safe classical rules at their target rates give AP = own view.
+- PRef: the C0c - C0 contrast is MC-stable. In the privileged decomposition the channel state F is ~79% of the PRIV
+  gap, receiver-held v 15% and w 5%, and the pieces add up -> pref6 must compare channel sensing with
+  receiver-knowledge probing.
+
 **16/12: UAV3D coverage audit** (`phases/2026-12-15_cisdm/uav3d-coverage-audit.md`, `uav3d-scene-usage.md`).
 - Local data is 75 GB, one row per town: 200 scenes (140/30/30), RGB only. The "350 GB" figure was an extrapolation and
   was never downloaded. det_train covers all 140 train scenes, det_val all 30 val scenes; there is no test detection
