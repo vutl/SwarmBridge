@@ -7,3 +7,8 @@
 2026-12-16 15:03:36 oof exit 0
 2026-12-16 15:03:36 insample start (29 arms)
 2026-12-16 15:49:33 matched oof exit 0
+2026-12-16 17:58:21 oof_r2 start (35 arms, models_round2)
+2026-12-16 17:58:52 oof_r2 killed (35 arms incl. classical) -> relaunch with learned rules only
+2026-12-16 17:58:53 oof_r2 start (15 arms, models_round2)
+2026-12-16 22:44:52 oof_r2 exit 0
+2026-12-16 23:19:03 matched oof_r2 exit 0

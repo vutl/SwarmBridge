@@ -1,0 +1,584 @@
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+/home/uservutl/envs/semcom-a/lib/python3.12/site-packages/torch/nn/modules/transformer.py:529: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+FINISHED scene_0009 a5-mlp_S-T0.57812-Rc0.1 bits=6816 ms=255 ties=0
+FINISHED scene_0006 a5-mlp_S-T0.57812-Rc0.1 bits=7008 ms=350 ties=0
+FINISHED scene_0009 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=247 ties=0
+FINISHED scene_0006 a5-mlp_S-T0.33953-Rc0.1 bits=8640 ms=348 ties=0
+FINISHED scene_0009 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=272 ties=0
+FINISHED scene_0014 a5-mlp_S-T0.57812-Rc0.1 bits=7776 ms=657 ties=0
+FINISHED scene_0009 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=270 ties=0
+FINISHED scene_0006 a5-mlp_S-T0.19129-Rc0.1 bits=9024 ms=338 ties=0
+FINISHED scene_0022 a5-mlp_S-T0.57812-Rc0.1 bits=8544 ms=814 ties=0
+FINISHED scene_0009 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=270 ties=0
+FINISHED scene_0006 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=307 ties=0
+FINISHED scene_0009 a5-mlp_SC-T1.3616-Rc0.1 bits=1152 ms=262 ties=0
+FINISHED scene_0014 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=756 ties=0
+FINISHED scene_0006 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=289 ties=0
+FINISHED scene_0009 a5-mlp_SC-T0.62404-Rc0.1 bits=3936 ms=265 ties=0
+FINISHED scene_0022 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=796 ties=0
+FINISHED scene_0006 a5-mlp_SC-T1.3616-Rc0.1 bits=1536 ms=308 ties=0
+FINISHED scene_0009 a5-mlp_SC-T0.2367-Rc0.1 bits=6528 ms=283 ties=0
+FINISHED scene_0006 a5-mlp_SC-T0.62404-Rc0.1 bits=4320 ms=303 ties=0
+FINISHED scene_0014 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=660 ties=0
+FINISHED scene_0009 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8736 ms=266 ties=0
+FINISHED scene_0006 a5-mlp_SC-T0.2367-Rc0.1 bits=7776 ms=274 ties=0
+FINISHED scene_0009 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=252 ties=0
+FINISHED scene_0022 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=807 ties=0
+FINISHED scene_0006 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8928 ms=346 ties=0
+FINISHED scene_0009 a5-gbdt_SC-T1.4685-Rc0.1 bits=1344 ms=290 ties=0
+FINISHED scene_0014 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=697 ties=0
+FINISHED scene_0006 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=295 ties=0
+FINISHED scene_0009 a5-gbdt_SC-T0.60802-Rc0.1 bits=4320 ms=298 ties=0
+FINISHED scene_0006 a5-gbdt_SC-T1.4685-Rc0.1 bits=1920 ms=334 ties=0
+FINISHED scene_0009 a5-gbdt_SC-T0.23031-Rc0.1 bits=7104 ms=344 ties=0
+FINISHED scene_0014 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=679 ties=0
+FINISHED scene_0022 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=919 ties=0
+FINISHED scene_0006 a5-gbdt_SC-T0.60802-Rc0.1 bits=5568 ms=306 ties=0
+FINISHED scene_0009 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8160 ms=306 ties=0
+FINISHED scene_0006 a5-gbdt_SC-T0.23031-Rc0.1 bits=8544 ms=304 ties=0
+FINISHED scene_0009 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=313 ties=0
+scene 1/35 453s
+FINISHED scene_0014 a5-mlp_SC-T1.3616-Rc0.1 bits=4512 ms=790 ties=0
+FINISHED scene_0006 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8832 ms=358 ties=0
+FINISHED scene_0022 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=935 ties=0
+FINISHED scene_0006 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=297 ties=0
+scene 2/35 513s
+FINISHED scene_0014 a5-mlp_SC-T0.62404-Rc0.1 bits=7392 ms=764 ties=0
+FINISHED scene_0022 a5-mlp_SC-T1.3616-Rc0.1 bits=1728 ms=923 ties=0
+FINISHED scene_0014 a5-mlp_SC-T0.2367-Rc0.1 bits=8640 ms=652 ties=0
+FINISHED scene_0027 a5-mlp_S-T0.57812-Rc0.1 bits=8064 ms=970 ties=0
+FINISHED scene_0030 a5-mlp_S-T0.57812-Rc0.1 bits=7872 ms=872 ties=0
+FINISHED scene_0014 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=672 ties=0
+FINISHED scene_0022 a5-mlp_SC-T0.62404-Rc0.1 bits=5088 ms=1167 ties=0
+FINISHED scene_0027 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=863 ties=0
+FINISHED scene_0030 a5-mlp_S-T0.33953-Rc0.1 bits=9024 ms=1007 ties=0
+FINISHED scene_0014 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=942 ties=0
+FINISHED scene_0022 a5-mlp_SC-T0.2367-Rc0.1 bits=8640 ms=1188 ties=0
+FINISHED scene_0027 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1299 ties=0
+FINISHED scene_0014 a5-gbdt_SC-T1.4685-Rc0.1 bits=4128 ms=933 ties=0
+FINISHED scene_0030 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1013 ties=0
+FINISHED scene_0022 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=1099 ties=0
+FINISHED scene_0027 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1004 ties=0
+FINISHED scene_0014 a5-gbdt_SC-T0.60802-Rc0.1 bits=7968 ms=796 ties=0
+FINISHED scene_0030 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1065 ties=0
+FINISHED scene_0022 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=969 ties=0
+FINISHED scene_0027 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1042 ties=0
+FINISHED scene_0014 a5-gbdt_SC-T0.23031-Rc0.1 bits=9120 ms=1000 ties=0
+FINISHED scene_0030 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=981 ties=0
+FINISHED scene_0022 a5-gbdt_SC-T1.4685-Rc0.1 bits=2208 ms=1196 ties=0
+FINISHED scene_0014 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=962 ties=0
+FINISHED scene_0027 a5-mlp_SC-T1.3616-Rc0.1 bits=2304 ms=1092 ties=0
+FINISHED scene_0030 a5-mlp_SC-T1.3616-Rc0.1 bits=2688 ms=1035 ties=0
+FINISHED scene_0014 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=890 ties=0
+scene 3/35 1242s
+FINISHED scene_0022 a5-gbdt_SC-T0.60802-Rc0.1 bits=5568 ms=1107 ties=0
+FINISHED scene_0027 a5-mlp_SC-T0.62404-Rc0.1 bits=6336 ms=1037 ties=0
+FINISHED scene_0030 a5-mlp_SC-T0.62404-Rc0.1 bits=5472 ms=1020 ties=0
+FINISHED scene_0022 a5-gbdt_SC-T0.23031-Rc0.1 bits=8352 ms=1077 ties=0
+FINISHED scene_0027 a5-mlp_SC-T0.2367-Rc0.1 bits=8736 ms=1186 ties=0
+FINISHED scene_0030 a5-mlp_SC-T0.2367-Rc0.1 bits=8352 ms=984 ties=0
+FINISHED scene_0039 a5-mlp_S-T0.57812-Rc0.1 bits=7968 ms=1276 ties=0
+FINISHED scene_0030 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=924 ties=0
+FINISHED scene_0027 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=993 ties=0
+FINISHED scene_0022 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8928 ms=1178 ties=0
+FINISHED scene_0039 a5-mlp_S-T0.33953-Rc0.1 bits=9024 ms=1218 ties=0
+FINISHED scene_0030 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=1039 ties=0
+FINISHED scene_0027 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=1113 ties=0
+FINISHED scene_0022 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1153 ties=0
+scene 4/35 1605s
+FINISHED scene_0030 a5-gbdt_SC-T1.4685-Rc0.1 bits=3648 ms=932 ties=0
+FINISHED scene_0039 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1094 ties=0
+FINISHED scene_0027 a5-gbdt_SC-T1.4685-Rc0.1 bits=3840 ms=967 ties=0
+FINISHED scene_0044 a5-mlp_S-T0.57812-Rc0.1 bits=7488 ms=604 ties=0
+FINISHED scene_0030 a5-gbdt_SC-T0.60802-Rc0.1 bits=6720 ms=1056 ties=0
+FINISHED scene_0044 a5-mlp_S-T0.33953-Rc0.1 bits=8928 ms=621 ties=0
+FINISHED scene_0027 a5-gbdt_SC-T0.60802-Rc0.1 bits=7008 ms=970 ties=0
+FINISHED scene_0039 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1085 ties=0
+FINISHED scene_0044 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=727 ties=0
+FINISHED scene_0030 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=1061 ties=0
+FINISHED scene_0027 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=1105 ties=0
+FINISHED scene_0039 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1170 ties=0
+FINISHED scene_0044 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=712 ties=0
+FINISHED scene_0030 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=1010 ties=0
+FINISHED scene_0044 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=630 ties=0
+FINISHED scene_0027 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=999 ties=0
+FINISHED scene_0039 a5-mlp_SC-T1.3616-Rc0.1 bits=2688 ms=1102 ties=0
+FINISHED scene_0044 a5-mlp_SC-T1.3616-Rc0.1 bits=1920 ms=844 ties=0
+FINISHED scene_0030 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1030 ties=0
+scene 5/35 2100s
+FINISHED scene_0027 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1010 ties=0
+scene 6/35 2107s
+FINISHED scene_0039 a5-mlp_SC-T0.62404-Rc0.1 bits=5568 ms=1123 ties=0
+FINISHED scene_0257 a5-mlp_S-T0.57812-Rc0.1 bits=2112 ms=147 ties=0
+FINISHED scene_0257 a5-mlp_S-T0.33953-Rc0.1 bits=7104 ms=150 ties=0
+FINISHED scene_0257 a5-mlp_S-T0.19129-Rc0.1 bits=8256 ms=163 ties=0
+FINISHED scene_0044 a5-mlp_SC-T0.62404-Rc0.1 bits=5472 ms=1023 ties=0
+FINISHED scene_0257 a5-mlp_S-Tn0.0042291-Rc0.1 bits=8832 ms=174 ties=0
+FINISHED scene_0048 a5-mlp_S-T0.57812-Rc0.1 bits=6336 ms=520 ties=0
+FINISHED scene_0257 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=162 ties=0
+FINISHED scene_0257 a5-mlp_SC-T1.3616-Rc0.1 bits=480 ms=168 ties=0
+FINISHED scene_0257 a5-mlp_SC-T0.62404-Rc0.1 bits=1728 ms=142 ties=0
+FINISHED scene_0048 a5-mlp_S-T0.33953-Rc0.1 bits=8544 ms=516 ties=0
+FINISHED scene_0044 a5-mlp_SC-T0.2367-Rc0.1 bits=8064 ms=683 ties=0
+FINISHED scene_0257 a5-mlp_SC-T0.2367-Rc0.1 bits=3360 ms=166 ties=0
+FINISHED scene_0039 a5-mlp_SC-T0.2367-Rc0.1 bits=8736 ms=1159 ties=0
+FINISHED scene_0257 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8736 ms=162 ties=0
+FINISHED scene_0257 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=189 ties=0
+FINISHED scene_0048 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=459 ties=0
+FINISHED scene_0257 a5-gbdt_SC-T1.4685-Rc0.1 bits=480 ms=216 ties=0
+FINISHED scene_0044 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9024 ms=768 ties=0
+FINISHED scene_0257 a5-gbdt_SC-T0.60802-Rc0.1 bits=2592 ms=204 ties=0
+FINISHED scene_0048 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=510 ties=0
+FINISHED scene_0257 a5-gbdt_SC-T0.23031-Rc0.1 bits=4608 ms=157 ties=0
+FINISHED scene_0257 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=7968 ms=159 ties=0
+FINISHED scene_0257 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=162 ties=0
+scene 7/35 2386s
+FINISHED scene_0044 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=664 ties=0
+FINISHED scene_0048 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=536 ties=0
+FINISHED scene_0039 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=1409 ties=0
+FINISHED scene_0260 a5-mlp_S-T0.57812-Rc0.1 bits=2976 ms=229 ties=0
+FINISHED scene_0048 a5-mlp_SC-T1.3616-Rc0.1 bits=1248 ms=519 ties=0
+FINISHED scene_0044 a5-gbdt_SC-T1.4685-Rc0.1 bits=2208 ms=663 ties=0
+FINISHED scene_0260 a5-mlp_S-T0.33953-Rc0.1 bits=5664 ms=309 ties=0
+FINISHED scene_0260 a5-mlp_S-T0.19129-Rc0.1 bits=8448 ms=257 ties=0
+FINISHED scene_0048 a5-mlp_SC-T0.62404-Rc0.1 bits=3648 ms=459 ties=0
+FINISHED scene_0044 a5-gbdt_SC-T0.60802-Rc0.1 bits=6432 ms=677 ties=0
+FINISHED scene_0260 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9024 ms=362 ties=0
+FINISHED scene_0039 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=1325 ties=0
+FINISHED scene_0048 a5-mlp_SC-T0.2367-Rc0.1 bits=6816 ms=466 ties=0
+FINISHED scene_0260 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=357 ties=0
+FINISHED scene_0044 a5-gbdt_SC-T0.23031-Rc0.1 bits=8544 ms=615 ties=0
+FINISHED scene_0048 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8928 ms=508 ties=0
+FINISHED scene_0260 a5-mlp_SC-T1.3616-Rc0.1 bits=1440 ms=341 ties=0
+FINISHED scene_0260 a5-mlp_SC-T0.62404-Rc0.1 bits=3648 ms=230 ties=0
+FINISHED scene_0048 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=451 ties=0
+FINISHED scene_0260 a5-mlp_SC-T0.2367-Rc0.1 bits=7008 ms=245 ties=0
+FINISHED scene_0039 a5-gbdt_SC-T1.4685-Rc0.1 bits=3264 ms=1177 ties=0
+FINISHED scene_0044 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=661 ties=0
+FINISHED scene_0260 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8832 ms=234 ties=0
+FINISHED scene_0048 a5-gbdt_SC-T1.4685-Rc0.1 bits=2112 ms=451 ties=0
+FINISHED scene_0260 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=241 ties=0
+FINISHED scene_0260 a5-gbdt_SC-T1.4685-Rc0.1 bits=1248 ms=253 ties=0
+FINISHED scene_0044 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=732 ties=0
+scene 8/35 2733s
+FINISHED scene_0048 a5-gbdt_SC-T0.60802-Rc0.1 bits=4704 ms=435 ties=0
+FINISHED scene_0260 a5-gbdt_SC-T0.60802-Rc0.1 bits=3840 ms=245 ties=0
+FINISHED scene_0039 a5-gbdt_SC-T0.60802-Rc0.1 bits=7776 ms=1195 ties=0
+FINISHED scene_0260 a5-gbdt_SC-T0.23031-Rc0.1 bits=7680 ms=256 ties=0
+FINISHED scene_0048 a5-gbdt_SC-T0.23031-Rc0.1 bits=6720 ms=454 ties=0
+FINISHED scene_0266 a5-mlp_S-T0.57812-Rc0.1 bits=2976 ms=249 ties=0
+FINISHED scene_0260 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9024 ms=235 ties=0
+FINISHED scene_0266 a5-mlp_S-T0.33953-Rc0.1 bits=6720 ms=285 ties=0
+FINISHED scene_0048 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8352 ms=458 ties=0
+FINISHED scene_0260 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=262 ties=0
+scene 9/35 2827s
+FINISHED scene_0266 a5-mlp_S-T0.19129-Rc0.1 bits=8352 ms=317 ties=0
+FINISHED scene_0274 a5-mlp_S-T0.57812-Rc0.1 bits=1248 ms=105 ties=0
+FINISHED scene_0274 a5-mlp_S-T0.33953-Rc0.1 bits=1920 ms=124 ties=0
+FINISHED scene_0048 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=464 ties=0
+scene 10/35 2873s
+FINISHED scene_0266 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=319 ties=0
+FINISHED scene_0274 a5-mlp_S-T0.19129-Rc0.1 bits=8544 ms=143 ties=0
+FINISHED scene_0274 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=118 ties=0
+FINISHED scene_0278 a5-mlp_S-T0.57812-Rc0.1 bits=2976 ms=121 ties=0
+FINISHED scene_0274 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=117 ties=0
+FINISHED scene_0266 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=279 ties=0
+FINISHED scene_0278 a5-mlp_S-T0.33953-Rc0.1 bits=5376 ms=155 ties=0
+FINISHED scene_0274 a5-mlp_SC-T1.3616-Rc0.1 bits=384 ms=126 ties=0
+FINISHED scene_0278 a5-mlp_S-T0.19129-Rc0.1 bits=5760 ms=127 ties=0
+FINISHED scene_0274 a5-mlp_SC-T0.62404-Rc0.1 bits=960 ms=121 ties=0
+FINISHED scene_0039 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=1607 ties=0
+FINISHED scene_0266 a5-mlp_SC-T1.3616-Rc0.1 bits=1440 ms=252 ties=0
+FINISHED scene_0274 a5-mlp_SC-T0.2367-Rc0.1 bits=2688 ms=115 ties=0
+FINISHED scene_0278 a5-mlp_S-Tn0.0042291-Rc0.1 bits=8256 ms=128 ties=0
+FINISHED scene_0274 a5-mlp_SC-Tn0.003499-Rc0.1 bits=5184 ms=117 ties=0
+FINISHED scene_0278 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=136 ties=0
+FINISHED scene_0266 a5-mlp_SC-T0.62404-Rc0.1 bits=2880 ms=270 ties=0
+FINISHED scene_0274 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=113 ties=0
+FINISHED scene_0274 a5-gbdt_SC-T1.4685-Rc0.1 bits=0 ms=112 ties=0
+FINISHED scene_0278 a5-mlp_SC-T1.3616-Rc0.1 bits=384 ms=206 ties=0
+FINISHED scene_0266 a5-mlp_SC-T0.2367-Rc0.1 bits=5184 ms=223 ties=0
+FINISHED scene_0274 a5-gbdt_SC-T0.60802-Rc0.1 bits=864 ms=122 ties=0
+FINISHED scene_0278 a5-mlp_SC-T0.62404-Rc0.1 bits=1632 ms=222 ties=0
+FINISHED scene_0274 a5-gbdt_SC-T0.23031-Rc0.1 bits=2880 ms=126 ties=0
+FINISHED scene_0266 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8736 ms=228 ties=0
+FINISHED scene_0274 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=6624 ms=136 ties=0
+FINISHED scene_0278 a5-mlp_SC-T0.2367-Rc0.1 bits=3840 ms=216 ties=0
+FINISHED scene_0274 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=8928 ms=153 ties=0
+scene 11/35 3034s
+FINISHED scene_0266 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=290 ties=0
+FINISHED scene_0278 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8928 ms=147 ties=0
+FINISHED scene_0278 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=122 ties=0
+FINISHED scene_0282 a5-mlp_S-T0.57812-Rc0.1 bits=960 ms=62 ties=0
+FINISHED scene_0039 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=1216 ties=0
+FINISHED scene_0282 a5-mlp_S-T0.33953-Rc0.1 bits=1344 ms=56 ties=0
+FINISHED scene_0278 a5-gbdt_SC-T1.4685-Rc0.1 bits=384 ms=132 ties=0
+FINISHED scene_0282 a5-mlp_S-T0.19129-Rc0.1 bits=1440 ms=71 ties=0
+FINISHED scene_0282 a5-mlp_S-Tn0.0042291-Rc0.1 bits=7584 ms=65 ties=0
+FINISHED scene_0266 a5-gbdt_SC-T1.4685-Rc0.1 bits=1536 ms=399 ties=0
+FINISHED scene_0278 a5-gbdt_SC-T0.60802-Rc0.1 bits=1152 ms=142 ties=0
+FINISHED scene_0282 a5-mlp_S-Tn0.24629-Rc0.1 bits=8640 ms=70 ties=0
+FINISHED scene_0282 a5-mlp_SC-T1.3616-Rc0.1 bits=96 ms=85 ties=0
+FINISHED scene_0278 a5-gbdt_SC-T0.23031-Rc0.1 bits=4032 ms=132 ties=0
+FINISHED scene_0282 a5-mlp_SC-T0.62404-Rc0.1 bits=288 ms=60 ties=0
+FINISHED scene_0282 a5-mlp_SC-T0.2367-Rc0.1 bits=1152 ms=83 ties=0
+FINISHED scene_0266 a5-gbdt_SC-T0.60802-Rc0.1 bits=3360 ms=264 ties=0
+FINISHED scene_0278 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=6432 ms=152 ties=0
+FINISHED scene_0282 a5-mlp_SC-Tn0.003499-Rc0.1 bits=3744 ms=67 ties=0
+FINISHED scene_0282 a5-mlp_SC-Tn0.37326-Rc0.1 bits=8640 ms=73 ties=0
+FINISHED scene_0278 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=8928 ms=157 ties=0
+scene 12/35 3124s
+FINISHED scene_0282 a5-gbdt_SC-T1.4685-Rc0.1 bits=96 ms=64 ties=0
+FINISHED scene_0282 a5-gbdt_SC-T0.60802-Rc0.1 bits=96 ms=79 ties=0
+FINISHED scene_0266 a5-gbdt_SC-T0.23031-Rc0.1 bits=6144 ms=280 ties=0
+FINISHED scene_0282 a5-gbdt_SC-T0.23031-Rc0.1 bits=1344 ms=64 ties=0
+FINISHED scene_0282 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=4416 ms=80 ties=0
+FINISHED scene_0290 a5-mlp_S-T0.57812-Rc0.1 bits=1056 ms=95 ties=0
+FINISHED scene_0282 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=8640 ms=65 ties=0
+scene 13/35 3153s
+FINISHED scene_0290 a5-mlp_S-T0.33953-Rc0.1 bits=3072 ms=85 ties=0
+FINISHED scene_0290 a5-mlp_S-T0.19129-Rc0.1 bits=4128 ms=97 ties=0
+FINISHED scene_0266 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8832 ms=356 ties=0
+FINISHED scene_0290 a5-mlp_S-Tn0.0042291-Rc0.1 bits=5568 ms=109 ties=0
+FINISHED scene_0296 a5-mlp_S-T0.57812-Rc0.1 bits=480 ms=140 ties=0
+FINISHED scene_0039 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1271 ties=0
+scene 14/35 3186s
+FINISHED scene_0290 a5-mlp_S-Tn0.24629-Rc0.1 bits=9024 ms=111 ties=0
+FINISHED scene_0266 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=266 ties=0
+scene 15/35 3196s
+FINISHED scene_0290 a5-mlp_SC-T1.3616-Rc0.1 bits=0 ms=103 ties=0
+FINISHED scene_0296 a5-mlp_S-T0.33953-Rc0.1 bits=864 ms=166 ties=0
+FINISHED scene_0290 a5-mlp_SC-T0.62404-Rc0.1 bits=96 ms=91 ties=0
+FINISHED scene_0299 a5-mlp_S-T0.57812-Rc0.1 bits=0 ms=105 ties=0
+FINISHED scene_0290 a5-mlp_SC-T0.2367-Rc0.1 bits=1152 ms=81 ties=0
+FINISHED scene_0296 a5-mlp_S-T0.19129-Rc0.1 bits=4416 ms=189 ties=0
+FINISHED scene_0299 a5-mlp_S-T0.33953-Rc0.1 bits=3360 ms=94 ties=0
+FINISHED scene_0290 a5-mlp_SC-Tn0.003499-Rc0.1 bits=2592 ms=87 ties=0
+FINISHED scene_0296 a5-mlp_S-Tn0.0042291-Rc0.1 bits=7680 ms=115 ties=0
+FINISHED scene_0299 a5-mlp_S-T0.19129-Rc0.1 bits=4704 ms=88 ties=0
+FINISHED scene_0290 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9024 ms=128 ties=0
+FINISHED scene_0299 a5-mlp_S-Tn0.0042291-Rc0.1 bits=6432 ms=93 ties=0
+FINISHED scene_0296 a5-mlp_S-Tn0.24629-Rc0.1 bits=9024 ms=106 ties=0
+FINISHED scene_0290 a5-gbdt_SC-T1.4685-Rc0.1 bits=0 ms=114 ties=0
+FINISHED scene_0299 a5-mlp_S-Tn0.24629-Rc0.1 bits=8928 ms=91 ties=0
+FINISHED scene_0296 a5-mlp_SC-T1.3616-Rc0.1 bits=384 ms=113 ties=0
+FINISHED scene_0290 a5-gbdt_SC-T0.60802-Rc0.1 bits=0 ms=93 ties=0
+FINISHED scene_0508 a5-mlp_S-T0.57812-Rc0.1 bits=2784 ms=306 ties=0
+FINISHED scene_0299 a5-mlp_SC-T1.3616-Rc0.1 bits=192 ms=112 ties=0
+FINISHED scene_0296 a5-mlp_SC-T0.62404-Rc0.1 bits=960 ms=97 ties=0
+FINISHED scene_0290 a5-gbdt_SC-T0.23031-Rc0.1 bits=864 ms=95 ties=0
+FINISHED scene_0299 a5-mlp_SC-T0.62404-Rc0.1 bits=1248 ms=83 ties=0
+FINISHED scene_0296 a5-mlp_SC-T0.2367-Rc0.1 bits=2016 ms=126 ties=0
+FINISHED scene_0290 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=4224 ms=91 ties=0
+FINISHED scene_0299 a5-mlp_SC-T0.2367-Rc0.1 bits=2592 ms=82 ties=0
+FINISHED scene_0290 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=8832 ms=87 ties=0
+scene 16/35 3286s
+FINISHED scene_0299 a5-mlp_SC-Tn0.003499-Rc0.1 bits=7008 ms=86 ties=0
+FINISHED scene_0508 a5-mlp_S-T0.33953-Rc0.1 bits=4896 ms=292 ties=0
+FINISHED scene_0296 a5-mlp_SC-Tn0.003499-Rc0.1 bits=5088 ms=187 ties=0
+FINISHED scene_0299 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9024 ms=92 ties=0
+FINISHED scene_0299 a5-gbdt_SC-T1.4685-Rc0.1 bits=192 ms=91 ties=0
+FINISHED scene_0296 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9024 ms=189 ties=0
+FINISHED scene_0299 a5-gbdt_SC-T0.60802-Rc0.1 bits=864 ms=100 ties=0
+FINISHED scene_0508 a5-mlp_S-T0.19129-Rc0.1 bits=6144 ms=273 ties=0
+FINISHED scene_0299 a5-gbdt_SC-T0.23031-Rc0.1 bits=1824 ms=98 ties=0
+FINISHED scene_0296 a5-gbdt_SC-T1.4685-Rc0.1 bits=192 ms=118 ties=0
+FINISHED scene_0299 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=6240 ms=96 ties=0
+FINISHED scene_0296 a5-gbdt_SC-T0.60802-Rc0.1 bits=1344 ms=107 ties=0
+FINISHED scene_0296 a5-gbdt_SC-T0.23031-Rc0.1 bits=4416 ms=112 ties=0
+FINISHED scene_0299 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9024 ms=156 ties=0
+scene 17/35 3351s
+FINISHED scene_0508 a5-mlp_S-Tn0.0042291-Rc0.1 bits=8256 ms=355 ties=0
+FINISHED scene_0296 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8352 ms=108 ties=0
+FINISHED scene_0296 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9024 ms=115 ties=0
+scene 18/35 3370s
+FINISHED scene_0508 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=363 ties=0
+FINISHED scene_0512 a5-mlp_S-T0.57812-Rc0.1 bits=3456 ms=587 ties=0
+FINISHED scene_0508 a5-mlp_SC-T1.3616-Rc0.1 bits=576 ms=281 ties=0
+FINISHED scene_0512 a5-mlp_S-T0.33953-Rc0.1 bits=7776 ms=502 ties=0
+FINISHED scene_0508 a5-mlp_SC-T0.62404-Rc0.1 bits=2304 ms=365 ties=0
+FINISHED scene_0517 a5-mlp_S-T0.57812-Rc0.1 bits=3552 ms=561 ties=0
+FINISHED scene_0508 a5-mlp_SC-T0.2367-Rc0.1 bits=4608 ms=353 ties=0
+FINISHED scene_0526 a5-mlp_S-T0.57812-Rc0.1 bits=5472 ms=686 ties=0
+FINISHED scene_0512 a5-mlp_S-T0.19129-Rc0.1 bits=8928 ms=514 ties=0
+FINISHED scene_0517 a5-mlp_S-T0.33953-Rc0.1 bits=7968 ms=499 ties=0
+FINISHED scene_0508 a5-mlp_SC-Tn0.003499-Rc0.1 bits=7200 ms=298 ties=0
+FINISHED scene_0508 a5-mlp_SC-Tn0.37326-Rc0.1 bits=8928 ms=336 ties=0
+FINISHED scene_0512 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=553 ties=0
+FINISHED scene_0526 a5-mlp_S-T0.33953-Rc0.1 bits=8832 ms=652 ties=0
+FINISHED scene_0517 a5-mlp_S-T0.19129-Rc0.1 bits=9024 ms=583 ties=0
+FINISHED scene_0508 a5-gbdt_SC-T1.4685-Rc0.1 bits=672 ms=297 ties=0
+FINISHED scene_0512 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=514 ties=0
+FINISHED scene_0508 a5-gbdt_SC-T0.60802-Rc0.1 bits=2112 ms=337 ties=0
+FINISHED scene_0517 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=507 ties=0
+FINISHED scene_0526 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=658 ties=0
+FINISHED scene_0508 a5-gbdt_SC-T0.23031-Rc0.1 bits=5280 ms=283 ties=0
+FINISHED scene_0508 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=7968 ms=283 ties=0
+FINISHED scene_0512 a5-mlp_SC-T1.3616-Rc0.1 bits=1248 ms=670 ties=0
+FINISHED scene_0517 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=608 ties=0
+FINISHED scene_0526 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=660 ties=0
+FINISHED scene_0508 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=8928 ms=294 ties=0
+scene 19/35 3702s
+FINISHED scene_0512 a5-mlp_SC-T0.62404-Rc0.1 bits=2688 ms=500 ties=0
+FINISHED scene_0517 a5-mlp_SC-T1.3616-Rc0.1 bits=768 ms=505 ties=0
+FINISHED scene_0526 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=620 ties=0
+FINISHED scene_0512 a5-mlp_SC-T0.2367-Rc0.1 bits=6528 ms=512 ties=0
+FINISHED scene_0517 a5-mlp_SC-T0.62404-Rc0.1 bits=3072 ms=501 ties=0
+FINISHED scene_0529 a5-mlp_S-T0.57812-Rc0.1 bits=3264 ms=604 ties=0
+FINISHED scene_0526 a5-mlp_SC-T1.3616-Rc0.1 bits=1056 ms=637 ties=0
+FINISHED scene_0512 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8064 ms=537 ties=0
+FINISHED scene_0517 a5-mlp_SC-T0.2367-Rc0.1 bits=7008 ms=542 ties=0
+FINISHED scene_0529 a5-mlp_S-T0.33953-Rc0.1 bits=5568 ms=564 ties=0
+FINISHED scene_0512 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9024 ms=514 ties=0
+FINISHED scene_0526 a5-mlp_SC-T0.62404-Rc0.1 bits=4128 ms=621 ties=0
+FINISHED scene_0517 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8448 ms=533 ties=0
+FINISHED scene_0529 a5-mlp_S-T0.19129-Rc0.1 bits=8544 ms=552 ties=0
+FINISHED scene_0512 a5-gbdt_SC-T1.4685-Rc0.1 bits=1056 ms=561 ties=0
+FINISHED scene_0526 a5-mlp_SC-T0.2367-Rc0.1 bits=6816 ms=623 ties=0
+FINISHED scene_0517 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=557 ties=0
+FINISHED scene_0529 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=585 ties=0
+FINISHED scene_0512 a5-gbdt_SC-T0.60802-Rc0.1 bits=4224 ms=615 ties=0
+FINISHED scene_0517 a5-gbdt_SC-T1.4685-Rc0.1 bits=480 ms=528 ties=0
+FINISHED scene_0526 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8352 ms=642 ties=0
+FINISHED scene_0529 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=581 ties=0
+FINISHED scene_0512 a5-gbdt_SC-T0.23031-Rc0.1 bits=6816 ms=541 ties=0
+FINISHED scene_0517 a5-gbdt_SC-T0.60802-Rc0.1 bits=3552 ms=510 ties=0
+FINISHED scene_0526 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=619 ties=0
+FINISHED scene_0512 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=7776 ms=539 ties=0
+FINISHED scene_0517 a5-gbdt_SC-T0.23031-Rc0.1 bits=7008 ms=554 ties=0
+FINISHED scene_0529 a5-mlp_SC-T1.3616-Rc0.1 bits=1152 ms=636 ties=0
+FINISHED scene_0526 a5-gbdt_SC-T1.4685-Rc0.1 bits=1632 ms=626 ties=0
+FINISHED scene_0512 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=505 ties=0
+scene 20/35 4162s
+FINISHED scene_0517 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8640 ms=525 ties=0
+FINISHED scene_0529 a5-mlp_SC-T0.62404-Rc0.1 bits=3360 ms=729 ties=0
+FINISHED scene_0526 a5-gbdt_SC-T0.60802-Rc0.1 bits=5088 ms=618 ties=0
+FINISHED scene_0517 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=510 ties=0
+scene 21/35 4217s
+FINISHED scene_0529 a5-mlp_SC-T0.2367-Rc0.1 bits=5280 ms=587 ties=0
+FINISHED scene_0526 a5-gbdt_SC-T0.23031-Rc0.1 bits=7680 ms=562 ties=0
+FINISHED scene_0534 a5-mlp_S-T0.57812-Rc0.1 bits=4416 ms=530 ties=0
+FINISHED scene_0542 a5-mlp_S-T0.57812-Rc0.1 bits=1440 ms=227 ties=0
+FINISHED scene_0529 a5-mlp_SC-Tn0.003499-Rc0.1 bits=7872 ms=513 ties=0
+FINISHED scene_0542 a5-mlp_S-T0.33953-Rc0.1 bits=3936 ms=246 ties=0
+FINISHED scene_0526 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8352 ms=652 ties=0
+FINISHED scene_0542 a5-mlp_S-T0.19129-Rc0.1 bits=5856 ms=245 ties=0
+FINISHED scene_0534 a5-mlp_S-T0.33953-Rc0.1 bits=7584 ms=594 ties=0
+FINISHED scene_0529 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=493 ties=0
+FINISHED scene_0542 a5-mlp_S-Tn0.0042291-Rc0.1 bits=7104 ms=244 ties=0
+FINISHED scene_0542 a5-mlp_S-Tn0.24629-Rc0.1 bits=8640 ms=237 ties=0
+FINISHED scene_0526 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=564 ties=0
+scene 22/35 4382s
+FINISHED scene_0534 a5-mlp_S-T0.19129-Rc0.1 bits=8928 ms=518 ties=0
+FINISHED scene_0529 a5-gbdt_SC-T1.4685-Rc0.1 bits=1248 ms=497 ties=0
+FINISHED scene_0542 a5-mlp_SC-T1.3616-Rc0.1 bits=288 ms=230 ties=0
+FINISHED scene_0542 a5-mlp_SC-T0.62404-Rc0.1 bits=1440 ms=232 ties=0
+FINISHED scene_0534 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=507 ties=0
+FINISHED scene_0547 a5-mlp_S-T0.57812-Rc0.1 bits=1824 ms=273 ties=0
+FINISHED scene_0529 a5-gbdt_SC-T0.60802-Rc0.1 bits=4032 ms=490 ties=0
+FINISHED scene_0542 a5-mlp_SC-T0.2367-Rc0.1 bits=3552 ms=282 ties=0
+FINISHED scene_0547 a5-mlp_S-T0.33953-Rc0.1 bits=4416 ms=290 ties=0
+FINISHED scene_0542 a5-mlp_SC-Tn0.003499-Rc0.1 bits=5760 ms=332 ties=0
+FINISHED scene_0534 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=506 ties=0
+FINISHED scene_0529 a5-gbdt_SC-T0.23031-Rc0.1 bits=6912 ms=500 ties=0
+FINISHED scene_0547 a5-mlp_S-T0.19129-Rc0.1 bits=6816 ms=278 ties=0
+FINISHED scene_0542 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=242 ties=0
+FINISHED scene_0542 a5-gbdt_SC-T1.4685-Rc0.1 bits=288 ms=262 ties=0
+FINISHED scene_0547 a5-mlp_S-Tn0.0042291-Rc0.1 bits=8256 ms=441 ties=0
+FINISHED scene_0529 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8160 ms=560 ties=0
+FINISHED scene_0534 a5-mlp_SC-T1.3616-Rc0.1 bits=1536 ms=670 ties=0
+FINISHED scene_0542 a5-gbdt_SC-T0.60802-Rc0.1 bits=1056 ms=263 ties=0
+FINISHED scene_0547 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=377 ties=0
+FINISHED scene_0542 a5-gbdt_SC-T0.23031-Rc0.1 bits=3456 ms=256 ties=0
+FINISHED scene_0534 a5-mlp_SC-T0.62404-Rc0.1 bits=3552 ms=531 ties=0
+FINISHED scene_0547 a5-mlp_SC-T1.3616-Rc0.1 bits=192 ms=296 ties=0
+FINISHED scene_0542 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=5664 ms=248 ties=0
+FINISHED scene_0529 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=708 ties=0
+scene 23/35 4626s
+FINISHED scene_0542 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9024 ms=250 ties=0
+scene 24/35 4638s
+FINISHED scene_0547 a5-mlp_SC-T0.62404-Rc0.1 bits=1632 ms=320 ties=0
+FINISHED scene_0534 a5-mlp_SC-T0.2367-Rc0.1 bits=5472 ms=680 ties=0
+FINISHED scene_0547 a5-mlp_SC-T0.2367-Rc0.1 bits=3552 ms=440 ties=0
+FINISHED scene_0547 a5-mlp_SC-Tn0.003499-Rc0.1 bits=5184 ms=377 ties=0
+FINISHED scene_0534 a5-mlp_SC-Tn0.003499-Rc0.1 bits=7872 ms=670 ties=0
+FINISHED scene_0547 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=327 ties=0
+FINISHED scene_0547 a5-gbdt_SC-T1.4685-Rc0.1 bits=192 ms=321 ties=0
+FINISHED scene_0534 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=559 ties=0
+FINISHED scene_0547 a5-gbdt_SC-T0.60802-Rc0.1 bits=864 ms=318 ties=0
+FINISHED scene_0759 a5-mlp_S-T0.57812-Rc0.1 bits=7680 ms=1011 ties=0
+FINISHED scene_0547 a5-gbdt_SC-T0.23031-Rc0.1 bits=2688 ms=311 ties=0
+FINISHED scene_0534 a5-gbdt_SC-T1.4685-Rc0.1 bits=1536 ms=536 ties=0
+FINISHED scene_0547 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=4512 ms=320 ties=0
+FINISHED scene_0750 a5-mlp_S-T0.57812-Rc0.1 bits=7008 ms=1621 ties=0
+FINISHED scene_0547 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=310 ties=0
+scene 25/35 4918s
+FINISHED scene_0534 a5-gbdt_SC-T0.60802-Rc0.1 bits=3456 ms=840 ties=0
+FINISHED scene_0759 a5-mlp_S-T0.33953-Rc0.1 bits=8736 ms=1273 ties=0
+FINISHED scene_0534 a5-gbdt_SC-T0.23031-Rc0.1 bits=6624 ms=879 ties=0
+FINISHED scene_0750 a5-mlp_S-T0.33953-Rc0.1 bits=9024 ms=1219 ties=0
+FINISHED scene_0759 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1031 ties=0
+FINISHED scene_0534 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=7488 ms=518 ties=0
+FINISHED scene_0534 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=506 ties=0
+scene 26/35 5130s
+FINISHED scene_0759 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=953 ties=0
+FINISHED scene_0750 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1341 ties=0
+FINISHED scene_0764 a5-mlp_S-T0.57812-Rc0.1 bits=8544 ms=1789 ties=0
+FINISHED scene_0759 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1039 ties=0
+FINISHED scene_0750 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1007 ties=0
+FINISHED scene_0759 a5-mlp_SC-T1.3616-Rc0.1 bits=3936 ms=988 ties=0
+FINISHED scene_0750 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1010 ties=0
+FINISHED scene_0764 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=1734 ties=0
+FINISHED scene_0759 a5-mlp_SC-T0.62404-Rc0.1 bits=8160 ms=1104 ties=0
+FINISHED scene_0750 a5-mlp_SC-T1.3616-Rc0.1 bits=1920 ms=996 ties=0
+FINISHED scene_0764 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1668 ties=0
+FINISHED scene_0750 a5-mlp_SC-T0.62404-Rc0.1 bits=5376 ms=1054 ties=0
+FINISHED scene_0759 a5-mlp_SC-T0.2367-Rc0.1 bits=8832 ms=1102 ties=0
+FINISHED scene_0768 a5-mlp_S-T0.57812-Rc0.1 bits=8640 ms=2856 ties=0
+FINISHED scene_0750 a5-mlp_SC-T0.2367-Rc0.1 bits=8064 ms=1001 ties=0
+FINISHED scene_0759 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=985 ties=0
+FINISHED scene_0764 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1756 ties=0
+FINISHED scene_0759 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=940 ties=0
+FINISHED scene_0750 a5-mlp_SC-Tn0.003499-Rc0.1 bits=8928 ms=1033 ties=0
+FINISHED scene_0768 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=2765 ties=0
+FINISHED scene_0759 a5-gbdt_SC-T1.4685-Rc0.1 bits=4416 ms=963 ties=0
+FINISHED scene_0750 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=1063 ties=0
+FINISHED scene_0764 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1869 ties=0
+FINISHED scene_0759 a5-gbdt_SC-T0.60802-Rc0.1 bits=8160 ms=1013 ties=0
+FINISHED scene_0750 a5-gbdt_SC-T1.4685-Rc0.1 bits=2496 ms=1043 ties=0
+FINISHED scene_0759 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=1015 ties=0
+FINISHED scene_0750 a5-gbdt_SC-T0.60802-Rc0.1 bits=6816 ms=1096 ties=0
+FINISHED scene_0764 a5-mlp_SC-T1.3616-Rc0.1 bits=4704 ms=1771 ties=0
+FINISHED scene_0768 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=2995 ties=0
+FINISHED scene_0759 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9024 ms=1001 ties=0
+FINISHED scene_0750 a5-gbdt_SC-T0.23031-Rc0.1 bits=8640 ms=1220 ties=0
+FINISHED scene_0759 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1514 ties=0
+scene 27/35 6323s
+FINISHED scene_0764 a5-mlp_SC-T0.62404-Rc0.1 bits=8256 ms=2370 ties=0
+FINISHED scene_0750 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8832 ms=1857 ties=0
+FINISHED scene_0750 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1528 ties=0
+scene 28/35 6561s
+FINISHED scene_0764 a5-mlp_SC-T0.2367-Rc0.1 bits=9120 ms=2223 ties=0
+FINISHED scene_0768 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=4129 ties=0
+FINISHED scene_0764 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=2333 ties=0
+FINISHED scene_0777 a5-mlp_S-T0.57812-Rc0.1 bits=8640 ms=3446 ties=0
+FINISHED scene_0768 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=3838 ties=0
+FINISHED scene_0764 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=2142 ties=0
+FINISHED scene_0780 a5-mlp_S-T0.57812-Rc0.1 bits=8544 ms=2971 ties=0
+FINISHED scene_0764 a5-gbdt_SC-T1.4685-Rc0.1 bits=5664 ms=3182 ties=0
+FINISHED scene_0777 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=4428 ties=0
+FINISHED scene_0768 a5-mlp_SC-T1.3616-Rc0.1 bits=5664 ms=5349 ties=0
+FINISHED scene_0780 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=3675 ties=0
+FINISHED scene_0764 a5-gbdt_SC-T0.60802-Rc0.1 bits=8640 ms=3889 ties=0
+FINISHED scene_0780 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=4579 ties=0
+FINISHED scene_0777 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=6546 ties=0
+FINISHED scene_0764 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=4387 ties=0
+FINISHED scene_0768 a5-mlp_SC-T0.62404-Rc0.1 bits=8256 ms=6744 ties=0
+FINISHED scene_0780 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=4293 ties=0
+FINISHED scene_0764 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=3340 ties=0
+FINISHED scene_0777 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=5366 ties=0
+FINISHED scene_0768 a5-mlp_SC-T0.2367-Rc0.1 bits=9120 ms=5532 ties=0
+FINISHED scene_0780 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=4022 ties=0
+FINISHED scene_0764 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=3646 ties=0
+scene 29/35 8869s
+FINISHED scene_0777 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=5678 ties=0
+FINISHED scene_0780 a5-mlp_SC-T1.3616-Rc0.1 bits=3744 ms=4402 ties=0
+FINISHED scene_0768 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=6558 ties=0
+FINISHED scene_0780 a5-mlp_SC-T0.62404-Rc0.1 bits=7968 ms=4288 ties=0
+FINISHED scene_0777 a5-mlp_SC-T1.3616-Rc0.1 bits=4512 ms=6095 ties=0
+FINISHED scene_0768 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=6190 ties=0
+FINISHED scene_0780 a5-mlp_SC-T0.2367-Rc0.1 bits=9024 ms=4268 ties=0
+FINISHED scene_0777 a5-mlp_SC-T0.62404-Rc0.1 bits=8544 ms=5444 ties=0
+FINISHED scene_0780 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=3807 ties=0
+FINISHED scene_0768 a5-gbdt_SC-T1.4685-Rc0.1 bits=5664 ms=5468 ties=0
+FINISHED scene_0777 a5-mlp_SC-T0.2367-Rc0.1 bits=9024 ms=5174 ties=0
+FINISHED scene_0780 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=3680 ties=0
+FINISHED scene_0768 a5-gbdt_SC-T0.60802-Rc0.1 bits=8928 ms=5477 ties=0
+FINISHED scene_0780 a5-gbdt_SC-T1.4685-Rc0.1 bits=4416 ms=3689 ties=0
+FINISHED scene_0777 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=5048 ties=0
+FINISHED scene_0786 a5-mlp_S-T0.57812-Rc0.1 bits=8640 ms=4947 ties=0
+FINISHED scene_0780 a5-gbdt_SC-T0.60802-Rc0.1 bits=8256 ms=4960 ties=0
+FINISHED scene_0768 a5-gbdt_SC-T0.23031-Rc0.1 bits=9120 ms=6423 ties=0
+FINISHED scene_0777 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=6237 ties=0
+FINISHED scene_0786 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=5118 ties=0
+FINISHED scene_0780 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=4410 ties=0
+FINISHED scene_0768 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=6013 ties=0
+FINISHED scene_0777 a5-gbdt_SC-T1.4685-Rc0.1 bits=5664 ms=5585 ties=0
+FINISHED scene_0780 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=3747 ties=0
+FINISHED scene_0786 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=4778 ties=0
+FINISHED scene_0768 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=5335 ties=0
+scene 30/35 12905s
+FINISHED scene_0780 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=3774 ties=0
+scene 31/35 12938s
+FINISHED scene_0786 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=4371 ties=0
+FINISHED scene_0777 a5-gbdt_SC-T0.60802-Rc0.1 bits=8928 ms=5384 ties=0
+FINISHED scene_0786 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=5249 ties=0
+FINISHED scene_0777 a5-gbdt_SC-T0.23031-Rc0.1 bits=9024 ms=5502 ties=0
+FINISHED scene_0798 a5-mlp_S-T0.57812-Rc0.1 bits=7968 ms=1278 ties=0
+FINISHED scene_0798 a5-mlp_S-T0.33953-Rc0.1 bits=8640 ms=1474 ties=0
+FINISHED scene_0786 a5-mlp_SC-T1.3616-Rc0.1 bits=3840 ms=5033 ties=0
+FINISHED scene_0798 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1534 ties=0
+FINISHED scene_0777 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9024 ms=5613 ties=0
+FINISHED scene_0798 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1309 ties=0
+FINISHED scene_0798 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1263 ties=0
+FINISHED scene_0794 a5-mlp_S-T0.57812-Rc0.1 bits=7968 ms=2166 ties=0
+FINISHED scene_0798 a5-mlp_SC-T1.3616-Rc0.1 bits=864 ms=1270 ties=0
+FINISHED scene_0786 a5-mlp_SC-T0.62404-Rc0.1 bits=8352 ms=4736 ties=0
+FINISHED scene_0794 a5-mlp_S-T0.33953-Rc0.1 bits=9120 ms=1859 ties=0
+FINISHED scene_0798 a5-mlp_SC-T0.62404-Rc0.1 bits=4032 ms=1014 ties=0
+FINISHED scene_0777 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=4604 ties=0
+scene 32/35 14651s
+FINISHED scene_0798 a5-mlp_SC-T0.2367-Rc0.1 bits=6816 ms=1020 ties=0
+FINISHED scene_0794 a5-mlp_S-T0.19129-Rc0.1 bits=9120 ms=1788 ties=0
+FINISHED scene_0798 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=923 ties=0
+FINISHED scene_0798 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=923 ties=0
+FINISHED scene_0786 a5-mlp_SC-T0.2367-Rc0.1 bits=9120 ms=3498 ties=0
+FINISHED scene_0794 a5-mlp_S-Tn0.0042291-Rc0.1 bits=9120 ms=1598 ties=0
+FINISHED scene_0798 a5-gbdt_SC-T1.4685-Rc0.1 bits=576 ms=981 ties=0
+FINISHED scene_0794 a5-mlp_S-Tn0.24629-Rc0.1 bits=9120 ms=1756 ties=0
+FINISHED scene_0798 a5-gbdt_SC-T0.60802-Rc0.1 bits=4128 ms=1045 ties=0
+FINISHED scene_0798 a5-gbdt_SC-T0.23031-Rc0.1 bits=7008 ms=1142 ties=0
+FINISHED scene_0794 a5-mlp_SC-T1.3616-Rc0.1 bits=1248 ms=1767 ties=0
+FINISHED scene_0786 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=3717 ties=0
+FINISHED scene_0798 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8544 ms=1062 ties=0
+FINISHED scene_0798 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1116 ties=0
+scene 33/35 15391s
+FINISHED scene_0794 a5-mlp_SC-T0.62404-Rc0.1 bits=5184 ms=1815 ties=0
+FINISHED scene_0794 a5-mlp_SC-T0.2367-Rc0.1 bits=8256 ms=1884 ties=0
+FINISHED scene_0786 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=3939 ties=0
+FINISHED scene_0794 a5-mlp_SC-Tn0.003499-Rc0.1 bits=9120 ms=2362 ties=0
+FINISHED scene_0794 a5-mlp_SC-Tn0.37326-Rc0.1 bits=9120 ms=2001 ties=0
+FINISHED scene_0786 a5-gbdt_SC-T1.4685-Rc0.1 bits=4512 ms=4501 ties=0
+FINISHED scene_0794 a5-gbdt_SC-T1.4685-Rc0.1 bits=2208 ms=1671 ties=0
+FINISHED scene_0794 a5-gbdt_SC-T0.60802-Rc0.1 bits=6624 ms=1254 ties=0
+FINISHED scene_0786 a5-gbdt_SC-T0.60802-Rc0.1 bits=8928 ms=2960 ties=0
+FINISHED scene_0794 a5-gbdt_SC-T0.23031-Rc0.1 bits=8544 ms=1217 ties=0
+FINISHED scene_0794 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=8928 ms=1234 ties=0
+FINISHED scene_0786 a5-gbdt_SC-T0.23031-Rc0.1 bits=9120 ms=2572 ties=0
+FINISHED scene_0794 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=1270 ties=0
+scene 34/35 16710s
+FINISHED scene_0786 a5-gbdt_SC-Tn0.01436-Rc0.1 bits=9120 ms=2413 ties=0
+FINISHED scene_0786 a5-gbdt_SC-Tn0.40728-Rc0.1 bits=9120 ms=2223 ties=0
+scene 35/35 17098s
+a5-mlp_S-T0.57812-Rc0.1        kbit/s   0.1 AP 0.241 P 0.601 R 0.257 F1 0.360 | R@P G2-4 0.819 0.506 0.179 | full G2-4 0.819 0.506 0.179 | disc@1s None reacq@1s None
+a5-mlp_S-T0.33953-Rc0.1        kbit/s   0.2 AP 0.242 P 0.601 R 0.257 F1 0.360 | R@P G2-4 0.821 0.507 0.183 | full G2-4 0.821 0.507 0.183 | disc@1s None reacq@1s None
+a5-mlp_S-T0.19129-Rc0.1        kbit/s   0.2 AP 0.242 P 0.600 R 0.257 F1 0.360 | R@P G2-4 0.821 0.509 0.184 | full G2-4 0.821 0.509 0.184 | disc@1s None reacq@1s None
+a5-mlp_S-Tn0.0042291-Rc0.1     kbit/s   0.2 AP 0.242 P 0.600 R 0.257 F1 0.360 | R@P G2-4 0.821 0.509 0.185 | full G2-4 0.821 0.509 0.185 | disc@1s None reacq@1s None
+a5-mlp_S-Tn0.24629-Rc0.1       kbit/s   0.2 AP 0.242 P 0.600 R 0.257 F1 0.360 | R@P G2-4 0.821 0.509 0.185 | full G2-4 0.821 0.509 0.185 | disc@1s None reacq@1s None
+a5-mlp_SC-T1.3616-Rc0.1        kbit/s   0.0 AP 0.243 P 0.602 R 0.258 F1 0.362 | R@P G2-4 0.823 0.517 0.219 | full G2-4 0.823 0.517 0.219 | disc@1s None reacq@1s None
+a5-mlp_SC-T0.62404-Rc0.1       kbit/s   0.1 AP 0.244 P 0.604 R 0.260 F1 0.363 | R@P G2-4 0.828 0.534 0.240 | full G2-4 0.828 0.534 0.240 | disc@1s None reacq@1s None
+a5-mlp_SC-T0.2367-Rc0.1        kbit/s   0.1 AP 0.245 P 0.603 R 0.260 F1 0.363 | R@P G2-4 0.830 0.540 0.243 | full G2-4 0.830 0.540 0.243 | disc@1s None reacq@1s None
+a5-mlp_SC-Tn0.003499-Rc0.1     kbit/s   0.2 AP 0.245 P 0.603 R 0.260 F1 0.364 | R@P G2-4 0.830 0.543 0.244 | full G2-4 0.830 0.543 0.244 | disc@1s None reacq@1s None
+a5-mlp_SC-Tn0.37326-Rc0.1      kbit/s   0.2 AP 0.245 P 0.603 R 0.260 F1 0.364 | R@P G2-4 0.830 0.543 0.244 | full G2-4 0.830 0.543 0.244 | disc@1s None reacq@1s None
+a5-gbdt_SC-T1.4685-Rc0.1       kbit/s   0.0 AP 0.243 P 0.603 R 0.259 F1 0.362 | R@P G2-4 0.824 0.518 0.220 | full G2-4 0.824 0.518 0.220 | disc@1s None reacq@1s None
+a5-gbdt_SC-T0.60802-Rc0.1      kbit/s   0.1 AP 0.244 P 0.604 R 0.260 F1 0.363 | R@P G2-4 0.830 0.535 0.234 | full G2-4 0.830 0.535 0.234 | disc@1s None reacq@1s None
+a5-gbdt_SC-T0.23031-Rc0.1      kbit/s   0.1 AP 0.244 P 0.603 R 0.260 F1 0.363 | R@P G2-4 0.832 0.542 0.238 | full G2-4 0.832 0.542 0.238 | disc@1s None reacq@1s None
+a5-gbdt_SC-Tn0.01436-Rc0.1     kbit/s   0.2 AP 0.244 P 0.603 R 0.260 F1 0.363 | R@P G2-4 0.833 0.543 0.239 | full G2-4 0.833 0.543 0.239 | disc@1s None reacq@1s None
+a5-gbdt_SC-Tn0.40728-Rc0.1     kbit/s   0.2 AP 0.244 P 0.603 R 0.260 F1 0.363 | R@P G2-4 0.833 0.543 0.239 | full G2-4 0.833 0.543 0.239 | disc@1s None reacq@1s None
+done
