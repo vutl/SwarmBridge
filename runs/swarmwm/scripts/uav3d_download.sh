@@ -1,10 +1,11 @@
 #!/bin/bash
 # Download + extract the remaining UAV3D v1.0 rows (RGB only; *_seg.png skipped as in uav3d_extract.sh):
-# gdown (separate venv ~/envs/gdl, pinned 5.2.0) -> zip in WSL ext4 -> unzip -x '*_seg.png' -> delete zip.
+# curl (drive.usercontent endpoint) -> zip in WSL ext4 -> unzip -x '*_seg.png' -> delete zip.
 # - Google Drive applies a per-file download quota ("too many users ... recently"): a row that fails is skipped and
 #   retried in the next pass; passes repeat every PASS_SLEEP s for up to DAYS days.
 # - Several workers can run this script at once: a row is claimed with an atomic mkdir lock.
-# - No resume (gdown -c merged a stale partial into a corrupt 280 MB zip on 16/12): failed partials are deleted.
+# - Download: plain curl on the drive.usercontent endpoint; the quota is respected (no workaround), a blocked row
+#   waits for the next pass (gdown -c had merged a stale partial into a corrupt 280 MB zip, so gdown is not used).
 # - The WSL disk (ext4.vhdx) lives on C:, so the HOST free space is the limit: before each row the script checks C:
 #   free space (df /mnt/c) and stops if it is below MIN_FREE_GB + ZIP_GB.
 # usage: uav3d_download.sh            (log: runs/swarmwm/logs/uav3d_download.log)
@@ -12,7 +13,6 @@ set -u
 IDS=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/scripts/uav3d_drive_files.tsv
 DST=/home/uservutl/data/uav3d/v1.0/sweeps; ZIP=/home/uservutl/data/uav3d_zips; LCK=$ZIP/locks
 LOG=/mnt/c/Users/USER/Documents/SwarmBridge/runs/swarmwm/logs/uav3d_download.log
-GD=/home/uservutl/envs/gdl/bin/gdown
 MIN_FREE_GB=${MIN_FREE_GB:-45}; ZIP_GB=${ZIP_GB:-60}      # 60 = up to 3 concurrent 19 GB zips
 PASS_SLEEP=${PASS_SLEEP:-3600}; DAYS=${DAYS:-7}
 ORDER="town03_row2 town06_row2 town07_row2 town10_row2 town03_row3 town06_row3 town07_row3 town10_row4 town03_row4 town06_row4 town07_row4 town10_row5 town03_row5 town06_row5 town07_row5 town10_row3"
@@ -32,9 +32,12 @@ while [ "$(date +%s)" -lt "$end" ]; do
       touch "$ZIP/SPACE_STOP"; exit 0
     fi
     id=$(grep "sweeps/$r.zip" "$IDS" | cut -f1)
-    rm -f "$ZIP/$r.zip" "$ZIP/$r.zip"*.part
     say "$r download start (C: free ${free} GB)"
-    if (cd "$ZIP" && $GD "$id" -O "$ZIP/$r.zip" > "$LOG.$r.gdown" 2>&1); then
+    # While Drive's download quota is active the server returns its "Quota exceeded" HTML page: the PK check
+    # rejects it and the row is retried in the next pass.
+    url="https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t"
+    if curl -sS -L --fail --retry 5 --retry-delay 60 -C - -o "$ZIP/$r.zip" "$url" > "$LOG.$r.gdown" 2>&1 \
+       && [ "$(head -c 2 "$ZIP/$r.zip")" = "PK" ]; then
       sz=$(du -BG "$ZIP/$r.zip" | cut -f1)
       if unzip -q -o "$ZIP/$r.zip" -x '*_seg.png' -d "$DST" >> "$LOG" 2>&1; then
         n=$(find "$DST/$r" -name '*.png' | wc -l)
@@ -44,10 +47,11 @@ while [ "$(date +%s)" -lt "$end" ]; do
         say "$r extract FAILED (zip $sz) -> retry next pass"
       fi
     else
-      if grep -q "Too many users\|can't access" "$LOG.$r.gdown"; then say "$r quota-blocked -> next pass"
-      else say "$r download error: $(tr '\r' '\n' < "$LOG.$r.gdown" | grep -v '%|' | tail -1)"; fi
+      say "$r download error ($(du -h "$ZIP/$r.zip" 2>/dev/null | cut -f1) kept for resume): $(tail -1 "$LOG.$r.gdown")"
+      [ "$(head -c 2 "$ZIP/$r.zip" 2>/dev/null)" = "PK" ] || rm -f "$ZIP/$r.zip"
+      rmdir "$LCK/$r"; continue
     fi
-    rm -f "$ZIP/$r.zip" "$ZIP/$r.zip"*.part
+    rm -f "$ZIP/$r.zip"
     rmdir "$LCK/$r"
   done
   [ "$left" -eq 0 ] && { say "ALL ROWS DONE; $(du -sh /home/uservutl/data/uav3d | cut -f1)"; exit 0; }
