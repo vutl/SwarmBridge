@@ -32,6 +32,7 @@ decisions under stochastic delivery and finite resources.
 | [pref-transition-prereg.md](pref-transition-prereg.md) | A-D: learned teammate-held information transition in PRef, plugged into ROLL1 | pre-registered 15/12 |
 | [novelty-audit.md](novelty-audit.md) | narrow, living novelty audit for the two learned components | living |
 | [uav3d-coverage-audit.md](uav3d-coverage-audit.md) | UAV3D local data, scene usage per experiment ([uav3d-scene-usage.md](uav3d-scene-usage.md)), design-set representativeness, frozen generalisation runs, val/test roadmap | 16/12, runs queued |
+| [label-scaling.md](label-scaling.md) | A5 label scaling: PAIR5 profile, exact fast path (a5fast, 7 scenes bit-identical), nested 140/300/500/686 subsets, resumable driver, wall-time projection | 21/12, driver ready (waits for full-pool tracks) |
 | [external-benchmark.md](external-benchmark.md) | external interactive benchmark: plan and adapter (communication layer on a speaker–listener task) | in preparation |
 | sensing | redesigned §9 of [../2026-12-07_swarmwm/a1-2-pref-design.md](../2026-12-07_swarmwm/a1-2-pref-design.md) | design only, not implemented |
 
