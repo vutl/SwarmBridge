@@ -2,8 +2,9 @@
 
 - scene -> row: from the camera file names in sample_data.json (./data/uav3d/v1.0/sweeps/<row>/<camera>/<ts>.png),
   streamed line by line (pretty-printed JSON, one field per line); the row of a scene must be unique.
-- split: v1.0-trainval/scene.json holds train+val, v1.0-test/scene.json holds test; train vs val follows the official
-  splits.py rule (val = scene index mod 20 in {1, 3, 5}); checked against the 200-scene manifest (all 200 must agree).
+- split: the official splits.py rule (val = scene index mod 20 in {1, 3, 5}, test = {11, 13, 15}, train = rest);
+  v1.0-test/ metadata is a byte copy of v1.0-trainval/ and cannot be used. Checked against the 200-scene manifest
+  (all 200 must agree) and against the official 700/150/150 counts.
 - excluded: scene_0850..scene_0869 (v1.0-mini: development and decoder fine-tuning), as in the 200-scene manifest.
 - image check (train+val only; test is not touched): every sample of the scene must have its 25 camera files on disk.
 Writes runs/swarmwm/uav3d_v1_manifest_full.json (+ a per-row summary on stdout). The 200-scene manifest is unchanged.
@@ -43,7 +44,9 @@ def main(root, old_path, out_path):
     scenes, split_part, first = {}, {}, {}
     sample_scene = {}
     files = {}
-    for part in ("v1.0-trainval", "v1.0-test"):
+    # v1.0-test/*.json are byte-identical copies of v1.0-trainval/*.json (checked 21/12: all 1,000 scenes in both), so
+    # the folder does not give the split; the split comes from the official splits.py rule alone.
+    for part in ("v1.0-trainval",):
         meta = f"{root}/{part}"
         for s in json.load(open(f"{meta}/scene.json")):
             scenes[s["token"]] = s["name"]
@@ -63,11 +66,11 @@ def main(root, old_path, out_path):
             continue
         row = next(iter(rows))
         i = int(name.split("_")[1])
-        if split_part[name] == "v1.0-test":
-            split = "test"
-        else:
-            split = "val" if i % 20 in (1, 3, 5) else "train"
+        split = "val" if i % 20 in (1, 3, 5) else "test" if i % 20 in (11, 13, 15) else "train"
         man_scenes[name] = dict(row=row, split=split, nbr_samples=len(by_scene[name]))
+    cnt = collections.Counter(v["split"] for v in man_scenes.values())
+    if (cnt["train"], cnt["val"], cnt["test"]) != (700, 150, 150):
+        problems.append(f"split counts before mini exclusion {dict(cnt)} != official 700/150/150")
     # agreement with the 200-scene manifest
     old = json.load(open(old_path))
     dis = [n for n, v in old["scenes"].items() if man_scenes.get(n, {}).get("split") != v["split"]
@@ -103,6 +106,8 @@ def main(root, old_path, out_path):
     print(json.dumps(dict(n_scenes=len(keep), n_train=len(out["train"]), n_val=len(out["val"]), n_test=len(out["test"]),
                           excluded_present=sorted(EXCLUDED & set(man_scenes)), per_row={r: dict(c) for r, c in sorted(summ.items())},
                           missing_images_trainval=dict(missing), problems=problems), indent=1))
+    if problems or missing:
+        sys.exit(2)
 
 
 if __name__ == "__main__":
