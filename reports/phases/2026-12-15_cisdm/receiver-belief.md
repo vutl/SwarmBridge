@@ -68,6 +68,21 @@ frustum test (the four oblique cameras of each UAV cover a wide area; the frustu
 
 (pending)
 
-## 5. Closed-loop pre-registration
+## 5. Closed-loop pre-registration (written 21/12 before any closed-loop run; not changed after seeing results)
 
-(written before the closed-loop run)
+- Rules (rxb_policy.py, planning3 arm `a5-rxb_<set>-T<thr>-Rc0.1`): S, SL, SAB, SLB, SC and SFB{1,2,4}{c,f}. All are
+  the A5 GBDT on U trained once on all 93 A5 train scenes with round-2 labels (4 source arms), so S and SC are
+  retrained references on the same rows as the belief rules. SLB: C-hat MLP (S, AB) → FEAT_C on all 93 scenes; its
+  GBDT is trained on 2-fold scene cross-fitted C-hat.
+- Thresholds: 5 per rule, matching the offline send fraction to 0.03, 0.06, 0.09, 0.12, 0.15 kbit/s per receiver
+  (as a5policy.thresholds; frame interval 0.5 s). For FB rules the mean digest rate on the training trajectories is
+  subtracted first; a rate at which the digest alone exceeds the budget is recorded as infeasible and not run.
+- Charging: planning3 adds the digest bits of every broadcast to the arm's bits (kbit_per_rx_s includes them).
+- Scenes: the 12 design scenes (offset 0) and the 35 A5-out-of-fold scenes (offsets 3, 6, 9), analysed separately.
+  Test split untouched; val not used.
+- Primary contrasts (matched rate, interpolation at 0.05, 0.08, 0.10, 0.12, 0.15 kbit/s, scene bootstrap 1000):
+  AP of SAB − S, SLB − S, SL − S, best feasible SFB − S, SC − S, and the recovered fraction
+  (X − S)/(SC − S) where SC − S is positive. Secondary: G4 recall at matched precision, F1, contrasts against
+  greedy-objt-L*-Rc0.1-Osn7 and q3u-T*-Rc0.1 from the existing dumps of the same scenes.
+- No gate: every rule is run and reported, positive or negative.
+- Command: `runs/swarmwm/scripts/rxb_closed.sh 4` (waits for the features; offline analysis, training, closed loop).

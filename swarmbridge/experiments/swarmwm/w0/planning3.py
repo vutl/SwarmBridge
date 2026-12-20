@@ -582,6 +582,10 @@ def run(scene, arm, seed):
                     a = q3u(fc, table, inflight, cfg["thr"], cfg["mode"] == "q3uc", rx)
                 elif cfg["mode"] == "rand":
                     a = rand_action(fc, seed, f, r_, cfg["p"])
+                elif cfg["mode"] == "a5" and cfg["rule"].startswith("rxb_"):     # receiver-belief rules (21/12)
+                    import rxb_policy
+                    a = rxb_policy.action(scene, fc, table, inflight, sent_log, r_, f, cfg["rule"][4:], cfg["thr"],
+                                          rx, seed)
                 elif cfg["mode"] == "a5":
                     import a5policy
                     a = a5policy.action(scene, fc, table, inflight, sent_log, r_, f, cfg["rule"], cfg["thr"], rx,
@@ -604,7 +608,13 @@ def run(scene, arm, seed):
             q = [(due, pkt) for due, sent, pkt in pending]
             table, q = arrive(table, q, f)
             pending = [(due, sent, pkt) for due, sent, pkt in pending if due > f]
-            fused = fuse(own_set(scene, r_, f, rx), received(table, scene.T[f], rx))
+            own_ = own_set(scene, r_, f, rx)
+            fused = fuse(own_, received(table, scene.T[f], rx))
+            if cfg["mode"] == "a5" and cfg["rule"].startswith("rxb_"):         # charged feedback digest (FB rules)
+                import rxb_policy
+                fb = rxb_policy.observe(scene, cfg["rule"][4:], r_, f, fused, len(own_))
+                diag["bits"] += fb
+                diag["fb_bits"] = diag.get("fb_bits", 0) + fb
             frames.append((r_, f, fused))
             diag["planner_s"].append(time.perf_counter() - t0)
     return frames, diag
