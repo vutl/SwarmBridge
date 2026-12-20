@@ -83,7 +83,9 @@ def main():
     sc = scene_of_token()
     dataset.data_infos = [i for i in dataset.data_infos if sc.get(i["token"]) in want]
     print("samples:", len(dataset.data_infos), "scenes:", len({sc[i["token"]] for i in dataset.data_infos}), flush=True)
-    loader = build_dataloader(dataset, samples_per_gpu=1, workers_per_gpu=2, dist=False, shuffle=False)
+    # INFER_WORKERS (21/12): fewer loader workers under memory pressure; detections do not depend on it (no shuffle)
+    loader = build_dataloader(dataset, samples_per_gpu=1, workers_per_gpu=int(os.environ.get("INFER_WORKERS", "2")),
+                              dist=False, shuffle=False)
 
     model = build_model(cfg.model, test_cfg=cfg.get("test_cfg"))
     if cfg.get("fp16", None) is not None:

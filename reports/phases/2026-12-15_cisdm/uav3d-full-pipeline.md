@@ -63,10 +63,19 @@ The GT tracks are the same extraction as `gt_dynamics.sh` (`data/uav3d_gt_dynami
 checkpoint and decoder as the 140/30-scene caches. Old chunks are symlinked, not recomputed. New scenes are run in
 chunks of 20 (`chunk_n*`, each with `scenes.txt` and `RUN_DONE`).
 
-**Detector throughput.** Speed is about 7.6 s per step, so about 50 min per chunk of 20 scenes (it was about 20 min
-before). The difference is CPU and memory contention: WSL memory is full (11/11 GB plus 14.6/16 GB swap), held
-mostly by the concurrent pref6 mini stage, the a5prof profiler and rxbelief feature jobs. At this rate the 34 new
-chunks take about 28-30 h.
+**Memory pressure.** The first launch lost new chunks 0 and 1 to the OOM killer: a DataLoader worker was killed, then
+the whole process (exit 137). WSL RAM was full (about 0.1-0.2 GB available of 12 GB, swap 14.6/16 GB), held mostly by
+the concurrent pref6 mini stage (6 processes of about 1.3-1.7 GB), the a5prof profiler (3 processes) and the rxbelief
+feature job. While it ran, speed was about 7.6 s per step, about 50 min per chunk (about 20 min before).
+
+The job was stopped before it could write a false FULL_ALL_DONE. `gpu_infer_full.sh` rev2:
+- waits before each chunk until MemAvailable ≥ 3.5 GB;
+- uses 1 loader worker (`INFER_WORKERS=1` in infer_v1.py; the default stays 2, and detections do not depend on it);
+- retries failed chunks for up to 4 passes;
+- writes FULL_ALL_DONE only when every chunk has RUN_DONE, and FULL_INCOMPLETE otherwise.
+
+The CPU chain waits for FULL_ALL_DONE, so it cannot build tracks from a partial cache. Timing now depends on when the
+other jobs release memory: 34 chunks × about 20-50 min means about 12-30 h once memory is free.
 
 ## 3. Row shift: rows 2-5 vs row 1 (train scenes)
 
