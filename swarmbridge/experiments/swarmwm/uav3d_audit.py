@@ -30,13 +30,20 @@ from scipy.stats import mannwhitneyu
 R = "/mnt/c/Users/USER/Documents/SwarmBridge"
 V1 = "/home/uservutl/data/uav3d/v1.0"
 W = "/home/uservutl/work/swarmwm"
+# 21/12 full-pool mode (defaults = the original 140-scene audit): manifest, timebase, GT dir, det roots (first = train).
+# Scene roles stay defined on the ORIGINAL 140 train scenes (stride 12); scenes outside them get role "newrow".
+MAN = os.environ.get("AUDIT_MANIFEST", f"{R}/runs/swarmwm/uav3d_v1_manifest.json")
+OLD_MAN = f"{R}/runs/swarmwm/uav3d_v1_manifest.json"
+TB = os.environ.get("AUDIT_TIMEBASE", f"{R}/runs/swarmwm/data_audit/timebase_trainval.json")
+GTD = os.environ.get("AUDIT_GT", f"{W}/gt")
+DETR = os.environ.get("AUDIT_DET_ROOTS", "det_train,det_val,det_test").split(",")
 NF = 20
 sys.path.insert(0, os.path.join(R, "swarmbridge/experiments/swarmwm/w0"))
 from tracks import load_dets  # noqa: E402
 
 
 def inventory():
-    man = json.load(open(f"{R}/runs/swarmwm/uav3d_v1_manifest.json"))
+    man = json.load(open(MAN))
     sc = man["scenes"]
     by = collections.Counter((v["row"], v["split"]) for v in sc.values())
     frames = collections.Counter()
@@ -56,7 +63,7 @@ def inventory():
             tok2scene[t] = s["name"]
             t = samples[t]["next"]
     det = {}
-    for root in ("det_train", "det_val", "det_test"):
+    for root in DETR:
         p = f"{W}/{root}"
         if not os.path.isdir(p):
             det[root] = None
@@ -76,8 +83,8 @@ def inventory():
                          n_scenes=len(allsc), split_of_scenes=dict(split_of),
                          frames=sum(v["tokens"] for v in ch.values()))
     gt = {}
-    for f in sorted(os.listdir(f"{W}/gt")):
-        g = np.load(f"{W}/gt/{f}")["a"]
+    for f in sorted(os.listdir(GTD)):
+        g = np.load(f"{GTD}/{f}")["a"]
         gt[f] = dict(rows=int(len(g)), scenes=int(len(np.unique(g[:, 0]))), cols=int(g.shape[1]))
     return dict(rows=man["rows"], excluded=man.get("excluded"),
                 scenes_by_row_split={f"{r}/{s}": n for (r, s), n in sorted(by.items())},
@@ -186,11 +193,12 @@ def main():
     out = sys.argv[1]
     inv, tok2scene, samples, scenes, man = inventory()
     print(json.dumps({k: v for k, v in inv.items() if k != "images_per_row_camera"}, indent=1)[:4000], flush=True)
-    tb = json.load(open(f"{R}/runs/swarmwm/data_audit/timebase_trainval.json"))
-    g = np.load(f"{W}/gt/gt_tracks_train.npz")["a"]
+    tb = json.load(open(TB))
+    g = np.load(f"{GTD}/gt_tracks_train.npz")["a"]
     names = [n for n in sorted({f"scene_{int(s):04d}" for s in np.unique(g[:, 0])}) if n in tb]
-    roles = {}
-    for i, n in enumerate(names):
+    old_train = set(json.load(open(OLD_MAN))["train"])
+    roles = {n: "newrow" for n in names}
+    for i, n in enumerate([n for n in names if n in old_train]):
         o = i % 12
         roles[n] = "design" if o == 0 else "oof" if o in (3, 6, 9) else "a5train"
     tok2sf = {}
@@ -201,7 +209,7 @@ def main():
         while t:
             tok2sf[t] = (s["name"], k)
             t, k = samples[t]["next"], k + 1
-    D = [load_dets(f"{W}/det_train", j, 0.3, tok2sf) for j in range(5)]
+    D = [load_dets(f"{W}/{DETR[0]}", j, 0.3, tok2sf) for j in range(5)]
     per = {}
     for n in names:
         sid = int(n.split("_")[1])
