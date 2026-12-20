@@ -197,11 +197,13 @@ def rollout(speaker: Callable, cfg: Cfg, seeds, listener="greedy", ok_override=N
     lm = np.stack([x[0] for x in dr]); p = np.stack([x[1] for x in dr]); v = np.zeros((E, 2))
     goal = np.array([x[2] for x in dr]); redraw = np.stack([x[3] for x in dr]); newg = np.stack([x[4] for x in dr])
     ok_f = np.ones((E, T + TAIL), bool); ok_r = np.ones((E, T + TAIL), bool)
+    bad_f = np.zeros((E, T + TAIL), bool)
     if cfg.use_channel:
         reg = cfg.regime()
         for i, s in enumerate(seeds):
-            ok, _ = CH.draw_trace(reg, s, T + TAIL, 2)
+            ok, bad = CH.draw_trace(reg, s, T + TAIL, 2)
             ok_f[i], ok_r[i] = ok[:, 0, 1], ok[:, 1, 0]
+            bad_f[i] = bad[:, 0, 1]
         if reg.kind == "none":
             ok_f[:] = False; ok_r[:] = False
         if ok_override is not None:
@@ -223,7 +225,16 @@ def rollout(speaker: Callable, cfg: Cfg, seeds, listener="greedy", ok_override=N
             goal = np.where(redraw[:, t] < cfg.h, newg[:, t], goal)
         goals[:, t] = goal
         if cfg.use_channel:
-            o = dict(t=t, T=T, goal=goal.copy(), sent=sent.copy(), acked=ack_arr <= t, budget=budget.copy(), cfg=cfg)
+            # listener holding at t depends only on sends at tau < t (arrival >= send + 1), so it can be formed before
+            # the speaker acts; it is exposed ONLY to privileged diagnostic speakers (held_true), as is the current
+            # forward-link GE state (fbad). lm / p / v: physical world state (declared 'informed speaker' variant,
+            # used by the Bayesian and rollout speakers; it never reveals the held symbol or the channel).
+            m0 = arr <= t
+            k0 = np.where(m0, arr * (T + 1) + np.arange(T)[None, :], -1)
+            held0 = np.where(m0.any(1), sent[ar, np.argmax(k0, 1)], -1)
+            o = dict(t=t, T=T, goal=goal.copy(), sent=sent.copy(), acked=ack_arr <= t, budget=budget.copy(), cfg=cfg,
+                     held_true=held0, fbad=bad_f[:, t].copy(), lm=lm, p=p.copy(), v=v.copy(), dl=dl,
+                     seed_base=seeds[0])
             a = np.asarray(speaker(o)).astype(int)
             a = np.where(budget > 0, a, SKIP)
             snd = a >= 0
@@ -256,7 +267,7 @@ def rollout(speaker: Callable, cfg: Cfg, seeds, listener="greedy", ok_override=N
     bits = sends * (BITS_PAYLOAD + HEADER_BITS)
     return dict(ret=ret, rews=rews, sends=sends, acks=acks, payload_bits=sends * BITS_PAYLOAD,
                 header_bits=sends * HEADER_BITS, ack_bits=acks * ACK_BITS, bits=bits,
-                spk_actions=spk_actions, goals=goals, arr=arr, ack_arr=ack_arr, ok_f=ok_f, ok_r=ok_r)
+                spk_actions=spk_actions, goals=goals, arr=arr, ack_arr=ack_arr, ok_f=ok_f, ok_r=ok_r, bad_f=bad_f)
 
 
 def evaluate(policy, cfg: Cfg, seeds, listener="greedy"):

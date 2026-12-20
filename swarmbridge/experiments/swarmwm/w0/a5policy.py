@@ -37,9 +37,10 @@ class Rule:
 
     def score(self, X, feats):
         X = np.nan_to_num(np.asarray(X, np.float64), nan=0.0, posinf=1e6, neginf=-1e6)
-        if self.name in CLASSICAL:
+        base = self.name[:-3] if self.name.endswith("_ts") else self.name      # _ts = tie-safe rate control (16/12)
+        if base in CLASSICAL:
             import a5_analyse as A
-            return A.classical_scores(X, feats)[self.name]
+            return A.classical_scores(X, feats)[base]
         m = self.m
         Z = X[:, m["cols"]]
         if m["kind"] == "gbdt":
@@ -58,8 +59,10 @@ def rule(name):
     return _CACHE[name]
 
 
-def action(scene, fc, table, inflight, sent_log, r, f, name, thr, rx):
-    """planning3 hook: best candidate by the rule's score if above thr, else None."""
+def action(scene, fc, table, inflight, sent_log, r, f, name, thr, rx, ptie=None):
+    """planning3 hook: best candidate by the rule's score if above thr, else None. With ptie (tie-safe rate control,
+    arm token Q): a best score equal to thr (to tolerance) sends with probability ptie, drawn from the stream
+    (scene number, f, r, 9090); ties inside a decision keep the candidate order (deterministic secondary rank)."""
     import a5data as AD
     cands = fc.cands[0]
     if not cands:
@@ -68,7 +71,18 @@ def action(scene, fc, table, inflight, sent_log, r, f, name, thr, rx):
     X = AD.features(sim, f, table, inflight, cands, sent_log, {})
     s = rule(name).score(X, AD.FEATS)
     k = int(np.argmax(s))
-    return cands[k] if s[k] > thr else None
+    if ptie is None:
+        return cands[k] if s[k] > thr else None
+    if s[k] > thr and not tie(s[k], thr):
+        return cands[k]
+    if tie(s[k], thr):
+        sid = int("".join(ch for ch in str(getattr(scene, "name", "0")) if ch.isdigit()) or 0)
+        return cands[k] if np.random.default_rng((sid, int(f), int(r), 9090)).random() < ptie else None
+    return None
+
+
+def tie(a, b):
+    return bool(np.isclose(a, b, rtol=1e-12, atol=1e-9))
 
 
 # ----------------------------------------------------------------------------- training and thresholds
@@ -133,7 +147,38 @@ def thresholds():
     return out
 
 
-if __name__ == "__main__":
+def thresholds_tiesafe(names=tuple(f"{c}_ts" for c in CLASSICAL)):
+    """tie-safe version of thresholds(): per rule and rate, [thr, ptie] with P(smax > thr) + ptie P(smax = thr) = q."""
+    import a5_analyse as A
+    D = dict(np.load(A.CACHE, allow_pickle=False))
+    feats = [str(x) for x in D["feats"]]
+    gid = A.groups_of(D)
+    bits = D["M"][:, 4].astype(float)
+    mb = float(bits.mean())
+    out = {}
+    for name in names:
+        s = rule(name).score(D["X"], feats)
+        smax = np.full(gid.max() + 1, -np.inf)
+        np.maximum.at(smax, gid, s)
+        out[name] = []
+        for rate in RATES:
+            q = min(rate * 1000 * 0.5 / mb, 1.0)
+            t = float(np.quantile(smax, 1 - q))
+            eq = np.isclose(smax, t, rtol=1e-12, atol=1e-9)
+            above = float(np.mean((smax > t) & ~eq))
+            pt = float(np.clip((q - above) / max(float(eq.mean()), 1e-12), 0.0, 1.0))
+            out[name].append([t, pt, above, float(eq.mean())])
+    out["_mean_bits"] = mb
+    return out
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "tiesafe":
+    th = thresholds_tiesafe()
+    json.dump(dict(design="16/12 external review: tie-safe classical rate control; [thr, ptie, P(>), P(=)]",
+                   rates_kbit_s=RATES, cache=os.environ.get("A5_CACHE", ""), thresholds=th),
+              open(Path(__file__).resolve().parents[4] / "runs/swarmwm/a5/thresholds_tiesafe.json", "w"), indent=1)
+    print(json.dumps(th, indent=1))
+elif __name__ == "__main__":
     feats = train_final()
     th = thresholds()
     json.dump(dict(design="a5-prereg.md s6", rates_kbit_s=RATES, thresholds=th),

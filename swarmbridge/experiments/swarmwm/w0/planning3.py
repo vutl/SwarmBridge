@@ -142,6 +142,8 @@ def parse(arm):
             cfg["base"] = x[1:]
         elif x[0] == "P":
             cfg["p"] = float(x[1:])
+        elif x[0] == "Q":
+            cfg["ptie"] = float(x[1:])
         else:
             raise ValueError(arm)
     return cfg
@@ -582,7 +584,8 @@ def run(scene, arm, seed):
                     a = rand_action(fc, seed, f, r_, cfg["p"])
                 elif cfg["mode"] == "a5":
                     import a5policy
-                    a = a5policy.action(scene, fc, table, inflight, sent_log, r_, f, cfg["rule"], cfg["thr"], rx)
+                    a = a5policy.action(scene, fc, table, inflight, sent_log, r_, f, cfg["rule"], cfg["thr"], rx,
+                                        ptie=cfg.get("ptie"))
                 else:
                     pl = Planner(fc, table, inflight, seed, cfg["lam"], rx, cfg["obj"], cfg["base"])
                     a = pl.choose(cfg["mode"], cfg["w"])

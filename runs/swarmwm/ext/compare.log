@@ -1,0 +1,73 @@
+60 points to run (0 done)
+R1|B1|h0.02|d0 done 731s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 2, 'rollout': 0}
+R1|B1|h0.05|d0 done 742s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R1|B1|h0.0|d0 done 744s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|B1|h0.1|d0 done 730s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R1|B2|h0.0|d0 done 724s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|B1|h0.05|du done 748s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R1|B2|h0.05|d0 done 814s tuned {'periodic': 12, 'onchange': 2, 'voi': 0.1, 'bayes': 0.5, 'rollout': 3}
+R1|B2|h0.02|d0 done 821s tuned {'periodic': 12, 'onchange': 2, 'voi': 0.1, 'bayes': 0, 'rollout': 3}
+R1|B2|h0.1|d0 done 811s tuned {'periodic': 8, 'onchange': 2, 'voi': 0.1, 'bayes': 0.5, 'rollout': 3}
+R1|B4|h0.0|d0 done 764s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|B2|h0.05|du done 804s tuned {'periodic': 8, 'onchange': 5, 'voi': 0.1, 'bayes': 0.5, 'rollout': 3}
+R1|B4|h0.02|d0 done 832s tuned {'periodic': 5, 'onchange': 2, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|B4|h0.05|d0 done 753s tuned {'periodic': 5, 'onchange': 2, 'voi': 0.1, 'bayes': 0, 'rollout': 1}
+R1|B4|h0.1|d0 done 774s tuned {'periodic': 5, 'onchange': 2, 'voi': 0.1, 'bayes': 0, 'rollout': 1}
+R1|B4|h0.05|du done 757s tuned {'periodic': 5, 'onchange': 5, 'voi': 0.1, 'bayes': 0, 'rollout': 0.3}
+R1|Binf|h0.05|d0 done 738s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|Binf|h0.02|d0 done 773s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|Binf|h0.0|d0 done 849s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|B1|h0.0|d0 done 650s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|Binf|h0.05|du done 681s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|Binf|h0.1|d0 done 690s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|B1|h0.02|d0 done 905s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 1, 'rollout': 0}
+R3|B1|h0.05|d0 done 911s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 2, 'rollout': 0}
+R3|B1|h0.1|d0 done 928s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R3|B1|h0.05|du done 2719s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 1, 'rollout': 0}
+R3|B2|h0.0|d0 done 2728s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0.2, 'rollout': 0}
+R3|B2|h0.02|d0 done 2988s tuned {'periodic': 1, 'onchange': 2, 'voi': 0.3, 'bayes': 1, 'rollout': 1}
+R3|B2|h0.05|d0 done 2702s tuned {'periodic': 1, 'onchange': 2, 'voi': 0.3, 'bayes': 4, 'rollout': 1}
+R3|B2|h0.1|d0 done 2690s tuned {'periodic': 8, 'onchange': 2, 'voi': 0.3, 'bayes': 4, 'rollout': 1}
+R3|B2|h0.05|du done 2604s tuned {'periodic': 1, 'onchange': 3, 'voi': 0.1, 'bayes': 2, 'rollout': 3}
+R3|B4|h0.0|d0 done 2249s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|B4|h0.02|d0 done 2335s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 1, 'rollout': 0.3}
+R3|B4|h0.05|d0 done 2225s tuned {'periodic': 3, 'onchange': 2, 'voi': 0.2, 'bayes': 1, 'rollout': 0.3}
+R3|B4|h0.1|d0 done 1621s tuned {'periodic': 3, 'onchange': 2, 'voi': 0.2, 'bayes': 2, 'rollout': 1}
+R3|B4|h0.05|du done 1594s tuned {'periodic': 3, 'onchange': 2, 'voi': 0.3, 'bayes': 1, 'rollout': 1}
+R3|Binf|h0.0|d0 done 1515s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|Binf|h0.02|d0 done 668s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|Binf|h0.05|d0 done 665s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|Binf|h0.1|d0 done 672s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R3|Binf|h0.05|du done 640s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|B1|h0.0|d0 done 636s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|B1|h0.02|d0 done 634s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 1, 'rollout': 0}
+R5b4|B1|h0.05|d0 done 638s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R5b4|B1|h0.1|d0 done 637s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R5b4|B1|h0.05|du done 645s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 4, 'rollout': 0}
+R5b4|B2|h0.0|d0 done 586s tuned {'periodic': 5, 'onchange': 5, 'voi': 0.3, 'bayes': 0.2, 'rollout': 3}
+R5b4|B2|h0.02|d0 done 585s tuned {'periodic': 5, 'onchange': 5, 'voi': 0.3, 'bayes': 2, 'rollout': 3}
+R5b4|B2|h0.05|d0 done 585s tuned {'periodic': 8, 'onchange': 5, 'voi': 0.3, 'bayes': 4, 'rollout': 3}
+R5b4|B2|h0.1|d0 done 546s tuned {'periodic': 8, 'onchange': 5, 'voi': 0.3, 'bayes': 4, 'rollout': 3}
+R5b4|B2|h0.05|du done 558s tuned {'periodic': 8, 'onchange': 5, 'voi': 0.1, 'bayes': 4, 'rollout': 3}
+R5b4|B4|h0.0|d0 done 540s tuned {'periodic': 2, 'onchange': 2, 'voi': 0.1, 'bayes': 0.5, 'rollout': 3}
+R5b4|B4|h0.02|d0 done 474s tuned {'periodic': 3, 'onchange': 3, 'voi': 0.1, 'bayes': 2, 'rollout': 3}
+R5b4|B4|h0.05|d0 done 461s tuned {'periodic': 3, 'onchange': 3, 'voi': 0.2, 'bayes': 2, 'rollout': 3}
+R5b4|B4|h0.1|d0 done 466s tuned {'periodic': 5, 'onchange': 3, 'voi': 0.3, 'bayes': 2, 'rollout': 3}
+R5b4|B4|h0.05|du done 429s tuned {'periodic': 3, 'onchange': 3, 'voi': 0.3, 'bayes': 1, 'rollout': 1}
+R5b4|Binf|h0.0|d0 done 412s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|Binf|h0.02|d0 done 422s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|Binf|h0.05|d0 done 420s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|Binf|h0.1|d0 done 425s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R5b4|Binf|h0.05|du done 421s tuned {'periodic': 1, 'onchange': 1, 'voi': 0.1, 'bayes': 0, 'rollout': 0}
+R1|B2|h0.05|du supp done
+R1|B4|h0.05|du supp done
+R1|B1|h0.05|du supp done
+R1|Binf|h0.05|du supp done
+R3|B1|h0.05|du supp done
+R3|B2|h0.05|du supp done
+R3|B4|h0.05|du supp done
+R3|Binf|h0.05|du supp done
+R5b4|B1|h0.05|du supp done
+R5b4|B2|h0.05|du supp done
+R5b4|B4|h0.05|du supp done
+R5b4|Binf|h0.05|du supp done

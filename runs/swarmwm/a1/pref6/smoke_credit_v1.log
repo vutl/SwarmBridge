@@ -1,0 +1,15 @@
+1/14 hx0.24_hy0.06_K4_R5b4_eps0 EVSI_J b1 J=0.1715 probes=7.25 dec_ms=105.03 563s total 564s
+2/14 hx0.24_hy0.06_K4_R5b4_eps0 EVSI_J b0 J=0.1730 probes=7.41 dec_ms=104.28 575s total 575s
+3/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_J b0 J=0.1748 probes=7.52 dec_ms=21.08 114s total 678s
+4/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_J b1 J=0.1827 probes=7.19 dec_ms=19.55 105s total 680s
+5/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_L b1 J=0.1805 probes=7.37 dec_ms=20.43 108s total 788s
+6/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_L b0 J=0.1797 probes=7.71 dec_ms=21.33 118s total 796s
+7/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_K b1 J=0.1790 probes=0.73 dec_ms=24.88 114s total 910s
+8/14 hx0.24_hy0.06_K4_R5b4_eps0 ROLL_K b0 J=0.1732 probes=0.73 dec_ms=25.69 124s total 913s
+9/14 hx0.24_hy0.06_K4_R5b4_eps0 C0c b0 J=0.1745 probes=0.00 dec_ms=11.89 56s total 967s
+10/14 hx0.24_hy0.06_K4_R5b4_eps0 C0c b1 J=0.1729 probes=0.00 dec_ms=12.30 57s total 969s
+11/14 hx0.24_hy0.06_K4_R5b4_eps0 UTF_J b1 J=0.1695 probes=5.41 dec_ms=9.83 74s total 1043s
+12/14 hx0.24_hy0.06_K4_R5b4_eps0 UTF_J b0 J=0.1597 probes=5.42 dec_ms=10.22 77s total 1044s
+13/14 hx0.24_hy0.06_K4_R5b4_eps0 PER_J b1 J=0.1732 probes=5.26 dec_ms=10.95 58s total 1101s
+14/14 hx0.24_hy0.06_K4_R5b4_eps0 PER_J b0 J=0.1740 probes=5.17 dec_ms=11.26 60s total 1103s
+done
