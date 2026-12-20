@@ -39,27 +39,34 @@ def scene_job(args):
     if impl == "fast":
         import a5fast
         fn = a5fast.pair5_scene
+        a5fast.STATS.clear()
     else:
         fn = AD.pair5_scene
     out_dir = Path(os.environ.get("A5_PROF_OUT", str(AD.OUT / "prof")))
     out_dir.mkdir(parents=True, exist_ok=True)
+    noprof = bool(os.environ.get("A5_NOPROF"))          # wall time without cProfile overhead
     pr = cProfile.Profile()
     t0 = time.perf_counter()
-    pr.enable()
+    if not noprof:
+        pr.enable()
     out = fn(scene, gt, bad, groups, si, actions)
-    pr.disable()
+    if not noprof:
+        pr.disable()
     wall = time.perf_counter() - t0
-    pr.dump_stats(str(out_dir / f"{name}_{impl}.prof"))
-    s = io.StringIO()
-    pstats.Stats(pr, stream=s).sort_stats("cumulative").print_stats(45)
-    s2 = io.StringIO()
-    pstats.Stats(pr, stream=s2).sort_stats("tottime").print_stats(30)
+    s, s2 = io.StringIO(), io.StringIO()
+    if not noprof:
+        pr.dump_stats(str(out_dir / f"{name}_{impl}.prof"))
+        pstats.Stats(pr, stream=s).sort_stats("cumulative").print_stats(45)
+        pstats.Stats(pr, stream=s2).sort_stats("tottime").print_stats(30)
+    if impl == "fast":
+        s2.write("\nSTATS " + json.dumps(dict(a5fast.STATS)) + "\n")
     base, decisions, n_gt, base_gospa = out
     ncand = sum(len(d["keys"]) for d in decisions)
-    head = (f"scene {name} impl {impl} build {t_build:.1f}s pair5 {wall:.1f}s decisions {len(decisions)} "
+    tag = impl + ("_noprof" if noprof else "")
+    head = (f"scene {name} impl {tag} build {t_build:.1f}s pair5 {wall:.1f}s decisions {len(decisions)} "
             f"candidates {ncand} per-decision {wall / max(len(decisions), 1) * 1e3:.0f} ms "
             f"per-candidate {wall / max(ncand, 1) * 1e3:.1f} ms\n")
-    open(out_dir / f"{name}_{impl}.txt", "w").write(head + s.getvalue() + "\n\n" + s2.getvalue())
+    open(out_dir / f"{name}_{tag}.txt", "w").write(head + s.getvalue() + "\n\n" + s2.getvalue())
     AD.OUT.mkdir(parents=True, exist_ok=True)
     pickle.dump(dict(scene=name, si=si, arm=AD.ARM, rx=AD.RX_CODE, feats=AD.FEATS, base=base, decisions=decisions,
                      n_gt=n_gt, base_gospa=base_gospa),

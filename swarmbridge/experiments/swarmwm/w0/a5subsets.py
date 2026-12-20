@@ -2,9 +2,13 @@
 
 Scene index i (scene_%04d): town = (03, 06, 07, 10)[i // 250], row = (i % 250) // 50 + 1; official split by i mod 20:
 val {1, 3, 5}, test {11, 13, 15}, train otherwise (UAV3D splits.py, reports/phases/2026-12-15_cisdm/
-uav3d-full-inventory.md). The town/row map is checked against the sweeps folders by `verify()` when they exist.
+uav3d-full-inventory.md). The town/row map and split are checked against the full manifest by `verify_manifest()`
+(the 21/12 commit d342e4a7 also checked it against sample_data: 0 mismatches).
 
-Sizes 140 / 300 / 500 / 700 (train scenes only; test and val never enter):
+Sizes 140 / 300 / 500 / 686 (train scenes only; test and val never enter). The nominal 700 of the workplan is the whole
+train pool by the index rule; scene_0850..0869 are v1.0-mini (development / decoder fine-tuning) and excluded by the
+full manifest (runs/swarmwm/uav3d_v1_manifest_full.json), which leaves 686 train scenes, so the top size is all of them.
+The 14 excluded train scenes sit in town10_row3 (21 train scenes left there).
   - 140 = every row-1 train scene (the pool all A5 results so far were drawn from; existing labels are reused);
   - 300, 500, 700 add rows 2-5 scenes: inside each (town, row) cell the 35 train scenes are put in one fixed random
     order (numpy default_rng((SEED, town, row))), and a size takes a prefix of every cell's order. The number of
@@ -22,7 +26,8 @@ import numpy as np
 
 SEED = 20261221
 TOWNS = ("town03", "town06", "town07", "town10")
-SIZES = (140, 300, 500, 700)
+SIZES = (140, 300, 500, 686)
+MINI = set(range(850, 870))                     # v1.0-mini scenes, excluded from the full pool
 VAL_MOD, TEST_MOD = {1, 3, 5}, {11, 13, 15}
 
 
@@ -38,14 +43,14 @@ def split(i):
 def train_cells():
     cells = {}
     for i in range(1000):
-        if split(i) == "train":
+        if split(i) == "train" and i not in MINI:
             cells.setdefault(town_row(i), []).append(i)
     return cells
 
 
 def subsets():
     cells = train_cells()
-    assert sum(len(v) for v in cells.values()) == 700, sum(len(v) for v in cells.values())
+    assert sum(len(v) for v in cells.values()) == 686, sum(len(v) for v in cells.values())
     order = {}
     for (t, r), ids in cells.items():
         g = np.random.default_rng((SEED, TOWNS.index(t), r))
@@ -54,19 +59,60 @@ def subsets():
     new_cells = sorted(k for k in cells if k[1] > 1)
     out = {}
     for size in SIZES:
-        n_new = size - len(row1)
-        base, extra = divmod(n_new, len(new_cells))
-        take = {c: base + (1 if k < extra else 0) for k, c in enumerate(new_cells)}
+        take = water_fill(size - len(row1), [len(cells[c]) for c in new_cells])
+        take = dict(zip(new_cells, take))
         chosen = list(row1) + [i for c in new_cells for i in order[c][:take[c]]]
         out[size] = sorted(chosen)
     for a, b in zip(SIZES, SIZES[1:]):
         assert set(out[a]) <= set(out[b])
-    assert len(out[700]) == 700 and all(split(i) == "train" for i in out[700])
+    top = SIZES[-1]
+    assert len(out[top]) == top and all(split(i) == "train" and i not in MINI for i in out[top])
+    assert all(len(out[k]) == k for k in SIZES)
     return out
 
 
+def water_fill(n, caps):
+    """n items over cells with capacities caps: common level L = max with sum(min(cap, L)) <= n, the remainder one
+    each to the first cells with cap > L. Monotone in n per cell, so prefixes stay nested."""
+    assert 0 <= n <= sum(caps)
+    lvl = 0
+    while lvl < max(caps) and sum(min(c, lvl + 1) for c in caps) <= n:
+        lvl += 1
+    take = [min(c, lvl) for c in caps]
+    rest = n - sum(take)
+    for k, c in enumerate(caps):
+        if rest and c > lvl:
+            take[k] += 1
+            rest -= 1
+    assert rest == 0
+    return take
+
+
+MANIFEST = Path(__file__).resolve().parents[4] / "runs/swarmwm/uav3d_v1_manifest_full.json"
+
+
+def verify_manifest(path=MANIFEST):
+    """check town/row and split of every scene against the full manifest (row read from sample_data by
+    uav3d_manifest_full.py), and that every subset scene is a manifest train scene. Cheap; the default check."""
+    if not Path(path).exists():
+        return None
+    man = json.load(open(path))
+    bad = []
+    for name, sc in man["scenes"].items():
+        i = int(name.split("_")[-1])
+        t, r = town_row(i)
+        if sc["row"] != f"{t}_row{r}":
+            bad.append((name, sc["row"]))
+        if sc.get("split") is not None and i not in MINI and sc["split"] != split(i):
+            bad.append((name, sc["split"]))
+    train = set(man["train"])
+    bad += [("not-in-manifest-train", i) for i in subsets()[SIZES[-1]] if "scene_%04d" % i not in train]
+    return bad
+
+
 def verify(sweeps="/home/uservutl/data/uav3d/v1.0"):
-    """check town/row of every train scene against sample_data paths (first CAM sample of each scene)."""
+    """check town/row of every scene against sample_data paths (first CAM sample of each scene). Loads the full
+    sample_data.json (many GB of RAM with all 20 rows); only with A5_SUBSETS_SAMPLEDATA=1."""
     root = Path(sweeps)
     tv = root / "v1.0-trainval"
     if not (tv / "scene.json").exists():
@@ -97,10 +143,11 @@ if __name__ == "__main__":
             t, r = town_row(i)
             c[f"{t}_row{r}"] = c.get(f"{t}_row{r}", 0) + 1
         cells[str(size)] = c
-    v = verify() if os.path.isdir("/home/uservutl/data/uav3d/v1.0") else None
+    v = verify() if os.environ.get("A5_SUBSETS_SAMPLEDATA") else verify_manifest()
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[4] / "runs/swarmwm/a5/subsets_full.json"
     json.dump(dict(design="workplan-2026-12-21 s2: nested stratified train subsets (a5subsets.py)", seed=SEED,
-                   sizes=list(SIZES), subsets=rep, cells=cells,
+                   sizes=list(SIZES), subsets=rep, cells=cells, excluded_mini=sorted(MINI),
+                   verify_source=("sample_data" if os.environ.get("A5_SUBSETS_SAMPLEDATA") else "manifest_full"),
                    verify_mismatches=(None if v is None else v[:20]), verify_n_mismatch=(None if v is None else len(v))),
               open(path, "w"), indent=1)
     print({k: len(x) for k, x in out.items()}, "verify mismatches:", None if v is None else len(v))
