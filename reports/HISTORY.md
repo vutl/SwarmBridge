@@ -344,6 +344,22 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**21/12: receiver-state belief, offline** (`phases/2026-12-15_cisdm/receiver-belief.md`; code rxbelief.py,
+rxb_analyse.py, rxb_policy.py).
+- A sender-side belief of r's state (factored into held / validity / in-flight / channel / geometry, plus a learned C-hat
+  and a charged feedback digest) recovers rec 0.63-0.75 of the S -> S+C utility gap out of fold (S+AB; 93 scenes,
+  scene-cluster CIs exclude 0).
+- Almost all of it comes from geometry: r's broadcast UAV pose relative to the object, a self-view prior
+  (rec 0.57-0.71).
+- held / validity / in-flight / channel add about 0, although their belief is accurate (AUC 0.99+). With no packet
+  loss and ACKs, S already carries them.
+- C-hat is good for held and age but poor for near_own (R^2 0.05).
+- S+C+AB > S+C (rec 1.11-1.20).
+- A full digest has C-level information but costs 1.7-9.6 kbit/s per receiver, against a 0.03-0.15 budget: infeasible,
+  so cheap feedback must be query-like (PROBE).
+- The closed loop (S, SL, SAB, SLB, SC; design + 35 OOF) was pre-registered before any run and is running
+  (rxb_closed.sh -> runs/swarmwm/rxb/).
+
 **17-21/12: frozen generalisation finished, external benchmark results, UAV3D rows 2-5 downloaded**
 (`phases/2026-12-15_cisdm/results-2026-12-16.md` s5, `external-benchmark.md` s9).
 - A5 frozen chain done 17/12. In sample (93 scorer-training scenes) gbdt S+C - greedy +0.0025 / +0.0017 / +0.0011 at
