@@ -347,7 +347,7 @@ force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 **17-21/12: frozen generalisation finished, external benchmark results, UAV3D rows 2-5 downloaded**
 (`phases/2026-12-15_cisdm/results-2026-12-16.md` s5, `external-benchmark.md` s9).
 - A5 frozen chain done 17/12. In sample (93 scorer-training scenes) gbdt S+C - greedy +0.0025 / +0.0017 / +0.0011 at
-  0.05 / 0.10 / 0.15 kbit/s, the same as out of fold (+0.0023 / +0.0017 / +0.0011): no visible scorer overfit.
+  0.05 / 0.10 / 0.15 kbit/s, the same as out of fold (+0.0023 / +0.0017 / +0.0011): no substantial generalisation gap observed within the current row-1 evaluation (scorer-held-out scenes only).
   Round-2 frozen on the 35 OOF scenes: GBDT unchanged, MLP +0.0004-0.0006 better (r2 MLP > r2 GBDT out of fold, the
   reverse of the design set -> GBDT/MLP order not stable). O-closed - gbdt at the common rate 0.05: +0.0012, gap in G4.
 - External benchmark (60 points): tuned send-on-change is the strongest non-privileged speaker; Bayes -0.21 (16/21/11),

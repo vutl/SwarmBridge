@@ -197,7 +197,7 @@ def run_mini(procs):
     (d_B only matters for link kinds; the ut rule here has no cooldown: the mini value function is Markov in the
     belief.)"""
     out = os.path.join(RES, "plan_mini.jsonl")
-    cells = [(regime, h, K, kind, kp, dB) for regime in ("GE", "IID") for h in (0.05, 0.1, 0.2) for K in (2, 3)
+    cells = [(regime, h, K, kind, kp, dB, budget) for regime in ("GE", "IID") for h in (0.05, 0.1, 0.2) for K in (2, 3)
              for kind in "LKJ" for kp in (0.0, 1 / 16, 1 / 4, 1 / 2) for dB in ((0.0,) if kind == "K" else (0.0, 0.5))
              for budget in ("dither", "strict", "credit") if not (kp == 0.0 and budget != "strict")]
     done = set()
