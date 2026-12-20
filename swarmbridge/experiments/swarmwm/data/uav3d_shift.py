@@ -25,7 +25,9 @@ def summ(a, b):
     return out
 
 
-def main(inp, outp):
+def main(inp, outp, keys=None):
+    global KEYS
+    KEYS = keys or KEYS
     per = json.load(open(inp))["per_scene"]
     town = {s: v["row"].split("_")[0] for s, v in per.items()}
     rowi = {s: int(v["row"].split("_row")[1]) for s, v in per.items()}
@@ -46,7 +48,9 @@ def main(inp, outp):
         r = res["all"][k]
         print(f"{k:20s} {r['row1']['mean']:7.3f}±{r['row1']['sd']:<6.3f} {r['rows2_5']['mean']:7.3f}±{r['rows2_5']['sd']:<6.3f}"
               f" {r['std_diff']:6.2f} {r['mw_p']:7.3g}")
-    print("g4 by town/row:", {r: round(v["g4"], 4) for r, v in res["town_row_means"].items()})
+    for k in ("g4", "obj_per_frame", "speed_med"):
+        if k in KEYS:
+            print(f"{k} by town/row:", {r: round(v[k], 3) for r, v in res["town_row_means"].items()})
 
 
 if __name__ == "__main__":
