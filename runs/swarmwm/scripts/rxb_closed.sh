@@ -11,8 +11,8 @@ export PLAN_VALID=$R/runs/swarmwm/planning3/validity.json RXB_OUT=$W/rxb/feats R
 cd $R/swarmbridge/experiments/swarmwm/w0
 say() { echo "$(date '+%F %T') $*" >> $ST; }
 COMMON="$W/det_train $R/runs/swarmwm/data_audit/timebase_trainval.json $W/gt/gt_tracks_train.npz /home/uservutl/data/uav3d/v1.0 $W/w0/tracks_train_m0.npz $W/w0/run1/objt_s0.pt"
-say "waiting for features (ALL DONE in feats/status.log)"
-until grep -q "ALL DONE" $W/rxb/feats/status.log 2>/dev/null; do sleep 120; done
+say "waiting for features (93 npz and no feature worker running)"
+until [ "$(ls $W/rxb/feats/rxb_scene_*.npz 2>/dev/null | wc -l)" -ge 93 ] && ! pgrep -f "rxbelief.py feats" > /dev/null; do sleep 120; done
 if [ ! -f $F/offline.done ]; then
   say "offline start"; $PY -I rxb_analyse.py > $O/logs/offline.log 2>&1 && touch $F/offline.done; say "offline exit $?"
 fi
