@@ -13773,9 +13773,9 @@
    "loss": 31
   },
   "bayes_H - bayes": {
-   "win": 26,
-   "tie": 88,
-   "loss": 6
+   "win": 13,
+   "tie": 44,
+   "loss": 3
   },
   "rollout_H - bayes": {
    "win": 10,
@@ -13783,8 +13783,8 @@
    "loss": 21
   },
   "bayes_C - bayes": {
-   "win": 30,
-   "tie": 90,
+   "win": 15,
+   "tie": 45,
    "loss": 0
   },
   "rollout_C - bayes": {
@@ -13793,9 +13793,9 @@
    "loss": 21
   },
   "bayes_HC - bayes": {
-   "win": 46,
-   "tie": 70,
-   "loss": 4
+   "win": 23,
+   "tie": 35,
+   "loss": 2
   },
   "rollout_HC - bayes": {
    "win": 19,
@@ -13929,9 +13929,9 @@
   },
   "bayes_H - bayes": {
    "mean": 0.08919234923392771,
-   "win": 26,
-   "tie": 88,
-   "loss": 6
+   "win": 13,
+   "tie": 44,
+   "loss": 3
   },
   "rollout_H - bayes": {
    "mean": -0.046202801313220104,
@@ -13941,8 +13941,8 @@
   },
   "bayes_C - bayes": {
    "mean": 0.7983645348325458,
-   "win": 30,
-   "tie": 90,
+   "win": 15,
+   "tie": 45,
    "loss": 0
   },
   "rollout_C - bayes": {
@@ -13953,9 +13953,9 @@
   },
   "bayes_HC - bayes": {
    "mean": 0.9400036519301597,
-   "win": 46,
-   "tie": 70,
-   "loss": 4
+   "win": 23,
+   "tie": 35,
+   "loss": 2
   },
   "rollout_HC - bayes": {
    "mean": 0.7927922111930609,

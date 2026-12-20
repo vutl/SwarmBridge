@@ -17,11 +17,11 @@ periodic - bayes             mean -0.178  w/t/l 9/21/30
 onchange - bayes             mean +0.190  w/t/l 14/24/22
 voi - bayes                  mean -0.116  w/t/l 10/21/29
 rollout - bayes              mean -0.091  w/t/l 10/19/31
-bayes_H - bayes              mean +0.089  w/t/l 26/88/6
+bayes_H - bayes              mean +0.089  w/t/l 13/44/3
 rollout_H - bayes            mean -0.046  w/t/l 10/29/21
-bayes_C - bayes              mean +0.798  w/t/l 30/90/0
+bayes_C - bayes              mean +0.798  w/t/l 15/45/0
 rollout_C - bayes            mean +0.674  w/t/l 16/23/21
-bayes_HC - bayes             mean +0.940  w/t/l 46/70/4
+bayes_HC - bayes             mean +0.940  w/t/l 23/35/2
 rollout_HC - bayes           mean +0.793  w/t/l 19/29/12
 rollout_H - rollout          mean +0.045  w/t/l 23/31/6
 rollout_C - rollout          mean +0.766  w/t/l 20/40/0

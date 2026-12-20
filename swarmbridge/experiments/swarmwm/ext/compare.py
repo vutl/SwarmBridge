@@ -128,7 +128,8 @@ def analyse(src, out):
             for sfx in ("_H", "_C", "_HC"):
                 c = ci(np.array(bl[fam + sfx]["ret"]) - b0)
                 pt["contrast"][f"{fam}{sfx} - {fam}"] = c
-                summ["wtl"].setdefault(f"{fam}{sfx} - {fam}", {"win": 0, "tie": 0, "loss": 0})[wtl(c)] += 1
+                if fam != "bayes":   # 'bayes_* - bayes' is already counted in the base loop (21/12: was counted twice)
+                    summ["wtl"].setdefault(f"{fam}{sfx} - {fam}", {"win": 0, "tie": 0, "loss": 0})[wtl(c)] += 1
             inter = np.array(bl[fam + "_HC"]["ret"]) - np.array(bl[fam + "_H"]["ret"]) - np.array(bl[fam + "_C"]["ret"]) + b0
             pt["contrast"][f"{fam} interaction HC-H-C+0"] = ci(inter)
         summ["points"][r["key"]] = pt

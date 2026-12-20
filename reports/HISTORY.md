@@ -344,6 +344,19 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**17-21/12: frozen generalisation finished, external benchmark results, UAV3D rows 2-5 downloaded**
+(`phases/2026-12-15_cisdm/results-2026-12-16.md` s5, `external-benchmark.md` s9).
+- A5 frozen chain done 17/12. In sample (93 scorer-training scenes) gbdt S+C - greedy +0.0025 / +0.0017 / +0.0011 at
+  0.05 / 0.10 / 0.15 kbit/s, the same as out of fold (+0.0023 / +0.0017 / +0.0011): no visible scorer overfit.
+  Round-2 frozen on the 35 OOF scenes: GBDT unchanged, MLP +0.0004-0.0006 better (r2 MLP > r2 GBDT out of fold, the
+  reverse of the design set -> GBDT/MLP order not stable). O-closed - gbdt at the common rate 0.05: +0.0012, gap in G4.
+- External benchmark (60 points): tuned send-on-change is the strongest non-privileged speaker; Bayes -0.21 (16/21/11),
+  Rollout -0.28 (3/17/28); both lose on burst links. True channel state worth +2.4-2.5 on burst links, held-symbol
+  knowledge +0.15-0.27, additive -> same ordering as the PRef decomposition. Analysis fix: compare.py double-counted
+  the bayes_* - bayes win/tie/loss.
+- UAV3D: rows 2-5 downloaded 16-21/12 (Drive quota; copies in the user's Drive, Chrome, Drive for desktop +
+  robocopy); 20/20 rows locally once the last extractions finish. pref6 code committed (deae122a) and launched 21/12.
+
 **16/12 overnight: CISDM results** (`phases/2026-12-15_cisdm/results-2026-12-16.md` s3).
 - A5 round 2: learned S+C > greedy, CI > 0 at every rate (+0.0015 to +0.0025); GBDT >= MLP; O-closed - learned ~+0.001.
 - Frozen round-1 policies on 35 out-of-fold train scenes: same signs, narrower CIs (gbdt - greedy +0.0011 to +0.0023).
