@@ -33,3 +33,5 @@ run() {   # $1 tag, $2 offsets
 [ -f $F/design.done ] || run design 0
 [ -f $F/oof.done ] || run oof 3,6,9
 say "CLOSED DONE"
+[ -f $F/oof.done ] && for t in design oof; do bash $R/runs/swarmwm/scripts/rxb_matched.sh $t; done
+say "MATCHED DONE"

@@ -117,7 +117,7 @@ def train():
         thr[rule] = row
         thr[f"_fb_kbit_{rule}"] = fb_kbit
         print(rule, row, f"fb {fb_kbit:.3f} kbit/s", flush=True)
-    out = ROOT / "runs/swarmwm/rxb/thresholds.json"
+    out = Path(os.environ.get("RXB_THR", str(ROOT / "runs/swarmwm/rxb/thresholds.json")))
     out.parent.mkdir(parents=True, exist_ok=True)
     json.dump(dict(design="receiver-belief.md s5", rates_kbit_s=RATES, thresholds=thr), open(out, "w"), indent=1)
 
