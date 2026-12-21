@@ -190,3 +190,70 @@ an object's distance from the formation centre and its side of the formation, no
   (common velocity plus fixed offsets, a few bits per frame), remains an open cost item.
 - Overhearing (L factor) stays free on the broadcast medium (declared); the feedback digest (FB rules) is charged.
 - Sensitivity checks not run: a stale-pose (f - 1) closed-loop variant, and a charged-telemetry variant.
+
+## 6. Closed-loop results (21/12; runs/swarmwm/rxb/matched_{design,oof}.json, report_{design,oof}.json)
+
+Analysis: rxb_matched.sh (plan2_analyse) plus rxb_closed_report.py. The report script reads the same planning3 dumps
+and reproduces every matched contrast of plan2_analyse exactly (max |diff| 0.0). It adds q3uc, the FP/TP
+decomposition and a gap-recovery interval. Scene bootstrap 1000, 95% percentile intervals. Rates are interpolated
+within each family's measured range. The S family starts at 0.11 kbit/s, so S contrasts exist at 0.12 and 0.15 only,
+and q3uc ends at 0.118, so q3uc contrasts exist at 0.10 only. SC is the true-C diagnostic, not a certified upper
+bound. No FB rule was feasible at any declared rate (s4 item 5), so none was run.
+
+Levels at 0.12 kbit/s (OOF, 35 scenes; design 12 scenes in brackets):
+
+| arm | AP | G3@p | G4@p | precision | FP / rx frame | TP / rx frame |
+|---|---|---|---|---|---|---|
+| S | 0.2413 (0.2441) | 0.502 | 0.178 | 0.601 | 28.39 | 42.72 |
+| SL | 0.2412 (0.2437) | 0.504 | 0.177 | 0.601 | 28.37 | 42.73 |
+| SAB | 0.2429 (0.2455) | 0.521 | 0.197 | 0.602 | 28.35 | 42.91 |
+| SLB | 0.2425 (0.2452) | 0.518 | 0.198 | 0.601 | 28.43 | 42.90 |
+| SC | 0.2441 (0.2475) | 0.538 | 0.236 | 0.603 | 28.41 | 43.24 |
+| greedy-objt | 0.2429 (0.2458) | 0.506 | 0.240 | 0.594 | 29.45 | 43.09 |
+| q3u | 0.2416 (0.2442) | 0.468 | 0.228 | 0.583 | 30.72 | 42.92 |
+
+Contrasts (AP, 95% CI) at 0.12 kbit/s unless marked:
+
+| contrast | OOF (35) | design (12) |
+|---|---|---|
+| SAB - S | +0.0016 [+0.0008, +0.0025] | +0.0014 [+0.0006, +0.0024] |
+| SLB - S | +0.0012 [+0.0006, +0.0019] | +0.0011 [+0.0004, +0.0019] |
+| SL - S | -0.0001 [-0.0004, +0.0002] | -0.0005 [-0.0010, -0.0000] |
+| SC - S | +0.0028 [+0.0018, +0.0039] | +0.0033 [+0.0022, +0.0044] |
+| recovery SAB | 0.55 [0.44, 0.66] | 0.41 [0.21, 0.59] |
+| recovery SLB | 0.42 [0.29, 0.53] | 0.32 [0.11, 0.58] |
+| SAB - SLB | +0.0004 [+0.0000, +0.0007] | +0.0003 [-0.0004, +0.0010] |
+| SAB - greedy-objt | -0.0001 [-0.0008, +0.0007] | -0.0003 [-0.0012, +0.0010] |
+| SAB - greedy-objt @ 0.10 | +0.0003 [-0.0004, +0.0012] | +0.0000 [-0.0012, +0.0016] |
+| SAB - q3u | +0.0013 [+0.0004, +0.0023] | +0.0013 [+0.0005, +0.0024] |
+| SAB - q3uc @ 0.10 | +0.0005 [-0.0003, +0.0015] | +0.0008 [+0.0001, +0.0020] |
+| SLB - greedy-objt | -0.0004 [-0.0011, +0.0002] | -0.0006 [-0.0019, +0.0009] |
+| SC - greedy-objt | +0.0012 [+0.0004, +0.0021] | +0.0017 [+0.0004, +0.0035] |
+| SC - SAB | +0.0013 [+0.0008, +0.0017] | +0.0020 [+0.0012, +0.0028] |
+
+Reading:
+1. In the closed loop the analytical belief recovers about half of the S -> SC gap (0.55 OOF, 0.41 design), less
+   than offline (0.63-0.75). The learned belief recovers less (0.42 / 0.32). SAB - SLB is +0.0004 on OOF with an
+   interval touching 0.
+2. **Against the strongest non-privileged baseline, greedy-objt, neither belief arm differs in AP.** The interval of
+   SAB - greedy is [-0.0008, +0.0007] at 0.12 and [-0.0004, +0.0012] at 0.10. The +0.0003 quoted from the
+   preliminary pooled reading at 0.10 is inside this interval and is not a gain. Against q3u, SAB is +0.0013
+   (CI > 0). Against q3uc at 0.10 the OOF interval includes 0.
+3. The arms reach similar AP by different routes. The A5 rules have about 1.0-1.1 fewer FP per received frame than
+   greedy and 2.3 fewer than q3u (all CIs exclude 0), but find fewer G4 objects (SAB G4@p 0.197 vs greedy 0.240).
+   The belief gain over S is in TP (+0.19 TP per frame, CI > 0), with FP unchanged.
+4. SC - greedy is +0.0012 [+0.0004, +0.0021]: with true receiver state, the A5 scorer beats greedy at matched rate.
+   Without it, the A5 rules are at the greedy level. The absolute size of every gap is 0.001-0.003 AP
+   (0.1-0.3 AP points).
+5. Localisation error of TPs differs by less than 0.006 m across all arms.
+6. The geometry-only closed-loop arm SG is queued (rxb_sg.sh). Geometry alone vs the full analytical belief in the
+   closed loop is added when it finishes. Offline, geometry alone gave 0.57-0.71 of the gap (s4).
+
+Interpretation: the evidence supports geometry-aware utility estimation, not learned information-state dynamics. The
+reliable harness explains part of this. The receiver's packet table is a deterministic function of the fleet's send
+ledger and at most 2 frames of delay. So the held / validity / in-flight / channel factors have almost nothing to
+add, and the remaining gap is r's private observation and fusion (channel-regimes-design.md s1). The identity check
+(above) also shows that the five UAVs fly about 20 m apart with about 160 m footprints. The geometry factor
+therefore mainly encodes an object's position relative to the formation, not distinct per-UAV views. The next test
+of information-state value is the lossy / delayed / ACK-impaired regimes (channel-regimes-design.md), with this
+reliable regime as the control.
