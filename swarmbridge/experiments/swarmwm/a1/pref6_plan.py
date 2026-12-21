@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import resource
 import sys
 import time
 from multiprocessing import Pool
@@ -189,7 +190,8 @@ def _mini_cell(c):
     r = P6.mini_policies_dither(m, pr, kp, n_u=4) if budget == "dither" else \
         P6.mini_policies(m, pr, kp, credit=budget == "credit")
     return dict(regime=regime, h=h, K=K, kind=kind, kp=kp, dB=dB, budget=budget, OPT_K=PM.Solver(m, info="K").opt(),
-                OPT_KL=PM.Solver(m, info="KL").opt(), wall_s=time.time() - t0, **r)
+                OPT_KL=PM.Solver(m, info="KL").opt(), wall_s=time.time() - t0,
+                peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, **r)
 
 
 def _read_done(out, key):
@@ -239,7 +241,7 @@ def run_mini(procs):
     if ks:
         cells = [c for c in cells if c[2] in {int(k) for k in ks.split(",")}]
         allc = [c for c in allc if c[2] in {int(k) for k in ks.split(",")}]
-    with Pool(procs) as pool, open(out, "a") as fo:
+    with Pool(procs, maxtasksperchild=1) as pool, open(out, "a") as fo:   # fresh worker per cell: honest peak_rss_mb
         for r in pool.imap_unordered(_mini_cell, cells):
             fo.write(json.dumps(r) + "\n")
             fo.flush()
