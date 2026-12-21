@@ -90,3 +90,47 @@ than the belief, limits the decisions.
 - rxbelief.known_packets / belief_feats: regime-aware P(arrived) with loss, delay and ACK impairments.
 - a5data.ledger_feats and features: computed from the sender view.
 - The run is queued behind the label and new-row jobs at <= 4 processes, within memory (WSL 12 GB).
+
+## 7. Implementation notes (21/12, written before any lossy-regime result)
+
+Code: `w0/chan.py` (regimes, realisations, sender view, regime-aware P(arrived)), `w0/chan_sim.py` (simulator under a
+regime; planning3.run dispatches arms with `-CH<id>`, optional `-V<ack|opt>`), `w0/chan_policy.py` (belief rules),
+`w0/chan_chat.py` (per-regime C-hat), `w0/chan_report.py` (per-regime report; reuses rxb_closed_report.metrics/job),
+`runs/swarmwm/scripts/chan_closed.sh` (chain), `chan_smoke.sh`, tests `w0/test_chan.py`. planning3 itself gets only the
+two parse tokens, the dispatch and an `ack_bits` dump key for CH arms; the legacy path is unchanged.
+
+Deviations and precisions (declared):
+1. **Correction to s1.** The A5 S features (a5data.FEAT_S) do not read `table`: they are track state plus the sender
+   ledger (since_sent, last_acked, ack_age, send counts). The table and in-flight list enter only the C features, the
+   q3u / q3uc projection and the planner. The argument of s1 still holds: in the reliable harness the ledger with
+   ACK-at-arrival+1 determines the receiver table exactly (tested: the ACK-only sender view equals the true table,
+   in-flight list and ACK flags under R0, `test_sender_view_legacy_equals_truth`).
+2. **Sender views.** `ack`: table = ACKed packets, in-flight = sent, unACKed and younger than the timeout
+   (dmax + 1 + ack_extra frames). `opt`: in addition, timed-out unACKed packets are assumed delivered (table and
+   ledger). Under R0 both views equal the truth, so every `-CHR0` arm reproduces its legacy arm (equality smoke).
+3. **Belief rules use the `ack` view** (they do their own inference from raw ACK information). S is run in both views
+   (S = opt, Sack = ack); q3u / q3uc in both views; greedy-objt in the opt view. SC reads the true table and true
+   in-flight list for its C features; its ledger features come from the ack view.
+4. **SAB (online)** knows the delay bounds (dmax, ACK extra) and estimates its link's no-ACK probability from its own
+   resolved packets with a Beta(1, 9) prior, attributing it entirely to data loss (no ACK-loss model). **SABp** knows
+   all regime parameters; under Gilbert-Elliott it conditions the loss probability of an unACKed packet on the
+   nearest resolved own packet of the same link (ACKed -> Good; timed out -> Bad with posterior
+   loss / (loss + (1 - loss) ack_loss)). Overheard packets: heard on the snd -> s link by the regime's realisation;
+   P(at r) = (1 - loss) P(d <= dm).
+5. **AB feature definitions are unchanged** (the scorers are the reliable-regime GBDTs): only the P(arrived) inputs
+   change. The `eta` feature keeps its 2-frame horizon (as trained), also under D4.
+6. **SLB and SLBr.** SLB = reliable-regime C-hat (reference); SLBr = per-regime C-hat trained on rows logged from
+   q3u-T9.21 and rand-P0.3 (both `-V ack`) on the 93 A5 train scenes (offsets 1,2,4,5,7,8,10,11), up to 6 sampled
+   candidates per decision (stream (seed, f, r, 4343)); SLBr is also trained and run for R0 so that the learned
+   belief is built the same way in every regime. Both use the SLB GBDT scorer.
+7. **SG** uses the rxb SG model (`rxb_policy.py train SG`, trained in R0 by the parallel SG workstream). The chain
+   waits for SG.pkl and its thresholds before the closed loop; under R0 it reuses the rxb SG closed-loop dump when it
+   exists (identical by construction).
+8. **Planner and q3u under D4.** The greedy planner samples in-flight delays from U{lo..dmax} and q3u / q3uc project
+   in-flight packets at sent + dmax (both identical to the legacy code for dmax = 2). No method models loss in its
+   projection except through the belief (the planner and q3u are optimistic about in-flight packets).
+9. **Matched precision target** is the reliable-regime value (rxb matched_<tag>.json p_target) in every regime, so
+   recall-at-precision numbers are comparable across regimes.
+10. **Runtime gate**: before each chunk the chain waits for WSL MemAvailable > 5 GB and fewer than 11 python
+    processes (queued behind the label and new-row jobs), then runs at 4 processes. Every chunk (regime x scene set x
+    rule family) has its own dump, flag and completeness check (all arms x all scenes), so a kill loses one chunk.

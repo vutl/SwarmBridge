@@ -144,6 +144,10 @@ def parse(arm):
             cfg["p"] = float(x[1:])
         elif x[0] == "Q":
             cfg["ptie"] = float(x[1:])
+        elif x.startswith("CH"):                     # channel regime (chan.py; simulated by chan_sim.run)
+            cfg["ch"] = x[2:]
+        elif x[0] == "V" and x[1:] in ("ack", "opt"):  # sender view under a channel regime (default opt)
+            cfg["view"] = x[1:]
         else:
             raise ValueError(arm)
     return cfg
@@ -567,6 +571,9 @@ def rand_action(fc, seed, f, r_, p):
 # ----------------------------------------------------------------------------- simulator
 def run(scene, arm, seed):
     cfg = parse(arm)
+    if "ch" in cfg:                                   # channel regimes (channel-regimes-design.md); legacy path below
+        import chan_sim
+        return chan_sim.run(scene, arm, seed, cfg)
     rx = cfg["rx"]
     frames, diag = [], dict(bits=0, actions=[], planner_s=[], evals=0, rhat=[])
     for r_ in range(5):
@@ -646,6 +653,8 @@ def scene_job(args):
         results[arm] = dict(recs=np.asarray(recs).reshape(-1, 4), n_gt=dict(counts), bits=diag["bits"],
                             rx_time=5 * (T[-1] - T[0]), frames=5 * NF, n_pkts=len(diag["actions"]),
                             id_collisions=0, disc=np.empty((0, 2)), reacq=np.empty((0, 2)))
+        if "ch" in cfg:                               # ACK bits on the reverse link (reported separately)
+            results[arm]["ack_bits"] = diag["ack_bits"]
         diag["gospa_reach"] = parts
         diag.update(ties=_STATS["ties"], decisions=_STATS["decisions"], compared=_STATS["compared"],
                     agree_roll=_STATS["agree_roll"], agree_greedy=_STATS["agree_greedy"],
