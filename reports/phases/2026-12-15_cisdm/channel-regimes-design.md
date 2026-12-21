@@ -134,3 +134,17 @@ Deviations and precisions (declared):
 10. **Runtime gate**: before each chunk the chain waits for WSL MemAvailable > 5 GB and fewer than 11 python
     processes (queued behind the label and new-row jobs), then runs at 4 processes. Every chunk (regime x scene set x
     rule family) has its own dump, flag and completeness check (all arms x all scenes), so a kill loses one chunk.
+11. **Greedy planner last.** greedy-objt costs about 3 s per decision (about 10x the other arms), so its chunks for all
+    lossy regimes run after every other chunk; each lossy-regime report is then recomputed with the greedy rows. No arm
+    is dropped.
+12. **ACK charging of legacy rows (R0 report).** Legacy dumps carry no `ack_bits`; in the ACK-charged report they are
+    charged 16 bits per packet (every packet is delivered and ACKed in R0), as the CH arms are.
+
+Smoke (21/12, scene_0000, `chan_smoke.sh`):
+- Equality: 6 legacy arms (q3u-T9.21, greedy-objt-L0-Osn7, rxb S / SAB / SLB / SC) against their `-CHR0` and
+  `-CHR0-Vack` copies: 12 of 12 identical in actions, evaluation records and bits. The legacy arms equal the 08:38
+  closed-loop dump (`closed_design.pkl.gz`, scene 0).
+- Lossy (Lb30A): runs for q3u in both views, SAB, SABp, SC, plus greedy under D4. Delivered fraction 0.62-0.79,
+  ACKed 0.52-0.60 of sent. SAB and SABp choose differently in 26 of 95 decisions. C-hat rows: 49 columns, no NaN.
+  SLBr runs with a stand-in model.
+- Tests: test_chan.py 9 passed.

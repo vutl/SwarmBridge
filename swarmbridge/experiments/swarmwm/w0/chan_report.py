@@ -62,8 +62,11 @@ def main():
     rng = np.random.default_rng(0)
     boots = [rng.integers(0, len(order), len(order)) for _ in range(a.nboot)]
     rate = {}
+
+    def ack_bits(d):            # legacy (reliable) arms have no ack_bits key: every packet is delivered and ACKed
+        return d["ack_bits"] if "ack_bits" in d else 16 * d["n_pkts"]
     for k in arms:
-        bits = sum(RR.PER[s][k]["bits"] + (RR.PER[s][k].get("ack_bits", 0) if a.charge_ack else 0) for s in order)
+        bits = sum(RR.PER[s][k]["bits"] + (ack_bits(RR.PER[s][k]) if a.charge_ack else 0) for s in order)
         rate[k] = bits / sum(RR.PER[s][k]["rx_time"] for s in order) / 1000.0
     with Pool(a.procs) as pool:
         res = {arm: (e, b) for arm, e, b in pool.imap_unordered(RR.job, [(k, order, boots) for k in arms])}
