@@ -21,7 +21,7 @@ stage() {  # name, command...
   touch $D/flags/$n.done
 }
 stage tests $PY -I -m pytest -q -p no:cacheprovider test_pref5.py test_pref6.py
-stage mini $PY -I pref6_plan.py --stage mini --procs $P
+stage mini env PREF6_MINI_K=2 $PY -I pref6_plan.py --stage mini --procs $P   # K=3 deferred to stage mini_k3 (memory, 21/12)
 stage pilot $PY -I pref6_plan.py --stage pilot --procs $P --resume
 stage tune $PY -I pref6_plan.py --stage tune
 [ "$LAST" = "tune" ] && { log "stop after tune (requested)"; exit 0; }
@@ -30,4 +30,5 @@ stage analyse_main $PY -I pref6_plan.py --stage analyse --of main
 [ "$LAST" = "main" ] && { log "stop after main (requested)"; exit 0; }
 stage variants $PY -I pref6_plan.py --stage variants --procs $P --resume $LEAN
 stage analyse_variants $PY -I pref6_plan.py --stage analyse --of variants
+stage mini_k3 env PREF6_MINI_K=3 $PY -I pref6_plan.py --stage mini --procs 1   # deferred exact-DP K=3 cells, 1 proc (3-3.6 GB each)
 log "PREF6 DONE"

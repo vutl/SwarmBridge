@@ -206,6 +206,11 @@ def run_mini(procs):
             r = json.loads(line)
             done.add((r["regime"], r["h"], r["K"], r["kind"], r["kp"], r["dB"], r["budget"]))
     cells = [c for c in cells if c not in done]
+    # PREF6_MINI_K (e.g. "2") restricts the exact-DP mini cells to those K. 21/12: K = 3 cells need 3-3.6 GB each and
+    # up to >1 h, which starved the A5 jobs in the 12 GB WSL; they are deferred and run later with PREF6_MINI_K=3.
+    ks = os.environ.get("PREF6_MINI_K")
+    if ks:
+        cells = [c for c in cells if c[2] in {int(k) for k in ks.split(",")}]
     with Pool(procs) as pool, open(out, "a") as fo:
         for r in pool.imap_unordered(_mini_cell, cells):
             fo.write(json.dumps(r) + "\n")
