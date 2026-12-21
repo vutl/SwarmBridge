@@ -192,6 +192,35 @@ def _mini_cell(c):
                 OPT_KL=PM.Solver(m, info="KL").opt(), wall_s=time.time() - t0, **r)
 
 
+def _read_done(out, key):
+    """Finished keys of a jsonl checkpoint. A line cut by a kill (no trailing newline / bad JSON) is truncated away
+    first, so the next append starts on a clean line (21/12 runtime-reliability review)."""
+    done = set()
+    if not os.path.exists(out):
+        return done
+    raw = open(out, "rb").read()
+    if raw and not raw.endswith(b"\n"):
+        cut = raw.rfind(b"\n") + 1
+        print(f"truncating partial last line of {out} ({len(raw) - cut} bytes)", flush=True)
+        with open(out, "r+b") as f:
+            f.truncate(cut)
+        raw = raw[:cut]
+    for line in raw.decode().splitlines():
+        if line.strip():
+            done.add(key(json.loads(line)))
+    return done
+
+
+def _check_complete(out, key, want, what):
+    """Exit 3 (stage not flagged done by pref6_plan.sh) unless every expected key is in the checkpoint."""
+    have = _read_done(out, key)
+    miss = [w for w in want if w not in have]
+    print(f"{what}: {len(want) - len(miss)}/{len(want)} expected lines present", flush=True)
+    if miss:
+        print(f"INCOMPLETE {what}: {len(miss)} missing, e.g. {miss[:3]}", flush=True)
+        sys.exit(3)
+
+
 def run_mini(procs):
     """Exact PRef-mini values (T = 10) for never / periodic / ut / evsi / OPT with probes, per kind and kappa.
     (d_B only matters for link kinds; the ut rule here has no cooldown: the mini value function is Markov in the
@@ -200,17 +229,16 @@ def run_mini(procs):
     cells = [(regime, h, K, kind, kp, dB, budget) for regime in ("GE", "IID") for h in (0.05, 0.1, 0.2) for K in (2, 3)
              for kind in "LKJ" for kp in (0.0, 1 / 16, 1 / 4, 1 / 2) for dB in ((0.0,) if kind == "K" else (0.0, 0.5))
              for budget in ("dither", "strict", "credit") if not (kp == 0.0 and budget != "strict")]
-    done = set()
-    if os.path.exists(out):
-        for line in open(out):
-            r = json.loads(line)
-            done.add((r["regime"], r["h"], r["K"], r["kind"], r["kp"], r["dB"], r["budget"]))
+    mkey = lambda r: (r["regime"], r["h"], r["K"], r["kind"], r["kp"], r["dB"], r["budget"])  # noqa: E731
+    done = _read_done(out, mkey)
+    allc = list(cells)
     cells = [c for c in cells if c not in done]
     # PREF6_MINI_K (e.g. "2") restricts the exact-DP mini cells to those K. 21/12: K = 3 cells need 3-3.6 GB each and
     # up to >1 h, which starved the A5 jobs in the 12 GB WSL; they are deferred and run later with PREF6_MINI_K=3.
     ks = os.environ.get("PREF6_MINI_K")
     if ks:
         cells = [c for c in cells if c[2] in {int(k) for k in ks.split(",")}]
+        allc = [c for c in allc if c[2] in {int(k) for k in ks.split(",")}]
     with Pool(procs) as pool, open(out, "a") as fo:
         for r in pool.imap_unordered(_mini_cell, cells):
             fo.write(json.dumps(r) + "\n")
@@ -218,6 +246,7 @@ def run_mini(procs):
             print(r["regime"], r["h"], r["K"], r["kind"], r["kp"], r["dB"], r["budget"],
                   {k: round(r[k], 4) for k in ("OPT_noprobe", "OPT_probe", "evsi", "OPT_KL")},
                   f"{r['wall_s']:.0f}s", flush=True)
+    _check_complete(out, mkey, allc, f"mini K={ks or 'all'}")
 
 
 def analyse(stage):
@@ -273,11 +302,9 @@ def main():
         return analyse(a.of)
     out = os.path.join(RES, f"plan_{a.stage}.jsonl")
     js = jobs_for(a.stage, a.lean)
-    done = set()
-    if a.resume and os.path.exists(out):
-        for line in open(out):
-            r = json.loads(line)
-            done.add((r["point"], r["arm"], r["block"]))
+    bkey = lambda r: (r["point"], r["arm"], r["block"])  # noqa: E731
+    done = _read_done(out, bkey) if a.resume else set()
+    want = [(D.pkey(j[0]), j[1], j[3]) for j in js]
     js = [j for j in js if (D.pkey(j[0]), j[1], j[3]) not in done]
     cost = {"EVSI": 8, "ROLL": 3}
     js.sort(key=lambda j: -cost.get(j[1].split("_")[0], 1))
@@ -289,6 +316,7 @@ def main():
             print(f"{i + 1}/{len(js)} {r['point']} {r['arm']} b{r['block']} J={r['J']:.4f} "
                   f"probes={r.get('probes', 0):.2f} dec_ms={r['dec_ms']:.2f} {r['wall_s']:.0f}s "
                   f"total {time.time() - t0:.0f}s", flush=True)
+    _check_complete(out, bkey, want, a.stage)
     print("done", flush=True)
 
 

@@ -385,3 +385,17 @@ def test_mini_knowledge_probe_below_free_knowledge(credit):
         m = PM.make_model(0.1, 2, regime, T=6)
         v1 = P6.MiniSolver6(m, dict(PR, kind="K"), 1 / 16, credit=credit).opt()
         assert v1 <= PM.Solver(m, info="K").opt() + 1e-9
+
+
+def test_checkpoint_truncated_line_and_completeness(tmp_path):
+    import pytest
+    import pref6_plan as PP
+    out = tmp_path / "x.jsonl"
+    out.write_bytes(b'{"point": "a", "arm": "C0c", "block": 0}\n{"point": "a", "arm": "C0c", "bl')
+    key = lambda r: (r["point"], r["arm"], r["block"])  # noqa: E731
+    assert PP._read_done(str(out), key) == {("a", "C0c", 0)}
+    assert out.read_bytes().endswith(b"}\n")                       # partial line cut away
+    PP._check_complete(str(out), key, [("a", "C0c", 0)], "t")      # complete -> returns
+    with pytest.raises(SystemExit) as e:
+        PP._check_complete(str(out), key, [("a", "C0c", 0), ("a", "C0c", 1)], "t")
+    assert e.value.code == 3
