@@ -135,3 +135,58 @@ Limitations:
   greedy-objt-L*-Rc0.1-Osn7 and q3u-T*-Rc0.1 from the existing dumps of the same scenes.
 - No gate: every rule is run and reported, positive or negative.
 - Command: `runs/swarmwm/scripts/rxb_closed.sh 4` (waits for the features; offline analysis, training, closed loop).
+
+## Identity mapping and telemetry (21/12, review item 4; runs/swarmwm/rxb/uav_id_check.json)
+
+**Question.** The geometry factor assumes that harness agent j (detections `det_train/*/agentft{j}`) is the UAV
+whose pose is `CAMERA_BOTTOM_id_j` in the v1.0 metadata. Section 4 supported this only indirectly (AUC 0.70 for
+near_own). It is now checked directly on all row-1 train scenes in the detection cache (score >= 0.3). The script
+is `w0/uav_id_check.py`; it reads metadata and detector outputs only and writes aggregates.
+
+**Geometry of the fleet.** The five bottom cameras fly as a plus-shaped formation at 61-66 m altitude:
+- id_0 is at the centre and id_1-id_4 are about 20 m from it;
+- the formation moves about 5 m per frame (median 4.95 m, max 5.45 m per 0.5 s);
+- each agent's detections cover an area about 160 m x 140 m.
+
+Footprints are therefore much larger than the UAV spacing, and the agents' detection sets overlap almost
+completely.
+
+**Naive test: nearest UAV (uninformative).** Each detection of agent j is assigned to the nearest UAV. The diagonal
+fraction is 0.21, about chance (0.20). Every agent's row has the same shape, because the column reflects where the
+objects are, not who saw them. The test also fails on detections unique to one agent (no detection of another
+agent within 2 m): diagonal 0.18. These detections are mostly isolated false positives.
+
+**Edge test (informative).** A detection that at least 3 of the other 4 agents see, but agent j misses
+(match radius 2 m, each cluster counted once), should lie on the side of the formation away from UAV j. It is
+assigned to the farthest UAV:
+
+| missed only by agent j | farthest = id_0 | id_1 | id_2 | id_3 | id_4 | row diagonal |
+|---|---|---|---|---|---|---|
+| agent 0 | 0 | 170 | 300 | 252 | 312 | n/a (centre UAV is never farthest) |
+| agent 1 | 0 | **2521** | 827 | 1207 | 512 | 0.50 |
+| agent 2 | 0 | 673 | **4584** | 587 | 2107 | 0.58 |
+| agent 3 | 0 | 822 | 486 | **4558** | 1621 | 0.61 |
+| agent 4 | 0 | 349 | 1334 | 1962 | **5844** | 0.62 |
+
+- For agents 1-4 the diagonal is the row maximum. Chance is 0.25, since id_0 is the centre and never the farthest.
+- Most off-diagonal mass falls on the neighbouring side of the plus.
+- Agent 0 rarely is the only agent to miss a detection (1,034 clusters, against 5,067-9,489 for the others). This
+  is consistent with a central UAV whose footprint is covered by everyone; by elimination it maps to id_0.
+
+**Verdict.** The mapping agent j <-> CAMERA_*_id_j holds for j = 1-4 by the edge test and for j = 0 by elimination
+and position. The geometry factor reads the right UAV's pose. Because the formation is tight, geo_dr mostly encodes
+an object's distance from the formation centre and its side of the formation, not a separate per-UAV view.
+
+**Telemetry assumptions (declared).**
+- Which pose is used: the geometry prior uses r's and s's CAMERA_BOTTOM poses at the decision frame f. This assumes
+  zero-latency pose sharing. A one-frame-stale pose would be off by about 5 m, against a footprint of about
+  +-80 m.
+- Rate and cost: one pose per UAV per frame (2 Hz). A 3D position at 0.1 m resolution in a +-3 km local frame,
+  plus UAV id and a frame stamp, is about 64 bits, i.e. about 0.13 kbit/s per broadcasting UAV. Without delta
+  coding, a receiver hearing four others gets about 0.5 kbit/s.
+- Why it is not charged: that is larger than the A5 perception budget (0.03-0.15 kbit/s per receiver), so it is
+  declared as command-and-control / flight-safety telemetry that the swarm shares anyway, and it is not charged to
+  the perception budget. This is an assumption, not a measurement. Charging it, or delta-coding the rigid formation
+  (common velocity plus fixed offsets, a few bits per frame), remains an open cost item.
+- Overhearing (L factor) stays free on the broadcast medium (declared); the feedback digest (FB rules) is charged.
+- Sensitivity checks not run: a stale-pose (f - 1) closed-loop variant, and a charged-telemetry variant.
