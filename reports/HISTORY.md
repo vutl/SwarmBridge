@@ -344,6 +344,29 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**21/12 evening: receiver-belief closed loop, review amendment, channel-regime harness**
+(`phases/2026-12-15_cisdm/receiver-belief.md` s6 + identity section, `workplan-2026-12-21.md` amendment,
+`channel-regimes-design.md`).
+- Closed loop, at 0.12 kbit/s, scene bootstrap 1000:
+  - SAB recovers 0.55 [0.44, 0.66] of the S -> SC gap out of fold (design 0.41) and SLB 0.42 (design 0.32).
+  - **SAB - greedy-objt is -0.0001 [-0.0008, +0.0007]: no AP difference from the strongest baseline.**
+  - SAB - q3u is +0.0013 (CI > 0). The q3uc interval at 0.10 includes 0.
+  - The A5 rules have about 1.1 fewer FP per frame than greedy, but fewer G4 objects.
+  - SC - greedy is +0.0012 (CI > 0).
+  - All gaps are 0.001-0.003 AP.
+- Why the reliable harness hides information-state value: r's packet table is a function of the fleet's send ledger
+  plus at most 2 frames of delay, so S already carries held / in-flight. The remaining gap is r's private observation.
+- UAV identity mapping agent j <-> CAMERA_*_id_j verified (edge test diagonal 0.50-0.62 vs chance 0.25). The UAVs fly
+  as a plus formation about 20 m apart with about 160 m footprints, so geometry mainly encodes position relative to
+  the formation. Pose telemetry is declared uncharged C&C (about 0.13 kbit/s per UAV).
+- 686 = 700 official train minus the 14 mini-set train scenes (town10_row3, decoder fine-tuning). Excluded by
+  membership, not by data quality.
+- Next: harness regimes R0 (control), D4, Li10/30, Lb10/30 (Gilbert-Elliott) and Li30A/Lb30A (ACK delay + loss), with
+  common random numbers and a sender-view table. Arms S, S-ack, SG, SAB, SAB-p, SLB and SC vs greedy / q3u / q3uc
+  (chan.py, chan_sim, chan_closed.sh).
+- pref6: mini moved last (one K=2 cell reached 8.9 GB RSS). Checkpoint truncation and completeness checks are added
+  to every stage.
+
 **21/12: receiver-state belief, offline** (`phases/2026-12-15_cisdm/receiver-belief.md`; code rxbelief.py,
 rxb_analyse.py, rxb_policy.py).
 - A sender-side belief of r's state (factored into held / validity / in-flight / channel / geometry, plus a learned C-hat
