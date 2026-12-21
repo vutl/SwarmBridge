@@ -1,7 +1,8 @@
 #!/bin/bash
 # Channel-regime chain (reports/phases/2026-12-15_cisdm/channel-regimes-design.md). Resumable: every chunk has a flag in
 # $O/flags, its own dump and a completeness check (all arms x all scenes in the dump) before the flag is written.
-# Before every chunk it waits until WSL MemAvailable > 5 GB and fewer than 11 python processes run (re-check every 10 min).
+# Before every chunk it waits until WSL MemAvailable >= 4.5 GB and at most 15 - procs busy python workers (CPU > 30%)
+# run (re-check every 10 min).
 # Order (results arrive regime by regime): for R0, then Li30 Lb30 Li30A Lb30A Li10 Lb10 D4:
 #   log   behaviour arms q3u-T9.21 / rand-P0.3 (-V ack) on the 93 A5 train scenes with CHAN_LOG (C-hat training rows)
 #   chat  per-regime C-hat (chan_chat.py)
@@ -24,10 +25,11 @@ say() { echo "$(date '+%F %T') $*" >> $ST; }
 waitres() {
   local n=0
   while true; do
-    local mem=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)
-    local np=$(pgrep -u uservutl -c python)
-    if [ "$mem" -ge 5 ] && [ "$np" -lt 11 ]; then return 0; fi
-    [ $((n % 6)) -eq 0 ] && say "waiting for resources before $1 (MemAvailable ${mem} GB, python procs $np)"
+    local mem=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+    # busy python workers (lifetime %CPU > 30): idle pool parents / waiting chains do not count (21/12 fix)
+    local np=$(ps -u uservutl -o pcpu=,comm= | awk '$2 ~ /python/ && $1 > 30' | wc -l)
+    if [ "$mem" -ge 4500 ] && [ "$np" -le $((15 - P)) ]; then return 0; fi
+    [ $((n % 6)) -eq 0 ] && say "waiting for resources before $1 (MemAvailable ${mem} MB, busy python workers $np)"
     n=$((n + 1)); sleep 600
   done
 }
