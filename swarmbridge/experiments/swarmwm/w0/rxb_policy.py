@@ -32,6 +32,8 @@ _M, _POSES, _HIST, _MSG = {}, {}, {}, {}
 def belief_cols(rule):
     if rule == "SL":
         return RB.F_L
+    if rule == "SG":                                 # geometry only (21/12 review; trained by `train SG`)
+        return RB.F_GEO
     if rule in ("SAB", "SLB"):
         return RB.F_BELIEF
     if rule in FB_RULES:
@@ -53,7 +55,9 @@ def design(S, Cb, F, rule, chat=None):
 
 
 # ----------------------------------------------------------------------------- training (offline, all 93 scenes)
-def train():
+def train(only=None):
+    """only: rules to (re)train; their models are written and their thresholds merged into the existing
+    thresholds.json; the other rules' models and thresholds are left untouched (used for SG, 21/12)."""
     import a5_analyse as AA
     import rxb_analyse as RA
     from sklearn.ensemble import HistGradientBoostingRegressor
@@ -70,6 +74,7 @@ def train():
     fi = {n: i for i, n in enumerate(RB.FEATS)}
     XA = np.c_[S, F[:, [fi[n] for n in RB.F_BELIEF]]]
     MODELS.mkdir(parents=True, exist_ok=True)
+    rules = list(only) if only else RULES
     # C-hat MLP on all scenes (closed loop) and 2-fold cross-fitted C-hat (training rows of the SLB GBDT)
     state = {}
 
@@ -77,15 +82,17 @@ def train():
         import torch
         state["layers"] = [(mm.weight.detach().numpy().T.copy(), mm.bias.detach().numpy().copy())
                            for mm in net if isinstance(mm, torch.nn.Linear)]
-    AA.mlp_fit_predict(XA, Cb, XA[:1], groups=scene, on_done=hook)
-    chat_model = dict(mu=XA.mean(0), sd=XA.std(0) + 1e-6, ysd=Cb.std(0) + 1e-6, layers=state["layers"])
-    pickle.dump(chat_model, open(MODELS / "chat_mlp.pkl", "wb"))
-    us = np.unique(scene)
-    half = set(np.random.default_rng(0).permutation(us)[:len(us) // 2].tolist())
-    h = np.array([x in half for x in scene])
-    chat = np.zeros_like(Cb)
-    for a_, b_ in ((h, ~h), (~h, h)):
-        chat[b_] = AA.mlp_fit_predict(XA[a_], Cb[a_], XA[b_], groups=scene[a_])
+    chat = None
+    if "SLB" in rules:
+        AA.mlp_fit_predict(XA, Cb, XA[:1], groups=scene, on_done=hook)
+        chat_model = dict(mu=XA.mean(0), sd=XA.std(0) + 1e-6, ysd=Cb.std(0) + 1e-6, layers=state["layers"])
+        pickle.dump(chat_model, open(MODELS / "chat_mlp.pkl", "wb"))
+        us = np.unique(scene)
+        half = set(np.random.default_rng(0).permutation(us)[:len(us) // 2].tolist())
+        h = np.array([x in half for x in scene])
+        chat = np.zeros_like(Cb)
+        for a_, b_ in ((h, ~h), (~h, h)):
+            chat[b_] = AA.mlp_fit_predict(XA[a_], Cb[a_], XA[b_], groups=scene[a_])
     gid = AA.groups_of(dict(scene=scene, arm=arm, M=M))
     bits = M[:, 4].astype(float)
     mb = float(bits.mean())
@@ -94,7 +101,7 @@ def train():
         z = np.load(p)
         dur[int(z["scene"])] = float(z["dur"])
     thr = {"_mean_bits": mb}
-    for rule in RULES:
+    for rule in rules:
         Xs = design(S, Cb, F, rule, chat)
         g = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, random_state=0).fit(Xs, U)
         pickle.dump(dict(rule=rule, model=g), open(MODELS / f"{rule}.pkl", "wb"))
@@ -187,7 +194,7 @@ def action(scene, fc, table, inflight, sent_log, r, f, rule, thr, rx, seed):
     nS = len(AD.FEAT_S)
     S, Cb = X[:, :nS], X[:, [AD.FEATS.index(c) for c in FEAT_C]]
     F = np.full((len(cands), len(RB.FEATS)), -1.0)
-    if rule in ("SL", "SAB", "SLB"):
+    if rule in ("SL", "SAB", "SLB", "SG"):
         poses = _poses(scene.name)
         for i, m in enumerate(cands):
             pkt = m[0]
@@ -220,4 +227,4 @@ def action(scene, fc, table, inflight, sent_log, r, f, rule, thr, rx, seed):
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "train":
-    train()
+    train(sys.argv[2].split(",") if len(sys.argv) > 2 else None)

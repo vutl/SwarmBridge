@@ -27,7 +27,7 @@ from plan2_analyse import family, interp  # noqa: E402
 RATES = (0.05, 0.08, 0.10, 0.12, 0.15)
 METRICS = ("AP", "F1", "G3_at_p", "G4_at_p", "precision", "recall", "FP_per_frame", "TP_per_frame", "loc_err")
 X = "a5-rxb_"
-FAM = {k: f"{X}{k}-Rc0.1" for k in ("S", "SL", "SAB", "SLB", "SC")}
+FAM = {k: f"{X}{k}-Rc0.1" for k in ("S", "SL", "SAB", "SLB", "SC", "SG")}
 FAM.update(greedy="greedy-objt-Rc0.1-Osn7", q3u="q3u-Rc0.1", q3uc="q3uc-Rc0.1")
 PER = None
 P_TARGET = None
@@ -79,6 +79,8 @@ def main():
     fams = collections.defaultdict(list)
     for k in arms:
         fams[family(k)].append(k)
+    for f_ in [f_ for f_ in FAM if FAM[f_] not in fams]:     # e.g. SG before its closed-loop run exists
+        FAM.pop(f_)
 
     def curve(fk, bi):          # interpolated metric vector of family fk at every rate, estimate (bi < 0) or boot
         al = fams[FAM[fk]]
@@ -93,9 +95,10 @@ def main():
                levels={}, contrasts={}, recovery={}, check={})
     for f in FAM:
         out["levels"][f] = {f"{r:.2f}": {m: float(est[f][i, j]) for j, m in enumerate(METRICS)} for i, r in enumerate(RATES)}
-    pairs = [(x, "S") for x in ("SL", "SAB", "SLB", "SC")]
-    pairs += [(x, b) for x in ("S", "SL", "SAB", "SLB", "SC") for b in ("greedy", "q3u", "q3uc")]
-    pairs += [("SC", "SAB"), ("SC", "SLB"), ("SAB", "SLB")]
+    pairs = [(x, "S") for x in ("SL", "SAB", "SLB", "SC", "SG")]
+    pairs += [(x, b) for x in ("S", "SL", "SAB", "SLB", "SC", "SG") for b in ("greedy", "q3u", "q3uc")]
+    pairs += [("SC", "SAB"), ("SC", "SLB"), ("SAB", "SLB"), ("SAB", "SG"), ("SC", "SG"), ("SLB", "SG")]
+    pairs = [(x, b) for x, b in pairs if x in FAM and b in FAM]
     for x, b in pairs:
         for i, r in enumerate(RATES):
             e = est[x][i] - est[b][i]
@@ -103,7 +106,7 @@ def main():
                 continue
             d = bs[x][:, i] - bs[b][:, i]
             out["contrasts"][f"{x} - {b} @ {r:.2f}"] = {m: [float(e[j])] + q(d[:, j]) for j, m in enumerate(METRICS)}
-    for x in ("SL", "SAB", "SLB"):
+    for x in [x for x in ("SL", "SAB", "SLB", "SG") if x in FAM]:
         for i, r in enumerate(RATES):
             num, den = est[x][i, 0] - est["S"][i, 0], est["SC"][i, 0] - est["S"][i, 0]
             if np.isnan(num) or np.isnan(den):

@@ -16,11 +16,17 @@ for p in sys.argv[1:]:
     b = json.load(open(p))['arms']
     a += [k for k in b if (k.startswith(('q3u-', 'q3uc-')) and k.endswith('-Rc0.1')) or (k.startswith('greedy-objt-L') and k.endswith('-Rc0.1-Osn7'))]
 print(' '.join(dict.fromkeys(a)))" $BJ)
+SG=""   # geometry-only rule SG (21/12 review, rxb_sg.sh): included when its closed-loop run exists
+if [ -f $O/closed_sg_$TAG.json ] && [ -f $W/rxb/closed_sg_$TAG.pkl.gz ]; then
+  LOAD=$LOAD,$W/rxb/closed_sg_$TAG.pkl.gz
+  A="$A $($PY -I -c "import json; print(' '.join(json.load(open('$O/closed_sg_$TAG.json'))['arms']))")"; SG=SG
+fi
 G=greedy-objt-Rc0.1-Osn7; Q=q3u-Rc0.1; X=a5-rxb
 export PLAN_MATCHED="$X-SAB-Rc0.1:$X-S-Rc0.1,$X-SLB-Rc0.1:$X-S-Rc0.1,$X-SL-Rc0.1:$X-S-Rc0.1,$X-SC-Rc0.1:$X-S-Rc0.1"
 for fb in 1c 2c 4c 1f 2f 4f; do PLAN_MATCHED="$PLAN_MATCHED,$X-SFB$fb-Rc0.1:$X-S-Rc0.1"; done
 for a in S SL SAB SLB SC; do PLAN_MATCHED="$PLAN_MATCHED,$X-$a-Rc0.1:$G,$X-$a-Rc0.1:$Q"; done
 PLAN_MATCHED="$PLAN_MATCHED,$X-SC-Rc0.1:$X-SAB-Rc0.1,$X-SC-Rc0.1:$X-SLB-Rc0.1"
+[ -n "$SG" ] && PLAN_MATCHED="$PLAN_MATCHED,$X-SG-Rc0.1:$X-S-Rc0.1,$X-SAB-Rc0.1:$X-SG-Rc0.1,$X-SC-Rc0.1:$X-SG-Rc0.1,$X-SG-Rc0.1:$G,$X-SG-Rc0.1:$Q"
 export PLAN_MATCHED=$(echo $PLAN_MATCHED | sed 's/a5-rxb-/a5-rxb_/g')
 export PLAN_LOAD=$LOAD PLAN_RATES=0.05,0.08,0.10,0.12,0.15 PLAN_NBOOT=1000 OMP_NUM_THREADS=1 COV2_SCENE_STRIDE=12
 export PLAN_VALID=$R/runs/swarmwm/planning3/validity.json
