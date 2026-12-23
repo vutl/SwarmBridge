@@ -365,7 +365,7 @@ def evaluate(groups, nboot=1000, nboot_auc=200, seed=0):
         res[lab_] = {k: [float(v), float(np.nanquantile(bs[k], .025)), float(np.nanquantile(bs[k], .975))] for k, v in est.items()}
         sid = np.array([smap[s] for s in scene])
         a0 = auc_pair(score, U, gid, sid)
-        ab = [auc_pair(score, U, gid, sid, Wb[b]) for b in range(nboot_auc)]
+        ab = [auc_pair(score, U, gid, sid, Wb[b]) for b in range(min(nboot_auc, nboot))]
         for k, v in a0.items():
             vals = [x[k] for x in ab if k in x]
             res[lab_][k] = [v, float(np.quantile(vals, .025)), float(np.quantile(vals, .975))]
@@ -436,7 +436,7 @@ def evaluate_pair_multi(held_names, rcv_names, nboot, te_scenes=None):
         # assemble() reads one threshold per file: store rows with per-row thresholds by shifting the score instead
         np.savez(PRED / f"_tmp_{tag}_{nm}.npz", idx=i_, score=s_ - t_, thr=0.0)
     try:
-        r = evaluate({"held": [f"_tmp_{tag}_held"], "rcv": [f"_tmp_{tag}_rcv"]}, nboot, nboot_auc=100)
+        r = evaluate({"rcv": [f"_tmp_{tag}_rcv"], "held": [f"_tmp_{tag}_held"]}, nboot, nboot_auc=100)  # -> "held - rcv"
     finally:
         for nm in ("held", "rcv"):
             os.remove(PRED / f"_tmp_{tag}_{nm}.npz")
@@ -529,6 +529,7 @@ def closed_report(out_json, tb_json, dumps, rename_json, nboot=1000, keep=None):
             if g.split("-")[1] == rule and g != f and (g.startswith("s140") or (pre == "s686" and g.startswith("s500"))):
                 pairs.append((f, g))
         pairs += [(f, b) for b in base]
+    pairs += [(f, b) for f in fams if f.startswith("r2-gbdt_SC") for b in fams if b.startswith(("greedy-objt", "q3u-"))]
     for fa, fb in pairs:
         for i, r in enumerate(rates):
             e = est[fa][i] - est[fb][i]
