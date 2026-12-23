@@ -486,6 +486,10 @@ def main():
         names = names[:a.max_scenes]
     D = [C.load_dets(a.det_root, j, 0.3, tok2sf) for j in range(5)]
     jobs = [(n, tb[n], [D[j][n] for j in range(5)], gt[n], bad[n], arms, a.model, norm, si) for si, n in enumerate(names)]
+    if os.environ.get("COV2_SCENE_KEEP"):               # run only these scenes, keeping their seed si = position in names
+        keep_ = set(os.environ["COV2_SCENE_KEEP"].split(","))
+        jobs = [j for j in jobs if j[0] in keep_]
+        names = [n for n in names if n in keep_]
     del D
     t0 = time.time()
     per = {}

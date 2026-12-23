@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 MODELS = Path(os.environ.get("A5_MODELS", "/home/uservutl/work/swarmwm/a5/models"))
 RATES = (0.03, 0.06, 0.09, 0.12, 0.15)
 LEARNED = {"mlp_S": ("mlp", "S"), "mlp_SC": ("mlp", "S+C"), "gbdt_SC": ("gbdt", "S+C")}
+RULES_EXTRA = {"gbdt_S": ("gbdt", "S")}      # loadable rule (scaling retrain 23/12); not in LEARNED, so train_final /
+                                             # thresholds of the December rounds are unchanged
 CLASSICAL = ("r_only", "age_only", "cov_only", "analytic_lifetime")
 _CACHE = {}
 
@@ -32,7 +34,7 @@ def cols_of(feats, fs):
 class Rule:
     def __init__(self, name):
         self.name = name
-        if name in LEARNED:
+        if name in LEARNED or name in RULES_EXTRA:
             self.m = pickle.load(open(MODELS / f"{name}.pkl", "rb"))
 
     def score(self, X, feats):
