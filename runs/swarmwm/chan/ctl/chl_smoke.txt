@@ -1,0 +1,9 @@
+chan_labels smoke (chl_smoke.sh Lb30 q3u, scene_0056, 1 proc, 23/12):
+exit 0 wall 618 s
+chl_Lb30_q3u_scene_0056.pkl.gz rows 611 X (611, 30) F (611, 17) C (611, 15) nan X 0.0 nan F 0.0
+ dU mean -1.8167 sd 3.8442 frac>0 0.116 frac<0 0.417 | exec -2.8876 short -1.8342 rand -1.4474 | bits 96
+ decisions 95 per r [120, 121, 125, 120, 125]
+CHL SMOKE DONE
+R0 labels of the same scene/source (pair5_full q3u-T9.21, a5_analyse.labels_file):
+R0 rows 608 decisions 95 per r [120, 118, 124, 120, 126]
+dU mean -2.3109 sd 4.2361 frac>0 0.171 frac<0 0.543 exec -4.2326 short -2.3395 rand -1.7105 bits 96
