@@ -344,6 +344,22 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**22-23/12: labels 686 done, new rows, SG, first channel regimes, reviewer follow-up on 312cbe14**
+(`uav3d-full-pipeline.md` s5-6, `receiver-belief.md` s6, `channel-regimes-results.md`, workplan amendment 23/12).
+- Information access corrected: greedy-objt, q3u and q3uc fuse r's own observations (`fc.own`), so they are
+  centralised baselines, not sender-local. The A5 belief rules use sender features, the ACK ledger and belief
+  features only. Candidate selection is fleet-wide.
+- The optimistic view is assumed delivery (synthetic ACK). SG already uses the ACK view in the lossy regimes.
+- Frozen row-1 S+C scorers on 96 new-row train scenes: +0.0007..+0.0014 over greedy (row 1: +0.0017 at 0.10);
+  town07 n.s.
+- G4: slope CI includes 0 under detector-quality controls and town fixed effects; detector recall slope > 0.
+  Spearman 0.85 is not a G4 effect.
+- SG (geometry only) recovers 0.47 out of fold vs SAB 0.55; SAB - SG is +0.0002.
+- Li30 / Lb30: the gap does not grow; SAB - SG +0.0002; SABp = SAB; S-ack = S; SLBr < SAB. Caveat: the frozen
+  scorer may ignore ledger features, so lossy PAIR labels follow.
+- pref6 main and chan raised to 6 procs. Running forks: scaling retrain, controls (sender-local baselines, pose
+  sensitivity, TOST, lossy labels), predictive receiver model design.
+
 **21/12 evening: receiver-belief closed loop, review amendment, channel-regime harness**
 (`phases/2026-12-15_cisdm/receiver-belief.md` s6 + identity section, `workplan-2026-12-21.md` amendment,
 `channel-regimes-design.md`).
