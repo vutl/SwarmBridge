@@ -143,3 +143,26 @@ The closest risk is the Where2comm family plus Roth-style joint-belief communica
 - Runs: `runs/swarmwm/scripts/prm_feats.sh` at <= 2 processes with a resource gate (busy python workers
   <= 15 - procs, MemAvailable >= 4.5 GB), resumable per scene (existing npz skipped), status log and completeness
   check (93 npz).
+
+## 8. Status 23/12 (implementation; no results yet)
+
+Code: prm_data.py, prm_analyse.py, prm_policy.py (rules PRM / PRMg / ABPRM; dispatched by the `prm_` branch of
+chan_sim.run, arms `a5-prm_<rule>-T<thr>-Rc0.1-CH<reg>-Vack`), test_prm.py (5 passed), prm_feats.sh, prm_closed.sh.
+
+Deviations from s4-s5, declared before any result:
+- Closed loop under Li30 / Lb30 uses the models trained on R0 rows; the p_arr input is fed with the training regime
+  (R0), so the PRM rules are regime-blind there (a regime-specific p_arr would be outside the training distribution).
+  Regime-specific stage A (phase 2, prm_data with PRM_CH=Li30 / Lb30) is not queued yet.
+- Stage-A targets used in the arms: obs, cov, gain (own and held stay in the S+Z diagnostic only).
+- S+Z / S+C+Z use the TRUE future targets (privileged ceiling, not a deployable arm).
+
+Smoke checks only (NOT evidence; 7 of 93 scenes, 16,842 rows, OOF over the 4 offset folds):
+- the full analysis pipeline runs end to end (24.5 min at 1 thread, 1.0 GB);
+- stage-A AUC above the geometry-only logistic on all horizons (for example obs@0 0.867 vs 0.817, cov@0 0.863 vs 0.771,
+  gain@1 0.753 vs 0.664), but stage-A Brier worse than geometry-only at k >= 2-3 for several targets: with 7 scenes the
+  classifier is not calibrated; recheck on 93 scenes;
+- closed loop: 3 PRM arms on one design scene (smoke models trained on one scene), about 100 s per arm and scene,
+  0.85 GB.
+
+Queued (prm_closed.sh, hidden, P = 3): wait for feats_R0.done, then analyse, then train, then the R0 / Li30 / Lb30
+closed loop (design 12 scenes + oof 35 scenes, 15 arms each), then chan_report.
