@@ -235,7 +235,7 @@ Reading:
 1. In the closed loop the analytical belief recovers about half of the S -> SC gap (0.55 OOF, 0.41 design), less
    than offline (0.63-0.75). The learned belief recovers less (0.42 / 0.32). SAB - SLB is +0.0004 on OOF with an
    interval touching 0.
-2. **Against the strongest non-privileged baseline, greedy-objt, neither belief arm differs in AP.** The interval of
+2. **Against the strongest centralised baseline, greedy-objt, no AP difference is detected for either belief arm** (greedy-objt, q3u and q3uc fuse r's own observations, which the A5 rules never see; corrected 23/12, workplan amendment; a CI containing 0 is not equivalence, TOST is a declared sensitivity) The interval of
    SAB - greedy is [-0.0008, +0.0007] at 0.12 and [-0.0004, +0.0012] at 0.10. The +0.0003 quoted from the
    preliminary pooled reading at 0.10 is inside this interval and is not a gain. Against q3u, SAB is +0.0013
    (CI > 0). Against q3uc at 0.10 the OOF interval includes 0.
