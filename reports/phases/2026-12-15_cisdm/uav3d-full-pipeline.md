@@ -157,7 +157,7 @@ waits until the design is locked, or until a detector is retrained without the h
 Towns are not held out by any row-level split: all 4 towns appear in row 1. Town-level hold-out needs retraining
 OBJ-T, validity and A5 on 3 towns (ladder step 3).
 
-## 5. Frozen row-1 A5 on the new train rows (running when the detector finishes)
+## 5. Frozen row-1 A5 on the new train rows (done 23/12)
 
 Script: `runs/swarmwm/scripts/a5_gen_newrows.sh 6`. It starts automatically after `audit.done`.
 
@@ -181,7 +181,28 @@ a5_gen*.sh.
 
 Outputs: `runs/swarmwm/a5/gen_newrows_r{1,2}.json`, `gen_matched_newrows_r{1,2}.json`, `newrows_analysis.json`.
 
-PENDING.
+**Results (done 23/12 00:28; scene bootstrap 200, 96 scenes).** All A5 arms here are S+C scorers. They read the
+receiver's true context (privileged C), so this tests the transfer of the frozen row-1 utility scorer, not of a
+sender-local rule. The baselines greedy-objt and q3u are centralised and fuse r's own observations (workplan
+amendment 23/12).
+
+| contrast (AP) | 0.05 kbit/s | 0.10 kbit/s | 0.15 kbit/s |
+|---|---|---|---|
+| r1 gbdt S+C - greedy-objt | +0.0012 [+0.0008, +0.0014] | +0.0009 [+0.0005, +0.0012] | +0.0006 [+0.0003, +0.0010] |
+| r2 gbdt S+C - greedy-objt | +0.0013 [+0.0009, +0.0016] | +0.0011 [+0.0007, +0.0014] | +0.0007 [+0.0003, +0.0012] |
+| r2 mlp S+C - greedy-objt | +0.0014 [+0.0010, +0.0017] | +0.0012 [+0.0007, +0.0016] | +0.0008 [+0.0004, +0.0013] |
+| r1 gbdt S+C - q3u | +0.0013 [+0.0010, +0.0016] | +0.0019 [+0.0015, +0.0022] | +0.0022 [+0.0017, +0.0026] |
+| r2 gbdt - r1 gbdt (S+C) | +0.0001 [-0.0001, +0.0003] | +0.0002 [-0.0000, +0.0004] | +0.0001 [-0.0001, +0.0003] |
+| greedy-objt - own view | +0.0006 | +0.0012 | +0.0016 |
+
+- The frozen row-1 scorer keeps a positive margin over greedy on rows 2-5 at every rate. The margin is smaller than
+  on the row-1 OOF scenes (gbdt S+C - greedy +0.0017 at 0.10 on row 1, +0.0009 here).
+- By town at 0.10 (r2 gbdt S+C - greedy): town03 +0.0009 [+0.0005, +0.0014], town06 +0.0007 [+0.0003, +0.0010],
+  town07 +0.0002 [-0.0005, +0.0009]. town10 has no value at 0.10 (a family's rate range does not cover it).
+- Own-view AP differs strongly by town (town06 0.12, town03 0.21, town07 0.32, town10 0.38), as in the GT shift
+  (section 3).
+- The new-row train scenes are in-sample for the detector (section 4), so this is not a full-pipeline held-out test.
+  That test needs the new val rows after the design is locked.
 
 ## 6. G4 dependence (cluster-aware), planned analysis
 
@@ -201,4 +222,18 @@ Inference:
 The row-1 Spearman of 0.85 is an association. With 4 towns, the town-row cells are not independent environments, so
 the within-town slopes are the main evidence.
 
-PENDING.
+**Results (23/12).** Slope per SD of the per-scene gain over own view, town fixed effects, wild cluster bootstrap
+over 16 town-row cells:
+
+| gain | G4 share | detector recall / UAV | near FP | far FP | within-town Spearman (G4) |
+|---|---|---|---|---|---|
+| greedy L0 | +0.0005 [-0.0010, +0.0021] | +0.0011 [+0.0004, +0.0019] | -0.0005 [-0.0022, +0.0011] | +0.0008 [-0.0018, +0.0035] | 0.34-0.66 |
+| r1 gbdt S+C (mid threshold) | +0.0001 [-0.0015, +0.0017] | +0.0010 [+0.0001, +0.0018] | +0.0006 [-0.0014, +0.0028] | +0.0014 [-0.0011, +0.0039] | 0.39-0.60 |
+| r2 gbdt S+C (mid threshold) | +0.0009 [-0.0005, +0.0023] | +0.0008 [+0.0002, +0.0015] | +0.0014 [-0.0010, +0.0038] | +0.0001 [-0.0018, +0.0021] | 0.38-0.53 |
+
+- Unadjusted, the gain correlates with G4 share (Spearman 0.44-0.49 over 96 scenes; within town 0.34-0.66).
+- With detector-quality controls and town fixed effects, the G4 slope interval includes 0 for every arm. The
+  detector recall per UAV keeps a positive slope (CIs exclude 0). The pooled town-cluster bootstrap with 4 clusters
+  gives the same picture (G4 slope intervals include 0) but is reported only for completeness.
+- The row-1 Spearman of 0.85 is therefore not supported as a G4 effect once detector quality and town are
+  controlled. The gain tracks how much each UAV detects, and G4 share is correlated with that.
