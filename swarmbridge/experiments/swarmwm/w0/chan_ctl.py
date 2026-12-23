@@ -17,9 +17,12 @@ Pose views (geometry features of SG / SAB / SLB / SABp / SLBr / SCG), token PO<m
   POv<k>  predicted: latency k frames, constant-velocity extrapolation over time from the last two received poses
   POw<k>  sparse + predicted: updated every k frames, constant-velocity extrapolation from the last two updates
 A missing pose (None in uav_xyz.json) falls back to the exact pose of frame f.
-Telemetry cost (declared): 64 bit per pose; the scheduler of receiver r needs the poses of r and its 4 senders, i.e.
-5 poses per update -> 320 bit per frame at full rate (POs/POv/exact), 320 / k for POh<k> / POw<k>. Recorded per arm as
-pose_bits (dump key) and only added to the rate axis in the charged reading (stat_sens.py --charge_pose).
+Telemetry cost (declared; corrected 23/12 before any pose-grid run): 64 bit per pose. Broadcast model (default): each
+UAV broadcasts its pose once per update and every scheduler hears it, so the 5 broadcasts per frame are shared by the
+5 receivers -> 64 bit per receiver-frame at full rate (0.128 kbit/s per UAV at ~2 Hz), 64 / k for POh<k> / POw<k>.
+Unicast upper bound (unicast=True; stat_sens.py --pose_unicast): the scheduler of r receives the poses of r and its 4
+senders separately -> 5 x 64 = 320 bit per receiver-frame. Recorded per arm as pose_bits (dump key, broadcast model)
+and only added to the rate axis in the charged reading (stat_sens.py --charge_pose).
 Coordination overhead (declared message models, reported separately, never added silently): per decision the arm
 records the number of fleet-wide candidates and the size of r's own set (dump key coord); stat_sens.py turns them into
 kbit/s: M1 one bid per sender (id 16 + score 16 bit) = 4 x 32 bit; M2 every candidate summary (32 bit each);
@@ -61,9 +64,9 @@ def pose_view(poses, T, f, i, mode):
     return list(pa)
 
 
-def pose_bits_per_frame(mode):
+def pose_bits_per_frame(mode, unicast=False):
     k = int(mode[1:]) if mode and mode[0] in ("h", "w") else 1
-    return N_POSES * POSE_BITS / k
+    return (N_POSES if unicast else 1) * POSE_BITS / k
 
 
 def sender_targets(fc, scene, receiver):

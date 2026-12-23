@@ -186,6 +186,12 @@ reduction for cost). Regimes R0 then Lb30. Models unchanged. Telemetry cost: 64 
 the scheduler of r, i.e. 320 bit per frame at full rate and 80 bit per frame for the 4-frame variants. It is added to
 the rate axis only in the charged reading (stat_sens.py --charge_pose; exact-pose arms are charged 320 bit per frame).
 
+*Correction (23/12, after the first charged statistics run, before any pose-grid run).* The 320 bit per frame
+model counts every pose once per scheduler (unicast). Each UAV broadcasts its pose and all schedulers hear it, so
+the main charged reading now uses a broadcast model: 64 bit per receiver-frame (0.128 kbit/s per UAV at ~2 Hz, the
+figure in the review), and 16 bit for the 4-frame variants. The unicast model (x5) is kept as an upper-bound reading
+(stat_sens.py --pose_unicast; the first rxb design run is stored as rxb_design_charged_unicast).
+
 **8.3 Statistics sensitivity (post hoc).** The preregistered fixed-rate analysis stays primary. stat_sens.py adds:
 - rate coordinates recomputed inside each bootstrap replicate;
 - TOST at margins 0.0005 / 0.001 / 0.002 AP (90% percentile interval inside +-m), chosen after seeing results, so

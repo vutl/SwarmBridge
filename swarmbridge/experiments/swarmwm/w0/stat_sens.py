@@ -8,7 +8,8 @@ coordinates fixed at the full-sample rates) is kept as the primary reading; this
   - recovery ratios with the absolute numerator and denominator gaps and a flag when the denominator is unstable
     (95% lower bound <= 0.0005 AP or more than 2.5% of replicates <= 0);
   - optional charged readings: --charge_ack (ACK bits), --charge_pose (dump key pose_bits of pose-view arms, plus
-    320 bit per frame for the exact-pose families named in --exact_pose), and the coordination overhead of arms
+    64 bit per receiver-frame for the exact-pose families named in --exact_pose; broadcast model of chan_ctl, x5 with
+    --pose_unicast), and the coordination overhead of arms
     with the dump key coord (chan_ctl message models M1-M3, reported only).
 Same inputs as chan_report.py; same scene resamples (default_rng(0) over sorted scene names) and metrics.
 usage: python -I stat_sens.py <tag> <out.json> <arms1.json,...> <dumps,...> --p_target P --fam k=family,...
@@ -56,6 +57,7 @@ def main():
     ap.add_argument("--charge_ack", action="store_true")
     ap.add_argument("--charge_pose", action="store_true")
     ap.add_argument("--exact_pose", default="")
+    ap.add_argument("--pose_unicast", action="store_true")
     ap.add_argument("--nboot", type=int, default=1000)
     ap.add_argument("--procs", type=int, default=2)
     a = ap.parse_args()
@@ -84,9 +86,9 @@ def main():
             e += d["ack_bits"] if "ack_bits" in d else 16 * d["n_pkts"]
         if a.charge_pose:
             if "pose_bits" in d:
-                e += d["pose_bits"]
+                e += d["pose_bits"] * (CC.N_POSES if a.pose_unicast else 1)
             elif family(k) in exact:
-                e += CC.pose_bits_per_frame(None) * d["frames"]
+                e += CC.pose_bits_per_frame(None, a.pose_unicast) * d["frames"]
         return e
     bits = {k: np.array([RR.PER[s][k]["bits"] + extra_bits(RR.PER[s][k], k) for s in order], float) for k in arms}
     rt = {k: np.array([RR.PER[s][k]["rx_time"] for s in order], float) for k in arms}
@@ -113,7 +115,7 @@ def main():
         else [np.nan, np.nan]  # noqa: E731
     out = dict(tag=a.tag, note="post-hoc sensitivity; primary = preregistered fixed-rate analysis", scenes=len(order),
                p_target=a.p_target, rates=RATES, nboot=a.nboot, margins=MARGINS, charge_ack=a.charge_ack,
-               charge_pose=a.charge_pose, exact_pose=sorted(exact), families=FAM,
+               charge_pose=a.charge_pose, pose_unicast=a.pose_unicast, exact_pose=sorted(exact), families=FAM,
                rate=dict((f, [rate[k] for k in fams[FAM[f]]]) for f in FAM), contrasts={}, recovery={}, coord={})
     for pr in [x for x in a.pairs.split(",") if x]:
         x, b = pr.split(":")

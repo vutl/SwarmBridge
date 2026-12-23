@@ -30,9 +30,10 @@ def test_pose_views():
 
 
 def test_pose_bits():
-    assert CC.pose_bits_per_frame(None) == 320
-    assert CC.pose_bits_per_frame("s2") == 320 and CC.pose_bits_per_frame("v1") == 320
-    assert CC.pose_bits_per_frame("h4") == 80 and CC.pose_bits_per_frame("w2") == 160
+    assert CC.pose_bits_per_frame(None) == 64 and CC.pose_bits_per_frame(None, unicast=True) == 320
+    assert CC.pose_bits_per_frame("s2") == 64 and CC.pose_bits_per_frame("v1") == 64
+    assert CC.pose_bits_per_frame("h4") == 16 and CC.pose_bits_per_frame("w2") == 32
+    assert CC.pose_bits_per_frame("h4", unicast=True) == 80
 
 
 def test_parse_tokens_and_existing_arms():
