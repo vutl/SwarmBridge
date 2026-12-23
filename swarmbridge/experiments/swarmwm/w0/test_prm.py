@@ -67,3 +67,16 @@ def test_p_arrive_regimes():
     assert math.isclose(PD.p_arrive(1, "R0"), 2 / 3)
     assert math.isclose(PD.p_arrive(6, "Li30"), 0.7)
     assert math.isclose(PD.p_arrive(0, "D4"), 0.2)
+
+
+def test_prm_arm_parse_and_design():
+    import planning3 as P3
+    import prm_policy as PP
+    cfg = P3.parse("a5-prm_PRM-T0.2265-Rc0.1-CHR0-Vack")
+    assert cfg["mode"] == "a5" and cfg["rule"] == "prm_PRM" and cfg["ch"] == "R0" and cfg["view"] == "ack"
+    assert abs(cfg["thr"] - 0.2265) < 1e-12
+    S, AB, G, Z = np.ones((3, 4)), 2 * np.ones((3, 2)), 3 * np.ones((3, 5)), 4 * np.ones((3, 6))
+    assert PP.design(S, AB, G, Z, "PRM").shape == (3, 10)
+    assert PP.design(S, AB, G, None, "PRMg").shape == (3, 9)
+    assert PP.design(S, AB, G, Z, "ABPRM").shape == (3, 12)
+    assert len(PP.zcols()) == len(PP.TARGETS) * len(PD.K)
