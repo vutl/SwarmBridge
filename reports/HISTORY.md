@@ -357,8 +357,17 @@ force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 - SG (geometry only) recovers 0.47 out of fold vs SAB 0.55; SAB - SG is +0.0002.
 - Li30 / Lb30: the gap does not grow; SAB - SG +0.0002; SABp = SAB; S-ack = S; SLBr < SAB. Caveat: the frozen
   scorer may ignore ledger features, so lossy PAIR labels follow.
-- pref6 main and chan raised to 6 procs. Running forks: scaling retrain, controls (sender-local baselines, pose
-  sensitivity, TOST, lossy labels), predictive receiver model design.
+- pref6 main and chan raised to 6 procs.
+- Scaling retrain (label-scaling.md s8, a5_scale.sh): offline S+C utility/decision 0.226 (140) -> 0.298 (300) ->
+  0.303 (500) -> 0.307 (686-cv), flat after 300 (preliminary; the 140->300 step mixes size with row coverage).
+- Statistics sensitivity (post hoc): re-interpolating rates per replicate changes CIs by <= 0.0003, no sign flips;
+  TOST SAB vs greedy equivalent at 0.002 at every rate and at 0.001 in OOF at 0.12/0.15; SAB vs SG equivalent at
+  all margins. Charged pose: unicast pushes the geometry/belief rules off the rate grid; the broadcast model
+  (0.128 kbit/s per UAV) is the main reading. Coordination overhead on 1 scene: 0.29 kbit/s (one bid per sender)
+  to 10.4 (all candidate summaries).
+- Queued: controls chain (sender-local q3u/greedy -SL0/-SLG, SCG, pose stale/sparse/predicted/charged, lossy-regime
+  PAIR labels Li30/Lb30 + channel-adapted scorers, ~5 days), predictive receiver model (PRM, predictive-receiver-model.md;
+  extraction + offline + closed loop R0/Li30/Lb30, ~1 day of compute; smoke on 7 scenes only).
 
 **21/12 evening: receiver-belief closed loop, review amendment, channel-regime harness**
 (`phases/2026-12-15_cisdm/receiver-belief.md` s6 + identity section, `workplan-2026-12-21.md` amendment,
