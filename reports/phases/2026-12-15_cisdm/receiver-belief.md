@@ -246,8 +246,13 @@ Reading:
    Without it, the A5 rules are at the greedy level. The absolute size of every gap is 0.001-0.003 AP
    (0.1-0.3 AP points).
 5. Localisation error of TPs differs by less than 0.006 m across all arms.
-6. The geometry-only closed-loop arm SG is queued (rxb_sg.sh). Geometry alone vs the full analytical belief in the
-   closed loop is added when it finishes. Offline, geometry alone gave 0.57-0.71 of the gap (s4).
+6. Geometry-only closed-loop arm SG (done 22/12; rxb_sg.sh, models trained like S/SAB):
+   OOF recovery SG 0.47 [0.36, 0.57] vs SAB 0.55; SG - S +0.0013 [+0.0007, +0.0022]; SAB - SG +0.0002
+   [+0.0000, +0.0004]; SLB - SG -0.0002 [-0.0005, +0.0001]; SC - SG +0.0015 [+0.0010, +0.0019];
+   SG - greedy-objt -0.0003 [-0.0010, +0.0005]; SG - q3u +0.0010 [+0.0002, +0.0020].
+   Design (12): SG 0.16 [-0.00, 0.33] vs SAB 0.41; SAB - SG +0.0008 [+0.0002, +0.0016].
+   On the 35 OOF scenes geometry alone gives most of the analytical belief's closed-loop value. The belief factors
+   add +0.0002 on OOF and +0.0008 on the 12 design scenes.
 
 Interpretation: the evidence supports geometry-aware utility estimation, not learned information-state dynamics. The
 reliable harness explains part of this. The receiver's packet table is a deterministic function of the fleet's send
