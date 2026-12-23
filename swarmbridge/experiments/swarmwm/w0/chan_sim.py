@@ -67,6 +67,12 @@ def run(scene, arm, seed, cfg):
     frames = []
     diag = dict(bits=0, actions=[], planner_s=[], evals=0, rhat=[], ch=reg.name, view=view, n_sent=0, n_delivered=0,
                 n_acked=0, ack_bits=0)
+    ownv, posev = cfg.get("ownv"), cfg.get("pose")          # 23/12 controls (chan_ctl.py); None for existing arms
+    if ownv or posev:
+        import chan_ctl as CC
+        import rxb_policy as RP
+        poses = RP._poses(scene.name)
+        diag.update(ownv=ownv, pose=posev, pose_bits=0.0, coord=dict(decisions=0, n_cands=0, n_own=0))
     for r_ in range(5):
         table, pending, sent = {}, [], []
         for f in range(NF):
@@ -76,6 +82,14 @@ def run(scene, arm, seed, cfg):
             if cfg["mode"] != "O" or log_dir:
                 fc = P3.Forecast(scene, f, cfg["h"] if cfg["mode"] in ("roll", "ex", "greedy") else 1,
                                  cfg["kind"] if cfg["mode"] not in ("q3u", "q3uc") else "objt", r_, rx)
+            if (ownv or posev) and cfg["mode"] != "O":
+                diag["coord"]["decisions"] += 1
+                diag["coord"]["n_cands"] += len(fc.cands[0])
+                diag["coord"]["n_own"] += len(fc.own[0])
+                if posev:
+                    diag["pose_bits"] += CC.pose_bits_per_frame(posev)
+                if ownv:
+                    CC.apply_own_view(fc, scene, r_, ownv, CC.pose_view(poses, scene.T, f, r_, posev))
             if log_dir:
                 import chan_policy
                 true_infl = [(s_, pkt) for due, s_, pkt in pending]
@@ -89,7 +103,10 @@ def run(scene, arm, seed, cfg):
                     import chan_policy
                     true_infl = [(s_, pkt) for due, s_, pkt in pending]
                     a = chan_policy.action(scene, fc, vtab, vinfl, vlog, table, true_infl, r_, f, cfg["rule"][4:],
-                                           cfg["thr"], rx, seed, reg)
+                                           cfg["thr"], rx, seed, reg, **({"pose": posev} if posev else {}))
+                elif cfg["mode"] == "a5" and cfg["rule"].startswith("prm_"):   # PRM rules (23/12, prm_policy.py)
+                    import prm_policy
+                    a = prm_policy.action(scene, fc, vtab, vinfl, vlog, r_, f, cfg["rule"][4:], cfg["thr"], seed, reg)
                 elif cfg["mode"] == "a5":
                     import a5policy
                     a = a5policy.action(scene, fc, vtab, vinfl, vlog, r_, f, cfg["rule"], cfg["thr"], rx,

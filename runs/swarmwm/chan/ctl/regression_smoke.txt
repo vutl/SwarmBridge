@@ -1,0 +1,15 @@
+REGRESSION 0 a5-rxb_SAB-T0.65763-Rc0.1-CHLb30-Vack identical
+REGRESSION 0 a5-rxb_S-T0.45632-Rc0.1-CHLb30 identical
+REGRESSION 0 q3u-T9.21-Rc0.1-CHLb30 identical
+a5-rxb_SAB-T0.65763-Rc0.1-CHLb30-Vack            bits    8832 pkts   92 recs 4440 tp 3386 pose_bits None coord None
+a5-rxb_S-T0.45632-Rc0.1-CHLb30                   bits    9120 pkts   95 recs 4424 tp 3377 pose_bits None coord None
+q3u-T9.21-Rc0.1-CHLb30                           bits    6048 pkts   63 recs 4612 tp 3395 pose_bits None coord None
+q3u-T9.21-Rc0.1-CHLb30-SL0                       bits    9120 pkts   95 recs 4513 tp 3397 pose_bits 0.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+q3u-T9.21-Rc0.1-CHLb30-SLG                       bits    9120 pkts   95 recs 4554 tp 3384 pose_bits 0.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+q3uc-T9.21-Rc0.1-CHR0-SLG110                     bits    8736 pkts   91 recs 4616 tp 3409 pose_bits 0.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+a5-rxb_SG-T0.65634-Rc0.1-CHR0-Vack-POs1          bits    8640 pkts   90 recs 4450 tp 3394 pose_bits 32000.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+a5-rxb_SAB-T0.65763-Rc0.1-CHLb30-Vack-POw4       bits    9024 pkts   94 recs 4447 tp 3389 pose_bits 8000.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+a5-rxb_SAB-T0.65763-Rc0.1-CHR0-Vack-POv2         bits    8928 pkts   93 recs 4453 tp 3399 pose_bits 32000.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+greedy-objt-L0.0001-Rc0.1-Osn7-CHR0-SL0          bits    7872 pkts   82 recs 4512 tp 3383 pose_bits 0.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+greedy-objt-L0.0001-Rc0.1-Osn7-CHR0-SLG          bits    7968 pkts   83 recs 4526 tp 3394 pose_bits 0.0 coord {'decisions': 100, 'n_cands': 14196, 'n_own': 4420}
+REGRESSION PASS

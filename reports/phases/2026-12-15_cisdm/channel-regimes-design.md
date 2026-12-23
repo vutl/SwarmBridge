@@ -148,3 +148,91 @@ Smoke (21/12, scene_0000, `chan_smoke.sh`):
   ACKed 0.52-0.60 of sent. SAB and SABp choose differently in 26 of 95 decisions. C-hat rows: 49 columns, no NaN.
   SLBr runs with a stand-in model.
 - Tests: test_chan.py 9 passed.
+
+## 8. Controls and channel-aware utility (23/12; written before any of these runs)
+
+Workplan amendment of 23/12, items 1-4 (reviewer follow-up on 312cbe14). Implemented in chan_ctl.py (views),
+chan_sim.py / chan_policy.py / planning3.parse (new tokens only), stat_sens.py (statistics), chan_labels.py +
+chan_train.py (lossy labels). No existing arm string changes behaviour; this is checked by a regression run of existing
+arms against the chain's dumps (ctl_smoke.sh) and by test_chan_ctl.py.
+
+**8.1 Sender-local baselines.** q3u / q3uc / greedy-objt fuse r's own estimate set (`fc.own`), and the greedy
+planner's targets include it. New tokens, valid only with -CH<id>:
+- `-SL0`: r's own set is not used (empty at every planner step). Planner targets are clustered from the senders'
+  tracks only.
+- `-SLG` / `-SLG110`: r's own set is replaced by an analytical spatial-observation prediction. It is the clustered
+  senders' tracks within 75 m / 110 m (horizontal) of r's broadcast pose at the decision frame. 75 m is the median and
+  110 m the 90th percentile of r's own detections' distance to r's UAV (uav_id_check.json). Validity u = cluster
+  existence. Targets as SL0. The pose is exact and uncharged, as for SG.
+- Arms: q3u-T{0,9.21,25,50,100}, q3uc-T{9.21,25,50,100} x {SL0, SLG, SLG110} x {R0, Li30, Lb30}, optimistic view as
+  the existing q3u. greedy-objt-L{0,3e-5,1e-4,3e-4} x {SL0, SLG} x {R0, Lb30}, last because of its cost.
+- SCG (S + true C + geometry) is an extra privileged diagnostic in R0, Li30 and Lb30. It is trained like SG
+  (rxb_policy train S,SCG into a separate model dir; S is retrained only as a reproduction check).
+- Coordination overhead is reported separately and never added to the rate axis. Per decision the new-token arms
+  record the number of fleet-wide candidates and the size of r's own set. Message models (declared):
+  - M1: one bid per sender (32 bit), i.e. 4 x 32 bit per decision;
+  - M2: every candidate summary (32 bit each);
+  - M3: upload of r's own set to the scheduler (36 bit per estimate). M3 is the cost a centralised baseline needs to
+    use r's private observations.
+
+**8.2 Pose sensitivity.** The geometry features of SG, SAB and SLB are computed with:
+- POs2: stale pose, 2 frames;
+- POh4: updated every 4 frames, held;
+- POv2: 2-frame latency, constant-velocity extrapolation over time;
+- POw4: updated every 4 frames, extrapolated.
+
+POs1 and POh2 are smoke-tested but not run in the main grid (the milder versions of the same mechanisms; declared
+reduction for cost). Regimes R0 then Lb30. Models unchanged. Telemetry cost: 64 bit per pose, 5 poses per update for
+the scheduler of r, i.e. 320 bit per frame at full rate and 80 bit per frame for the 4-frame variants. It is added to
+the rate axis only in the charged reading (stat_sens.py --charge_pose; exact-pose arms are charged 320 bit per frame).
+
+**8.3 Statistics sensitivity (post hoc).** The preregistered fixed-rate analysis stays primary. stat_sens.py adds:
+- rate coordinates recomputed inside each bootstrap replicate;
+- TOST at margins 0.0005 / 0.001 / 0.002 AP (90% percentile interval inside +-m), chosen after seeing results, so
+  not confirmatory;
+- absolute numerator / denominator gaps beside recovery ratios, with an instability flag (denominator 95% lower
+  bound <= 0.0005 AP, or > 2.5% of replicates <= 0);
+- charged readings (ACK, pose).
+
+It is run on rxb design / oof (with SG) and on the channel regimes as their dumps exist.
+
+**8.4 Channel-aware utility.**
+- **Labels.** Lossy-regime PAIR labels for Li30 and Lb30 (Lb30A queued after them). 32 train scenes, stratified 8 per
+  town and 2 per row from rows 2-5 of the 686 pool (rng 2312). Row-1 scenes, including the 47 closed-loop
+  evaluation scenes, are excluded; no val, no test.
+- **Source behaviour.** Simulated inline under the regime channel (common random numbers, scene seed = scene
+  number): q3u-T9.21 (ACK view) and rand-P0.3. These are the behaviour arms of the C-hat logs.
+- **Candidates per decision.** SKIP, the executed action, the planner shortlist on the sender view, and NRAND random
+  candidates, as a5data.
+- **Rollouts.** Each candidate is rolled out to the end of the scene under the same channel realisations, with the
+  logged actions replayed after the decision frame.
+- **Label.** dU = dTP - dFP summed over the remaining frames at the R0 operating score (s_op of the A5 label cache),
+  the same definition as the R0 labels.
+- **Features stored.** FEATS from the sender view (S, view-C, G), the online belief features (F_BELIEF) and true C
+  (diagnostic only).
+- **Scorers** (chan_train.py; HistGradientBoosting, max_iter 300, lr 0.05, as rxb_policy):
+  - `Sx` (S features, lossy labels of the regime);
+  - `SABx` (S + F_BELIEF, lossy labels);
+  - `S0x` (S features, the existing R0 labels of the same 32 scenes; size-matched control for "channel-adapted"
+    versus "more labels").
+  Thresholds are set as rxb_policy: matched send fractions for 0.03-0.15 kbit/s at the label trajectories' mean
+  packet size.
+- **Closed loop.** On the 12 design + 35 OOF scenes under the same regime, ACK view. Contrasts:
+  - Sx - Sack (frozen R0 scorer, same view);
+  - SABx - SAB;
+  - Sx - S0x;
+  - SABx - SG;
+  - all vs greedy / q3u / q3uc;
+  - and vs the sender-local SL0 / SLG baselines.
+- Label realisations are realised (one channel draw per decision, CRN), so the scorers learn the expected utility
+  given the features. SABp is a parameter-aware approximate filter, not a Bayes optimum.
+
+**8.5 Order and resources** (ctl_closed.sh, hidden, resource gate as chan_closed.sh, <= 3 processes):
+1. SCG training;
+2. SCG and the q3u / q3uc sender-local arms in R0 / Li30 / Lb30;
+3. lossy labels and scorers, then Sx / SABx / S0x closed loop;
+4. pose sensitivity R0 then Lb30;
+5. greedy sender-local arms.
+
+Every chunk has a flag, a dump and a completeness check, and is resumable. Reports come from stat_sens.py per regime
+and tag.

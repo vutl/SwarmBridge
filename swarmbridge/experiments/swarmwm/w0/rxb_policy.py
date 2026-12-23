@@ -32,7 +32,7 @@ _M, _POSES, _HIST, _MSG = {}, {}, {}, {}
 def belief_cols(rule):
     if rule == "SL":
         return RB.F_L
-    if rule == "SG":                                 # geometry only (21/12 review; trained by `train SG`)
+    if rule in ("SG", "SCG"):                        # geometry only (21/12 review; trained by `train SG`); SCG = SC + geo
         return RB.F_GEO
     if rule in ("SAB", "SLB"):
         return RB.F_BELIEF
@@ -47,6 +47,8 @@ def design(S, Cb, F, rule, chat=None):
     B = F[:, [fi[n] for n in belief_cols(rule)]] if belief_cols(rule) else np.zeros((len(S), 0))
     if rule == "SC":
         return np.c_[S, Cb]
+    if rule == "SCG":                                # privileged diagnostic SC + geometry (23/12 controls)
+        return np.c_[S, Cb, B]
     if rule == "SLB":
         return np.c_[S, chat]
     if rule == "SAB":

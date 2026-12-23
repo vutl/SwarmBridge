@@ -7,6 +7,10 @@ arms with -CH<id>. The scorers are the reliable-regime rxb GBDTs (RXB_MODELS, ut
   SLB   S + C-hat from the reliable-regime C-hat MLP (rxb chat_mlp.pkl; reference)
   SLBr  S + C-hat from the per-regime C-hat MLP (CHAN_MODELS/chat_mlp_<id>.pkl, chan_chat.py; SLB scorer)
   SC    S + true C (true table and in-flight list; privileged diagnostic)
+  SCG   S + true C + geometry (privileged diagnostic, rxb model SCG.pkl; 23/12 controls)
+  Sx / SABx  S / SAB features with a channel-adapted GBDT trained on lossy-regime PAIR labels of that regime
+        (CHAN_MODELS/x_<rule>_<regime>.pkl, chan_train.py; channel-regimes-design.md s8)
+Optional pose view (chan_ctl.py, token -PO<m><k>) for the geometry features; default exact pose (unchanged).
 Under a legacy regime (R0) the belief rows come from rxbelief.known_packets, so S/SAB/SLB/SC reproduce rxb_policy.
 log_rows(): training rows of the per-regime C-hat (sender observables -> true C), see chan_chat.py.
 """
@@ -71,25 +75,73 @@ def _features(scene, fc, table, inflight, sent_log, r, f):
     return X[:, :nS], X[:, [AD.FEATS.index(c) for c in RP.FEAT_C]]
 
 
-def _belief(scene, fc, vlog, r, f, seed, reg, mode):
+def _belief(scene, fc, vlog, r, f, seed, reg, mode, pose_mode=None):
     import coverage2 as C2
     import planning3 as P3
     cands = fc.cands[0]
     F = np.full((len(cands), len(RB.FEATS)), -1.0)
     poses = RP._poses(scene.name)
+    if pose_mode:
+        import chan_ctl as CC
     for i, m in enumerate(cands):
         pkt = m[0]
         s, tid = int(pkt[0]), int(pkt[1])
         kn = RB.known_packets(vlog, s, f, seed) if reg.legacy else CH.known_packets(vlog, s, f, seed, reg, mode)
         cont = {(x[1], x[2], x[0]): RP._content(scene, x[1], x[2], x[0]) for x in kn}
-        pose = (poses[f][r], poses[f][s])
+        pose = (poses[f][r], poses[f][s]) if not pose_mode else \
+            (CC.pose_view(poses, scene.T, f, r, pose_mode), CC.pose_view(poses, scene.T, f, s, pose_mode))
         F[i, :len(RB.F_BELIEF)] = RB.belief_feats((s, tid), np.asarray(pkt[2], float), np.asarray(pkt[3], float),
                                                   np.asarray(pkt[4], float), f, scene.T, kn, cont, pose,
                                                   P3.validity, C2.MEM_S)
     return np.nan_to_num(F, nan=-1.0, posinf=1e6, neginf=-1e6)
 
 
-def action(scene, fc, vtab, vinfl, vlog, true_tab, true_infl, r, f, rule, thr, rx, seed, reg):
+X_RULES = {"Sx": "S", "SABx": "SAB", "S0x": "S"}
+_XM = {}
+
+
+def _xmodel(rule, reg_name):
+    k = (rule, reg_name)
+    if k not in _XM:
+        _XM[k] = pickle.load(open(CHAN_MODELS / f"x_{rule}_{reg_name}.pkl", "rb"))["model"]
+    return _XM[k]
+
+
+def _action_ctl(scene, fc, vtab, vinfl, vlog, true_tab, true_infl, r, f, rule, thr, rx, seed, reg, pose):
+    """23/12 control rules (SCG, Sx, SABx) and any rule with a pose view; existing rules without a pose view never
+    come here."""
+    cands = fc.cands[0]
+    if not cands:
+        return None
+    if rule in ("SC", "SCG"):
+        S, Cb = _features(scene, fc, true_tab, true_infl, vlog, r, f)
+    else:
+        S, Cb = _features(scene, fc, vtab, vinfl, vlog, r, f)
+    need_f = rule in BELIEF_RULES or rule in ("SCG", "SABx")
+    F = _belief(scene, fc, vlog, r, f, seed, reg, "true" if rule == "SABp" else "online", pose_mode=pose) \
+        if need_f else np.full((len(cands), len(RB.FEATS)), -1.0)
+    if rule in X_RULES:
+        Xd = design(S, Cb, F, X_RULES[rule])
+        g = _xmodel(rule, reg.name)
+    elif rule == "SCG":
+        Xd = np.c_[S, Cb, F[:, [_FI[n] for n in RB.F_GEO]]]
+        g = RP._model("SCG")
+    else:
+        base = BASE.get(rule, rule)
+        g = RP._model(base)
+        chat = None
+        if base == "SLB":
+            XA = np.c_[S, F[:, B_COLS]]
+            chat = _mlp(_chat_model(reg.name), XA) if rule == "SLBr" else RP._chat(XA)
+        Xd = design(S, Cb, F, base, chat)
+    sc = g.predict(Xd)
+    k = int(np.argmax(sc))
+    return cands[k] if sc[k] > thr else None
+
+
+def action(scene, fc, vtab, vinfl, vlog, true_tab, true_infl, r, f, rule, thr, rx, seed, reg, pose=None):
+    if pose or rule in ("SCG",) or rule in X_RULES:
+        return _action_ctl(scene, fc, vtab, vinfl, vlog, true_tab, true_infl, r, f, rule, thr, rx, seed, reg, pose)
     cands = fc.cands[0]
     if not cands:
         return None

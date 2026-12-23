@@ -140,6 +140,8 @@ def parse(arm):
             cfg["obj"], cfg["obj_code"] = parse_obj(x[1:]), x[1:]
         elif x[0] == "B":
             cfg["base"] = x[1:]
+        elif x.startswith("PO") and x[2:3] in ("s", "h", "v", "w") and x[3:].isdigit():   # pose view (chan_ctl.py)
+            cfg["pose"] = x[2:]
         elif x[0] == "P":
             cfg["p"] = float(x[1:])
         elif x[0] == "Q":
@@ -148,8 +150,12 @@ def parse(arm):
             cfg["ch"] = x[2:]
         elif x[0] == "V" and x[1:] in ("ack", "opt"):  # sender view under a channel regime (default opt)
             cfg["view"] = x[1:]
+        elif x in ("SL0", "SLG", "SLG110"):          # sender-local own-set view (chan_ctl.py; 23/12 controls)
+            cfg["ownv"] = x
         else:
             raise ValueError(arm)
+    if ("ownv" in cfg or "pose" in cfg) and "ch" not in cfg:
+        raise ValueError(f"-SL0/-SLG/-PO<..> need a channel token -CH<id>: {arm}")
     return cfg
 
 
@@ -655,6 +661,9 @@ def scene_job(args):
                             id_collisions=0, disc=np.empty((0, 2)), reacq=np.empty((0, 2)))
         if "ch" in cfg:                               # ACK bits on the reverse link (reported separately)
             results[arm]["ack_bits"] = diag["ack_bits"]
+        for k_ in ("pose_bits", "coord"):             # 23/12 controls (chan_ctl): only arms with -SL*/-PO* tokens
+            if k_ in diag:
+                results[arm][k_] = diag[k_]
         diag["gospa_reach"] = parts
         diag.update(ties=_STATS["ties"], decisions=_STATS["decisions"], compared=_STATS["compared"],
                     agree_roll=_STATS["agree_roll"], agree_greedy=_STATS["agree_greedy"],
