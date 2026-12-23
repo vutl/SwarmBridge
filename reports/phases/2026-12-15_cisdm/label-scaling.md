@@ -309,3 +309,23 @@ Thresholds for the closed loop are rate-matched on the training decisions (as a5
 Runner: `runs/swarmwm/scripts/a5_scale.sh` (labels, then fits, then offline analysis, then closed loop, then the
 closed-loop report). It is resumable with flags in `runs/swarmwm/a5/scale/flags`, a status log, exit codes and
 completeness checks, and waits for free memory. Code: `swarmbridge/experiments/swarmwm/w0/a5scale.py`.
+
+### 8d. Status 23/12 21:15 (preliminary, not the final analysis)
+
+- Label cache: 2,744 / 2,744 files, 1,647,468 candidates, 686 scenes. The `fit` stage is running (92 jobs).
+- Implementation checks:
+  - the COV2_SCENE_KEEP run of the frozen round-2 gbdt_SC on scene_0058 is bit-identical to the new-row dump;
+  - the offline and closed-loop report code was exercised on the real cache and dumps with synthetic predictions;
+  - tests: 5 passed.
+- Early GBDT look on E (186 scenes; scene bootstrap 100, AUC 20; the final run uses 1000 / 200). Chosen utility per
+  decision, dU = dTP - dFP:
+
+| model | S140 | S300 | S500 | 686-cv | S300 - S140 | S500 - S300 | 686cv - S500 |
+|---|---|---|---|---|---|---|---|
+| gbdt S | 0.082 | 0.154 | 0.173 | 0.176 | +0.073 [+0.057, +0.085] | +0.019 [+0.006, +0.034] | +0.002 [-0.007, +0.013] |
+| gbdt S+C | 0.226 | 0.298 | 0.303 | 0.307 | +0.072 [+0.055, +0.086] | +0.005 [-0.004, +0.015] | +0.004 [-0.005, +0.014] |
+
+  - Normalised regret falls by 0.010-0.015 from S140 to S300/S500 and is flat after that.
+  - SEND-vs-SKIP AUC does not rise (S+C 0.706 -> 0.694).
+  - Caveat: S140 is row 1 only and E is rows 2-5, so the S140 -> S300 step mixes more labels with the first
+    new-row training scenes. The LORO / LOTO analysis (8b) separates the two.
