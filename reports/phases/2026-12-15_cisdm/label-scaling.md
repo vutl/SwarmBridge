@@ -234,3 +234,78 @@ features as the December labels.
     `a5_labels_full.sh`
 - outputs outside git: `~/work/swarmwm/a5/prof*/` (profiles and pickles), `~/work/swarmwm/a5/eq_all.txt`,
   `~/work/swarmwm/a5/labels_smoke/`
+
+## 7. Training exposure (23/12)
+
+| component | trained on | new-row train scenes (rows 2-5) | row-1 train scenes |
+|---|---|---|---|
+| detector `lowerbound.pth` (BEVFusion camera, authors' checkpoint) | all 700 official train scenes, all 20 rows | **in-sample** | in-sample |
+| decoder `ego_s2/decoder.pt` | mini scenes 0850-0869 (excluded everywhere) | held out | held out |
+| OBJ-T `run1/objt_s0.pt`, existence model, validity table (`planning3/validity.json`), receiver Rc0.1 | row-1 train scenes only | held out | in-sample |
+| December A5 models (round 1 / round 2) | 93 row-1 train scenes | held out | in-sample for those 93 |
+| scaling models (this section) | the subset of each size | held out only when not in the subset (s8) | in-sample from S140 on |
+
+Every closed-loop or offline number on train scenes therefore uses an in-sample detector. Only the official val
+split (after the design is locked) holds out the detector as well. The scaling question below is about the A5
+scorer's labels, with the detector held fixed.
+
+## 8. Scaling retrain (23/12; written before any scaling model was trained)
+
+Question: does the A5 utility scorer improve with more counterfactual labels, and does it transfer across rows and
+towns? Training scenes only. Val and test are not read.
+
+Labels: all 686 x 4 source arms (2,744 PAIR5 files: 372 December + 2,372 new). dU = dTP - dFP at the December
+operating score s_op = -4.7192 (from `labels.npz`, fixed for every size so that the label definition does not change
+with the pool). The candidate features and the 4 source arms are as in December.
+
+Models (hyper-parameters fixed as in round 2, no per-size tuning): GBDT S, GBDT S+C (HistGradientBoosting,
+300 iterations, lr 0.05) and MLP S, MLP S+C (multi-task, round-2 trainer with its internal 15% scene validation
+split for early stopping). Thresholds for offline decision metrics are fitted on the training decisions (fit_thr).
+Thresholds for the closed loop are rate-matched on the training decisions (as a5policy.thresholds).
+
+### 8a. Offline scaling curve (fixed evaluation set)
+
+- E = S686 \ S500: 186 new-row train scenes, all towns. They are held out from S140, S300 and S500.
+- Points:
+  - 93: the December round-2 training set;
+  - 140, 300, 500: the nested subsets;
+  - "686-cv": E split into 5 folds stratified by (town, row) cell (seed 20261223). Fold f is predicted by a model
+    trained on S686 \ E_f (about 649 scenes, each containing all of S500).
+- Metrics per held-out decision, aggregated over E (a5_analyse definitions): chosen utility per decision at the
+  training-fitted threshold, normalised regret (rankable decisions), top-1, within-decision Spearman, utility at
+  fixed send fractions 0.1 and 0.3 (utility-rate curve), SEND-vs-SKIP AUC and signed-utility AUC.
+- Intervals: scene-cluster bootstrap over the 186 E scenes (1000 resamples; 200 for the AUCs). Contrasts between
+  sizes are paired on the same decisions.
+
+### 8b. Transfer across rows and towns (686 pool)
+
+- Leave-one-row-out (5 folds, about 137 held-out scenes each) and leave-one-town-out (4 folds, 39-51 per town
+  across rows).
+- Reference: random 5-fold scene-grouped CV on all 686 scenes (stratified by cell, seed 20261223). Its training
+  sets (about 549 scenes) match the LORO sizes (about 549) and are close to LOTO (about 515).
+- Per held-out decision, the LORO / LOTO prediction is compared with the random-CV prediction of the same decision.
+  Transfer gap = metric(LORO or LOTO) - metric(random CV), with a paired scene bootstrap, reported per held-out
+  row / town and pooled.
+
+### 8c. Closed loop (matched rate)
+
+- Scenes C: the 29 scenes of E that are also in the frozen new-row run (a5/gen_newrows/selection.json: 6 per
+  new-row cell). By town: town03 7, town06 9, town07 8, town10 5.
+- The runs use that run's timebase and inputs. Scene seeds are positions in its 96-scene list, preserved by a new
+  additive coverage2 filter `COV2_SCENE_KEEP`. So greedy-objt, q3u, O-OBJT and the frozen round-1 / round-2 A5
+  arms are reused from its dumps with identical channel realisations.
+- New arms per size:
+  - 140, 300, 500: gbdt_S, gbdt_SC, mlp_SC at 5 rate-matched thresholds each;
+  - 686-cv: each C scene uses the fold model in which it was held out (5 runs, one per fold, on that fold's C
+    scenes). Arms are renamed by size and threshold index (`s<size>-<rule>-q<i>`) for the matched-rate analysis.
+- Analysis: AP, F1, G3/G4 recall at matched precision (O-OBJT on C), at 0.05-0.15 kbit/s, scene bootstrap 1000.
+  Contrasts: each size vs 140, 686-cv vs 500, each size vs greedy-objt / q3u / frozen round-2 gbdt_SC.
+- Queued after the primary closed loop (stage 2, same arms, declared now): C+ = 32 further E scenes, 8 per town,
+  stratified by row, on their own timebase with greedy-objt and q3u run fresh. It adds closed-loop power when
+  CPU allows.
+- The 35 row-1 OOF scenes used in December are training scenes from S140 on. They are not used here and never pick
+  a model. No model selection happens anywhere: every model, size and rule above is reported.
+
+Runner: `runs/swarmwm/scripts/a5_scale.sh` (labels, then fits, then offline analysis, then closed loop, then the
+closed-loop report). It is resumable with flags in `runs/swarmwm/a5/scale/flags`, a status log, exit codes and
+completeness checks, and waits for free memory. Code: `swarmbridge/experiments/swarmwm/w0/a5scale.py`.
