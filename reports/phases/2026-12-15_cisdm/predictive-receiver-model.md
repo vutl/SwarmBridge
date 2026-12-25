@@ -1,5 +1,8 @@
 # Action-conditioned predictive receiver information model (PRM): design (23/12)
 
+> **Correction 26/12 (section 9):** the version-1 targets held / cov / gain were contaminated by the action executed at the
+> decision frame. All version-1 results of the rules PRM and ABPRM are diagnostic only. Use version 2.
+
 Workplan: workplan-2026-12-21.md, amendment of 23/12 (review of 312cbe14), item 5. This design was written before any
 PRM training. Nothing here is a screening gate: every arm declared below is run and reported, positive or negative.
 
@@ -166,3 +169,103 @@ Smoke checks only (NOT evidence; 7 of 93 scenes, 16,842 rows, OOF over the 4 off
 
 Queued (prm_closed.sh, hidden, P = 3): wait for feats_R0.done, then analyse, then train, then the R0 / Li30 / Lb30
 closed loop (design 12 scenes + oof 35 scenes, 15 arms each), then chan_report.
+
+## 9. Correction 26/12: contaminated counterfactual targets (version 1) and version 2
+
+This section was written before any version-1 or version-2 PRM result was read. Review of the 23/12 commits, P0 and P1.
+
+### 9.1 The error
+
+Section 1 defines cov_k as coverage "under SKIP" and gain_k as "SEND at t makes r cover the object when SKIP would not".
+prm_data.py (version 1) did not build the SKIP branch. It read held_k, cov_k and gain_k from the factual replay, which
+contains the action executed at the decision frame f:
+- **executed candidate:** after arrival, the "SKIP" coverage contains the very message being evaluated, so cov_k = 1
+  and gain_k = 0 by construction;
+- **other candidates of a decision with a send:** the "SKIP" coverage contains the other message sent at f. It is
+  wrong whenever that message covers the same object.
+
+Verification on 26/12:
+- Synthetic case (no self-observation, nothing held, the behaviour sends the evaluated candidate at f, delivery
+  succeeds, no later duplicate), run through the real a5data.Sim.step: version 1 gives cov = 1, gain = 0 after arrival.
+  The correct values are cov_SKIP = 0, cov_SEND = 1, gain = 1.
+- Version-1 cache (24 of the 93 scenes, every fourth file). Rows where the copy has arrived and covers the object and
+  r's own set does not: gain = 1 for 0.0-2.0% of executed candidates, against 72-92% of non-executed ones, at every
+  horizon. The full audit on all rows is `label_audit.json` (s9.6).
+
+### 9.2 What is affected
+
+| item | affected | reason |
+|---|---|---|
+| targets held, cov, gain; stage-A models cov, gain | yes | wrong SKIP branch |
+| rules PRM, ABPRM (offline S+PRM, S+AB+PRM; closed loop R0 / Li30 / Lb30) | yes | use predicted cov, gain |
+| diagnostics S+Z, S+C+Z | yes | use the true held, cov, gain |
+| targets obs, own; all inputs (FEAT_S, AB, geometry) | no | action-independent or causal inputs |
+| utility labels dU (PAIR5) | no | a5data rolls out SKIP and SEND(c) from the state before f |
+| rule PRMg (direct utility on geometry), S, S+AB, S+LB, S+C | no | do not use these targets |
+
+Existing outputs are kept as diagnostic artifacts and are not evidence about the state model:
+`runs/swarmwm/prm/v1_contaminated/` and `~/work/swarmwm/prm/v1_contaminated/`. The chain had finished on 25/12, so no
+running job was stopped.
+
+**Channel consistency.** Version 1 replayed the history with the R0 channel (a5data.Sim.step) even when PRM_CH named a
+lossy regime, while the candidate's arrival used chan.packet of that regime. The two branches would have used different
+channels. Only R0 features were ever extracted, where both are the same function, so no output carries this error.
+Version 2 uses one channel object for the history, the candidate and all later messages.
+
+### 9.3 Version 2 targets (prm_cf.py, test_prm_cf.py)
+
+For every decision (r, f), starting from r's state before the action at f:
+- **SKIP:** one rollout per decision, no message at f, the same logged actions after f;
+- **SEND(c):** one rollout per candidate, c at f, the same logged actions after f;
+- both with the same channel realisations (chan.packet of one regime; common random numbers), arrival rule and memory.
+
+Per horizon k in {0, 1, 2, 3, 4, 6}:
+- coverage under SKIP and SEND(c) in three definitions: **fused** (r's fused output set has an estimate within 2 m),
+  **proxy** (own set or a received copy within 2 m, the version-1 notion) and **matched** (the object is a true positive
+  of the evaluation at the operating score, the event counted by dU);
+- coverage gain **G+ = 1{C_SEND = 1, C_SKIP = 0}** and coverage loss **G- = 1{C_SEND = 0, C_SKIP = 1}** separately, for
+  each definition. A loss occurs when the new copy replaces a better one of the same track, or when fusion pulls an
+  estimate that covered the object away from it.
+
+The PRM state is z = {P(obs_k), P(fused coverage under SKIP), P(G+_k), P(G-_k)} with the **fused** definition. This
+choice was made before any result: the fused set is what r actually uses. Proxy and matched definitions are reported in
+the audit.
+
+Checks in every extraction job (the job fails on any difference): the evaluated outputs of both branches equal the evals
+stored in the PAIR5 file for all candidates and frames f ... f + 6, and the SEND branch of the executed candidate equals
+the factual replay. The cache carries version = 2, and the loaders reject other files.
+
+Tests (test_prm_cf.py): the reviewer's case; a different executed candidate; a later duplicate; a previously held copy;
+packet replacement (G- = 1); fused coverage different from the proxy; delayed, lost and bursty delivery with the same
+channel in history and candidate; a mismatching reference raises.
+
+### 9.4 Matched-input direct baseline (P1)
+
+In version 1, S+PRMg had inputs [S, G], while stage A used [S, AB, G]. The comparison S+PRM vs S+PRMg therefore mixed two
+changes: the state factorisation and the belief features. Version 2 adds
+- **S+AB+PRMg** (closed-loop rule ABPRMg): direct utility GBDT on [S, AB, G], exactly the stage-A inputs;
+- **S+AB+PRMg+PRM** (rule HYB2): the hybrid [S, AB, G, z].
+
+All arms share rows, folds, utility labels and estimator. They are reported with the declared fixed hyperparameters and,
+separately, with one grid of six configurations tuned per arm and outer fold on two inner scene halves. Contrasts that
+decide whether predicting z is useful: S+AB+PRMg+PRM - S+AB+PRMg, and S+AB+PRM - S+AB+PRMg. The predicted z is a function
+of [S, AB, G], so it adds no information. It can only help through the structure it imposes or through the additional
+supervision (the state targets).
+
+Closed loop: rules ABPRMg, HYB2, ABPRM2, PRM2 at the five rates, on the 12 design and 35 OOF scenes, in R0, then Li30 and
+Lb30. The R0-trained models stay regime-blind there, as declared in s8. PRMg does not use the corrected targets. Its
+version-1 runs are reused only if retraining reproduces its thresholds.
+
+### 9.5 Follow-up runs (queued after the 93-scene R0 run; not conditional on its outcome)
+
+- **Lossy regimes.** Targets come from the lossy PAIR labels (chan_labels.py), whose source behaviour, utility labels and
+  now also candidate keys and logged actions are generated under the regime. History, candidate and utility then share
+  one channel. A sample of decisions per scene is re-rolled to the scene end and compared with the stored dU.
+- **Label scaling.** The version-2 extraction runs on the full-pool PAIR5 files (593 further train scenes). Evaluation is
+  on the scenes held out in label-scaling.md s8, never on the closed-loop evaluation scenes used for training elsewhere.
+
+### 9.6 Status
+
+- Code: prm_cf.py, prm_analyse2.py (audit, offline), prm_policy.py (rules ABPRMg, PRM2, ABPRM2, HYB2; `train2`),
+  prm2_data.sh, prm2_closed.sh. Outputs: `runs/swarmwm/prm/v2/`.
+- Results: pending. They will be added below only from version-2 files.

@@ -1,5 +1,10 @@
 """Predictive receiver information model (PRM) data (reports/phases/2026-12-15_cisdm/predictive-receiver-model.md).
 
+SUPERSEDED TARGETS (26/12, design s9): held / cov / gain below come from the factual replay, which contains the action
+executed at the decision frame, so they are NOT coverage under SKIP. prm_cf.py (version 2) builds the SKIP and SEND(c)
+branches. The input functions here (input_row, extrap_pose, forecast, p_arrive) are unaffected and still used; the
+`feats` mode only runs with PRM_ALLOW_V1=1 (reproduction of the version-1 diagnostics).
+
 For every non-SKIP candidate of the PAIR5 decisions of the logged source-arm trajectories (rows and row keys exactly as
 rxbelief.scene_job: source arm index ai in rxbelief.ARMS, decision di, candidate ci, receiver r, frame f), compute
   inputs  (sender-causal only): OBJ-T forecast of the candidate's object at t + k from the sender's last detected
@@ -230,6 +235,8 @@ def scene_job(args):
 
 if __name__ == "__main__":
     if sys.argv[1] == "feats":
+        if os.environ.get("PRM_ALLOW_V1") != "1":
+            raise SystemExit("version-1 PRM targets are contaminated (predictive-receiver-model.md s9): use prm_cf.py")
         sys.argv.pop(1)
         import coverage2 as C2
         C2.scene_job = scene_job
