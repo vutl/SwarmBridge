@@ -248,16 +248,27 @@ def job_b(a):
 
 
 def pmap(fn, jobs):
-    """fork pool (arrays in _G are shared copy-on-write), one job per task, order kept."""
+    """fork pool (arrays in _G are shared copy-on-write), one job per task, order kept. A killed worker (out of memory)
+    raises BrokenProcessPool instead of hanging; the missing jobs are then retried with one worker less."""
     if JOBS <= 1:
         return [fn(j) for j in jobs]
     import multiprocessing as mp
-    out = []
-    with mp.get_context("fork").Pool(JOBS) as pool:
-        for n, r in enumerate(pool.imap(fn, jobs, chunksize=1)):
-            out.append(r)
-            print(f"{fn.__name__} {n + 1}/{len(jobs)} {jobs[n]}", flush=True)
-    return out
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    from concurrent.futures.process import BrokenProcessPool
+    out, n_w = {}, JOBS
+    while len(out) < len(jobs):
+        try:
+            with ProcessPoolExecutor(n_w, mp_context=mp.get_context("fork")) as ex:
+                fut = {ex.submit(fn, j): n for n, j in enumerate(jobs) if n not in out}
+                for x in as_completed(fut):
+                    out[fut[x]] = x.result()
+                    print(f"{fn.__name__} {len(out)}/{len(jobs)} {jobs[fut[x]]}", flush=True)
+        except BrokenProcessPool:
+            if n_w == 1:
+                raise
+            n_w -= 1
+            print(f"{fn.__name__}: a worker was killed; retrying {len(jobs) - len(out)} jobs with {n_w} workers", flush=True)
+    return [out[n] for n in range(len(jobs))]
 
 
 def stage_a_all():
@@ -303,11 +314,12 @@ def pred_metrics(cols, oof, d, names):
 def curves_report(curves):
     base, den = curves["S"]
     cnum = curves["S+C"][0]
+    glo = RA.cluster_boot((cnum - base, den))[1]                  # rec CIs are unusable where the gap CI reaches 0
     res = {}
     for n, (num, _) in curves.items():
         e, lo, hi = RA.cluster_boot((num, den))
         dS, dlo, dhi = RA.cluster_boot((num - base, den))
-        gap = np.maximum(cnum.sum(0) - base.sum(0), 1e-12)
+        gap = np.maximum(cnum.sum(0) - base.sum(0), 1e-12)        # rec = ratio of sums; read it with dS of S+C
         g = np.random.default_rng(1)
         rb = []
         for _ in range(RA.NB):
@@ -316,7 +328,8 @@ def curves_report(curves):
         rb = np.asarray(rb)
         res[n] = {str(q): dict(U=float(e[j]), U_lo=float(lo[j]), U_hi=float(hi[j]), dS=float(dS[j]), dS_lo=float(dlo[j]),
                                dS_hi=float(dhi[j]), rec=float((num.sum(0) - base.sum(0))[j] / gap[j]),
-                               rec_lo=float(np.percentile(rb[:, j], 2.5)), rec_hi=float(np.percentile(rb[:, j], 97.5)))
+                               rec_lo=float(np.percentile(rb[:, j], 2.5)), rec_hi=float(np.percentile(rb[:, j], 97.5)),
+                               rec_stable=bool(glo[j] > 0))
                   for j, q in enumerate(QS)}
     con = {}
     for a, b in CONTRASTS:
@@ -337,13 +350,14 @@ def offline():
     _G.update(d=d, gid=gid, cols=cols, XA=np.concatenate([d["S"], d["AB"], d["G"]], 1),
               Zt=np.nan_to_num(np.stack([d["Y"][:, k, names.index(t)] for t, k in cols], 1), nan=-1.0))
     zf = Path(PC.OUT) / "stage_a_oof_R0.npz"
+    key = f"v{PC.VERSION}|{ZT}|{sorted(np.unique(scene).tolist())}|{float(np.nansum(d['Y'])):.1f}"
     if zf.exists():
         z = np.load(zf)
-        assert int(z["n"]) == len(U)
+        assert int(z["n"]) == len(U) and str(z["key"]) == key, f"{zf} belongs to other data: delete it"
         oof, inner = z["oof"], {f: z[f"inner{f}"] for f in range(len(AA.FOLDS))}
     else:
         oof, inner = stage_a_all()
-        np.savez_compressed(zf, oof=oof, n=len(U), **{f"inner{f}": v for f, v in inner.items()})
+        np.savez_compressed(zf, oof=oof, n=len(U), key=key, **{f"inner{f}": v for f, v in inner.items()})
     _G.update(oof=oof, inner=inner)
     pm = pred_metrics(cols, oof, d, names)
     out = dict(version=PC.VERSION, ch="R0", n_rows=int(len(U)), n_dec=int(len(np.unique(gid))), qs=list(QS),

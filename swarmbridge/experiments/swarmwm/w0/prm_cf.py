@@ -31,7 +31,7 @@ Sources (env PRM_SRC):
   chl         lossy PAIR labels (chan_labels.py output with keys / act; env PRM_REG, CHL_OUT): source behaviour, utility
               labels and PRM targets share the regime channel
 Output PRM_OUT/prm2_<scene>[_<reg>].npz: X (inputs, prm_data.input_row), Y, meta [src, di, ci, r, f, gid, delay (-1
-lost), executed], version. usage: python -I prm_cf.py <coverage2 args>
+lost), executed], version. A gid >= 0 may be an excluded (bad) instance: validity is given by the NaN targets only. usage: python -I prm_cf.py <coverage2 args>
 """
 import collections
 import gzip

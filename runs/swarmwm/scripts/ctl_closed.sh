@@ -12,6 +12,8 @@
 #   4 pose    SG / SAB / SLB (-Vack) x {POs2,POh4,POv2,POw4} in R0, then Lb30
 #   5 greedy  greedy-objt-L{0,3e-5,1e-4,3e-4} x {SL0,SLG} in R0, Lb30
 #   6 labels for Lb30A (if everything else is done) -- queued last, closed loop for it not scheduled
+# 26/12: label stages run with COV2_SCENE_STRIDE=1 (the exported stride 12 would have kept 3 of the 32 scenes; found
+#        before stage 3 started, the idle chain was restarted with stages 3-6).
 # Design = offset 0 (12 scenes), oof = offsets 3,6,9 (35 scenes), the chan chain's scenes.
 # usage: ctl_closed.sh [procs=3] [stages="1 2 3 4 5 6"]
 R=/mnt/c/Users/USER/Documents/SwarmBridge; W=/home/uservutl/work/swarmwm; O=$R/runs/swarmwm/chan/ctl
@@ -23,12 +25,12 @@ export PLAN_VALID=$R/runs/swarmwm/planning3/validity.json RXB_MODELS=$W/rxb/mode
 cd $R/swarmbridge/experiments/swarmwm/w0
 COMMON="$W/det_train $R/runs/swarmwm/data_audit/timebase_trainval.json $W/gt/gt_tracks_train.npz /home/uservutl/data/uav3d/v1.0 $W/w0/tracks_train_m0.npz $W/w0/run1/objt_s0.pt"
 say() { echo "$(date '+%F %T') $*" >> $ST; }
-waitres() {
+waitres() {   # $1 name, $2 minimum MemAvailable in MB (default 4500)
   local n=0
   while true; do
     local mem=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
     local np=$(ps -u uservutl -o pcpu=,comm= | awk '$2 ~ /python/ && $1 > 30' | wc -l)
-    if [ "$mem" -ge 4500 ] && [ "$np" -le $((15 - P)) ]; then return 0; fi
+    if [ "$mem" -ge ${2:-4500} ] && [ "$np" -le $((15 - P)) ]; then return 0; fi
     [ $((n % 6)) -eq 0 ] && say "waiting for resources before $1 (MemAvailable ${mem} MB, busy python workers $np)"
     n=$((n + 1)); sleep 600
   done
@@ -101,8 +103,8 @@ stage3() {
   [ -f $SC ] || $PY -I $R/runs/swarmwm/scripts/chl_select.py $R/runs/swarmwm/a5/subsets_full.json \
     $R/runs/swarmwm/data_audit/timebase_trainval_full.json $O >> $O/logs/chl_select.log 2>&1
   if [ ! -f $F/chl_labels.done ]; then
-    waitres chl_labels; say "chl_labels start (Li30, Lb30 x q3u, rand; 32 scenes)"
-    CHL_REGS=Li30,Lb30 CHL_SRC=q3u,rand CHL_OUT=$W/chan/labels A5_RX=c0.1 $PY -I chan_labels.py $W/det_train_full $O/tb_chl.json \
+    waitres chl_labels 5500; say "chl_labels start (Li30, Lb30 x q3u, rand; 32 scenes)"
+    COV2_SCENE_STRIDE=1 CHL_REGS=Li30,Lb30 CHL_SRC=q3u,rand CHL_OUT=$W/chan/labels A5_RX=c0.1 $PY -I chan_labels.py $W/det_train_full $O/tb_chl.json \
       $W/gt_full/gt_tracks_train.npz /home/uservutl/data/uav3d/v1.0 $W/w0/tracks_train_full_m0.npz $W/w0/run1/objt_s0.pt \
       $O/runs/chl_labels.json --max_scenes 0 --procs $P --nboot 1 --arms O-OBJT > $O/logs/chl_labels.log 2>&1
     local rc=$? n=$(ls $W/chan/labels/chl_Li30_*.pkl.gz $W/chan/labels/chl_Lb30_*.pkl.gz 2>/dev/null | wc -l)
@@ -144,8 +146,8 @@ stage5() {
 }
 stage6() {   # Lb30A labels (queued last; closed loop not scheduled)
   [ -f $F/chl_labels_Lb30A.done ] && return 0
-  waitres chl_labels_Lb30A; say "chl_labels Lb30A start"
-  CHL_REGS=Lb30A CHL_SRC=q3u,rand CHL_OUT=$W/chan/labels A5_RX=c0.1 $PY -I chan_labels.py $W/det_train_full $O/tb_chl.json \
+  waitres chl_labels_Lb30A 5500; say "chl_labels Lb30A start"
+  COV2_SCENE_STRIDE=1 CHL_REGS=Lb30A CHL_SRC=q3u,rand CHL_OUT=$W/chan/labels A5_RX=c0.1 $PY -I chan_labels.py $W/det_train_full $O/tb_chl.json \
     $W/gt_full/gt_tracks_train.npz /home/uservutl/data/uav3d/v1.0 $W/w0/tracks_train_full_m0.npz $W/w0/run1/objt_s0.pt \
     $O/runs/chl_labels_Lb30A.json --max_scenes 0 --procs $P --nboot 1 --arms O-OBJT > $O/logs/chl_labels_Lb30A.log 2>&1
   local n=$(ls $W/chan/labels/chl_Lb30A_*.pkl.gz 2>/dev/null | wc -l)

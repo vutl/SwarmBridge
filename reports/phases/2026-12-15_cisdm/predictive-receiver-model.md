@@ -268,4 +268,19 @@ version-1 runs are reused only if retraining reproduces its thresholds.
 
 - Code: prm_cf.py, prm_analyse2.py (audit, offline), prm_policy.py (rules ABPRMg, PRM2, ABPRM2, HYB2; `train2`),
   prm2_data.sh, prm2_closed.sh. Outputs: `runs/swarmwm/prm/v2/`.
+- Independent check (26/12, second implementation written from the PAIR5 files only, without prm_cf): matched coverage and
+  its G+ / G- agree on every valid cell of two scenes (scene_0019, scene_0254; six horizons). The stored version-1 labels
+  are reproduced exactly by the heldL / covL / gainL columns. Extra tests: test_prm_cf_extra.py (20).
+- Declared details:
+  - G- is rare (0.03-0.5% of rows in five scenes), so its stage-A models have few positives.
+  - The tuning halves of stage B are not the halves of the z cross-fit. This is confined to the outer training folds.
+  - Closed-loop thresholds come from the PAIR5 candidate sample, while the online rule scores all candidates (about 230 per
+    decision). This also holds for the S / SAB rules; comparisons are at matched realised rate.
+  - The recovered fraction is a ratio of sums over scenes. Its CI is flagged (`rec_stable`) where the S+C gap CI reaches 0.
+- Lossy regimes (prm_lossy.py, prm2_lossy.sh): 32 label scenes, rows 2-5, disjoint from the 47 closed-loop scenes (checked);
+  genuine lossy dU; regime-specific stage A, stage B and p_arr; closed loop ABPRMg, HYB2, ABPRM2 in Li30 and Lb30.
+- Label scaling (prm_scale.py, prm2_scale.sh): the 47 closed-loop scenes are removed from every training split, which leaves
+  sizes 93, 253, 453 and about 600 (the 140 split equals the 93 December scenes). Evaluation on the 186 held-out scenes E.
+- Bug found before it ran: ctl_closed.sh exported the scene stride 12 into its lossy-label stage, which would have
+  labelled 3 of 32 scenes. The chain was idle (waiting for resources) and was restarted with stride 1 for that stage.
 - Results: pending. They will be added below only from version-2 files.

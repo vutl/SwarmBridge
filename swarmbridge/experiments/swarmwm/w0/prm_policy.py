@@ -123,6 +123,21 @@ def train():
                    n_scenes=int(len(us))), open(THR, "w"), indent=1)
 
 
+class Const:
+    """stand-in classifier for a training part with a single class (G- is rare)."""
+
+    def __init__(self, p):
+        self.p = float(p)
+
+    def predict_proba(self, X):
+        return np.tile([1.0 - self.p, self.p], (len(X), 1))
+
+
+def fit_clf(X, y):
+    import prm_analyse as PA
+    return Const(y.mean() if len(y) else 0.0) if len(np.unique(y)) < 2 else PA.hgb_clf().fit(X, y)
+
+
 def fit_job(a):
     """version-2 worker (fork; arrays in _T): ('a', c) -> (stage-A model of column c, 2-fold cross-fitted z);
     ('b', rule) -> (stage-B model, thresholds)."""
@@ -134,8 +149,8 @@ def fit_job(a):
         ok, XA, h = ~np.isnan(y), _T["XA"], _T["h"]
         z = np.zeros(len(y))
         for a_, b_ in ((h, ~h), (~h, h)):
-            z[b_] = PA.hgb_clf().fit(XA[a_ & ok], y[a_ & ok].astype(int)).predict_proba(XA[b_])[:, 1]
-        return PA.hgb_clf().fit(XA[ok], y[ok].astype(int)), z
+            z[b_] = fit_clf(XA[a_ & ok], y[a_ & ok].astype(int)).predict_proba(XA[b_])[:, 1]
+        return fit_clf(XA[ok], y[ok].astype(int)), z
     Xs = design(_T["S"], _T["AB"], _T["G"], _T.get("Z"), x)
     g = PA.hgb_reg().fit(Xs, _T["U"])
     s, gid = g.predict(Xs), _T["gid"]
@@ -183,8 +198,8 @@ def train2():
 def _load(rule):
     if "A" not in _M:
         _M["A"] = pickle.load(open(MODELS / "stage_a.pkl", "rb"))
-        if (_M["A"].get("version", 1) >= 2) != (rule in RULES2) and rule != "PRMg":
-            raise ValueError(f"rule {rule} does not match the stage-A model version in {MODELS}")
+    if (_M["A"].get("version", 1) >= 2) != (rule in RULES2) and rule != "PRMg":
+        raise ValueError(f"rule {rule} does not match the stage-A model version in {MODELS}")
     if rule not in _M:
         _M[rule] = pickle.load(open(MODELS / f"{rule}.pkl", "rb"))["model"]
     return _M["A"], _M[rule]
