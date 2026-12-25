@@ -7,7 +7,9 @@ actions replayed after the decision frame; dU = dTP - dFP at the R0 operating sc
   - features: FEATS from the sender view (ACK-only table, in-flight and ledger), the online belief F_BELIEF
     (chan.known_packets 'online', exact pose) and true C (diagnostic only); the shortlist uses the sender view.
 Output CHL_OUT/chl_<regime>_<src>_<scene>.pkl.gz: dict(meta [r, f, ci, bits, exec, short, rand], X (FEATS), F (F_BELIEF),
-C (FEAT_C, true), L [dTP, dFP, dU, dG4], s_op, feats). Written atomically; existing files are skipped (resumable).
+C (FEAT_C, true), L [dTP, dFP, dU, dG4], s_op, feats, keys [sender, tid] per row, act [r, f, sender, tid] of the source
+trajectory (26/12: both let prm_data rebuild the same trajectory and channel)). Written atomically; existing files are
+skipped (resumable).
 Environment: CHL_REGS (default Li30,Lb30), CHL_SRC (default q3u,rand), CHL_OUT, A5_CACHE (s_op), PLAN_VALID, A5_RX.
 Command line: the coverage2 command line (timebase file listing only the selected scenes).
 """
@@ -80,7 +82,7 @@ def label_scene(scene, gt, bad, groups, seed, reg, src):
     import chan_policy as CPOL
     import chan_sim  # noqa: F401  (planning2 import order)
     sop = s_op()
-    rows = dict(meta=[], X=[], F=[], C=[], L=[])
+    rows = dict(meta=[], X=[], F=[], C=[], L=[], keys=[], act=[])
     ci_c = [AD.FEATS.index(c) for c in AD.FEAT_C]
     for r in range(5):
         sim = ChSim(scene, gt, bad, groups, r, seed, reg=reg)
@@ -97,6 +99,7 @@ def label_scene(scene, gt, bad, groups, seed, reg, src):
             if a is not None:
                 act[f] = (int(a[0][0]), int(a[0][1]))
             table, pending, sent, _ = sim.cstep(f, table, pending, sent, act.get(f), fuse=False)
+        rows["act"] += [[r, f, *act[f]] for f in sorted(act)]
         for f in range(NF):
             table0, pending0, sent0 = snaps[f]
             vlog, vinfl, vtab = CH.sender_view(sent0, f, reg, "ack")
@@ -145,6 +148,7 @@ def label_scene(scene, gt, bad, groups, seed, reg, src):
             for ci, (k, e) in enumerate(zip(keys[1:], evs[1:]), start=1):
                 pkt, nb = sim.packet(k[0], k[1], f)
                 fl = flags[ci]
+                rows["keys"].append([int(k[0]), int(k[1])])
                 rows["meta"].append([r, f, ci, nb, int(k == executed), int("short" in fl), int("rand" in fl)])
                 rows["L"].append([e[0] - b0[0], e[1] - b0[1], (e[0] - b0[0]) - (e[1] - b0[1]), e[2] - b0[2]])
             rows["X"].append(np.asarray(X, np.float32))
@@ -153,7 +157,9 @@ def label_scene(scene, gt, bad, groups, seed, reg, src):
     cat = lambda v, w: np.concatenate(v).astype(np.float32) if v else np.zeros((0, w), np.float32)  # noqa: E731
     return dict(meta=np.asarray(rows["meta"], np.int32).reshape(-1, 7), X=cat(rows["X"], len(AD.FEATS)),
                 F=cat(rows["F"], len(CPOL.B_COLS)), C=cat(rows["C"], len(AD.FEAT_C)),
-                L=np.asarray(rows["L"], np.float32).reshape(-1, 4), s_op=sop, feats=AD.FEATS)
+                L=np.asarray(rows["L"], np.float32).reshape(-1, 4), s_op=sop, feats=AD.FEATS,
+                keys=np.asarray(rows["keys"], np.int64).reshape(-1, 2),
+                act=np.asarray(rows["act"], np.int64).reshape(-1, 4))
 
 
 def scene_job(args):
