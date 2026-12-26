@@ -344,6 +344,24 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**26-27/12: PRM target correction and corrected results** (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9).
+- Review of the 23/12 commits, P0 confirmed: version-1 held / coverage / gain targets contained the action executed at the
+  decision frame. SKIP coverage was wrong on 1.5-3.7% of all rows and 9-22% of executed candidates (up to 42% at arrival).
+  Version-1 PRM outputs are kept in `prm/v1_contaminated/` as diagnostics only.
+- Version 2 (`prm_cf.py`): SKIP and SEND(c) rolled out from the state before the action, one channel for both, G+ and G-
+  separate, fused / proxy / matched coverage. Checked frame by frame against the PAIR5 evals and by a second implementation.
+- Corrected R0 result: adding the predicted receiver state to exactly the same inputs as the direct utility scorer gives a
+  small gain (OOF 35 scenes: AP +0.0003 with CI touching 0, F1 +0.0004 and G4 +0.008 with CI > 0; design 12 scenes: all
+  three CI > 0). Not seen in Li30 (12 scenes), and reversed offline when training on only 32 scenes. Scaling run pending.
+- Hybrid minus centralised greedy, R0 OOF: AP +0.0007 and F1 +0.0014 (CI > 0), G4 recall -0.027 (CI < 0).
+- Label scaling of A5 (`label-scaling.md` s9): offline utility rises to about 300 scenes, closed-loop AP / F1 / G4 do not.
+- pref6 main (`pref6-results.md`): rollout sensing beats never-sense at 12 of 12 R5b4 points. Combined budget
+  (`combined-budget.md`): centralised planners need about 18-19 kbit/s per UAV of coordination at 0.1 kbit/s of messages.
+- Chain faults fixed: label stage would have used 3 of 32 scenes (stride); the pref6 mini check hung after a worker was
+  killed for memory (26/12 23:07, restarted 27/12 02:18); chan_closed was starved of CPU slots and restarted with 4 processes.
+- The interactive session ended on 26/12 02:14, so no report was sent on 26/12 although the first results were ready at 06:00.
+  The computing chains were not affected.
+
 **22-23/12: labels 686 done, new rows, SG, first channel regimes, reviewer follow-up on 312cbe14**
 (`uav3d-full-pipeline.md` s5-6, `receiver-belief.md` s6, `channel-regimes-results.md`, workplan amendment 23/12).
 - Information access corrected: greedy-objt, q3u and q3uc fuse r's own observations (`fc.own`), so they are

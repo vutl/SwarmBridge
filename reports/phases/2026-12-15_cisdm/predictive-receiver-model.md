@@ -283,4 +283,156 @@ version-1 runs are reused only if retraining reproduces its thresholds.
   sizes 93, 253, 453 and about 600 (the 140 split equals the 93 December scenes). Evaluation on the 186 held-out scenes E.
 - Bug found before it ran: ctl_closed.sh exported the scene stride 12 into its lossy-label stage, which would have
   labelled 3 of 32 scenes. The chain was idle (waiting for resources) and was restarted with stride 1 for that stage.
-- Results: pending. They will be added below only from version-2 files.
+- Results: section 9.7.
+
+### 9.7 Results (27/12; version-2 files only)
+
+Tables are generated from the JSON files named below. `*` = the 95% scene-bootstrap interval excludes 0. No correction for
+the number of rates, metrics and pairs is applied.
+
+**(a) Size of the version-1 label error** (label_audit.json; 93 scenes, 222,262 rows; recomputed version-1 labels equal the
+stored ones on all rows, 0 mismatches). Same own-or-held definition in both versions, so the difference is the error alone.
+
+| k | SKIP coverage wrong: all / executed / not executed | gain rate, executed: v1 -> v2 | gain rate, not executed: v1 -> v2 | gain wrong: all / executed |
+|---|---|---|---|---|
+| 0 | 2.5% / 14.0% / 1.2% | 0.000 -> 0.140 | 0.096 -> 0.101 | 1.8% / 14.0% |
+| 1 | 3.6% / 20.6% / 1.7% | 0.000 -> 0.205 | 0.134 -> 0.145 | 3.1% / 20.6% |
+| 2 | 3.7% / 22.0% / 1.7% | 0.001 -> 0.218 | 0.132 -> 0.147 | 3.5% / 21.9% |
+| 3 | 2.7% / 16.5% / 1.2% | 0.001 -> 0.164 | 0.098 -> 0.108 | 2.6% / 16.5% |
+| 4 | 2.1% / 12.9% / 1.0% | 0.001 -> 0.128 | 0.079 -> 0.086 | 2.0% / 13.0% |
+| 6 | 1.5% / 9.2% / 0.7% | 0.002 -> 0.092 | 0.057 -> 0.061 | 1.4% / 9.4% |
+
+- Executed candidates that had arrived at k = 0: SKIP coverage wrong for 42%, and the version-1 gain was 1 for 0.0% instead of 42%.
+- Non-executed candidates are wrong only when another message was sent at the same decision (1.1-2.7% by horizon). With no
+  message sent, both versions agree on every row, as they must.
+- Definitions (both correct): own-or-held proxy vs fused gain differ in 1.7-3.1% of rows; fused vs matched SKIP coverage in 0.1-0.3%.
+
+**(b) Stage A, held-out scenes** (range over the six horizons):
+
+| target | rate | AUC [S,AB,G] | AUC geometry-only reference |
+|---|---|---|---|
+| own observation | 0.561-0.665 | 0.87-0.90 | 0.78-0.82 |
+| fused coverage under SKIP | 0.651-0.829 | 0.85-0.91 | 0.76-0.80 |
+| G+ | 0.046-0.130 | 0.83-0.88 | 0.71-0.73 |
+| G- | 0.001-0.004 | 0.40-0.78 | 0.59-0.74 |
+
+G- is too rare to be predicted reliably (AUC below 0.5 at k = 0).
+
+**(c) Offline utility** (dU per decision at a matched send fraction q; 93 scenes, outer folds by scene offset):
+
+| contrast | fixed, q = 0.1 | fixed, 0.2 | fixed, 0.3 | tuned, 0.1 | tuned, 0.2 | tuned, 0.3 |
+|---|---|---|---|---|---|---|
+| S+AB+PRMg+PRM - S+AB+PRMg | +0.029 [+0.004, +0.056]* | +0.021 [-0.003, +0.044] | +0.019 [-0.000, +0.041] | +0.026 [+0.001, +0.051]* | +0.020 [-0.006, +0.047] | +0.028 [+0.006, +0.051]* |
+| S+AB+PRM - S+AB+PRMg | +0.015 [-0.014, +0.044] | +0.008 [-0.016, +0.030] | -0.009 [-0.031, +0.015] | -0.001 [-0.034, +0.031] | -0.014 [-0.039, +0.012] | -0.019 [-0.043, +0.006] |
+| S+PRM - S+AB+PRMg | +0.016 [-0.013, +0.046] | +0.013 [-0.009, +0.037] | -0.005 [-0.031, +0.023] | +0.002 [-0.031, +0.034] | +0.001 [-0.029, +0.029] | -0.009 [-0.037, +0.021] |
+| S+AB+PRMg - S+AB | +0.055 [+0.025, +0.086]* | +0.096 [+0.065, +0.130]* | +0.118 [+0.085, +0.152]* | +0.068 [+0.042, +0.095]* | +0.105 [+0.074, +0.137]* | +0.116 [+0.086, +0.148]* |
+| S+AB+PRMg - S+PRMg | +0.001 [-0.013, +0.016] | +0.002 [-0.017, +0.023] | -0.006 [-0.026, +0.015] | +0.006 [-0.009, +0.022] | +0.011 [-0.006, +0.028] | +0.004 [-0.016, +0.023] |
+| S+C - S+AB+PRMg | -0.017 [-0.058, +0.027] | -0.020 [-0.055, +0.019] | -0.041 [-0.083, +0.003] | -0.027 [-0.074, +0.022] | -0.039 [-0.080, +0.006] | -0.053 [-0.095, -0.007]* |
+| S+AB+PRMg+Z - S+AB+PRMg | +0.460 [+0.372, +0.550]* | +0.671 [+0.570, +0.772]* | +0.762 [+0.660, +0.860]* | +0.453 [+0.365, +0.540]* | +0.663 [+0.558, +0.763]* | +0.757 [+0.652, +0.857]* |
+
+The hybrid minus the matched direct scorer has CI > 0 at 2 of 5 send fractions with fixed and 2 of 5 with tuned
+hyperparameters. Z (true future state) is privileged and close to the label itself; it bounds what a perfect state
+prediction could add, not what is reachable.
+
+**(d) Closed loop, R0 channel, 0.12 kbit/s, ACK bits not charged** (ABPRMg = S+AB+PRMg, HYB2 = S+AB+PRMg+PRM, ABPRM2 =
+S+AB+PRM, PRM2 = S+PRM; greedy and q3u are centralised, SC is privileged). OOF, 35 scenes (report_R0_oof.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0003 [-0.0000, +0.0007] | +0.0004 [+0.0002, +0.0008]* | +0.008 [+0.003, +0.015]* |
+| ABPRM2 - ABPRMg | +0.0002 [-0.0001, +0.0006] | +0.0005 [+0.0001, +0.0008]* | +0.010 [+0.004, +0.017]* |
+| PRM2 - ABPRMg | +0.0003 [-0.0001, +0.0007] | +0.0003 [+0.0000, +0.0006]* | +0.007 [+0.001, +0.014]* |
+| ABPRMg - SAB | +0.0004 [+0.0001, +0.0007]* | +0.0005 [+0.0003, +0.0007]* | +0.008 [+0.003, +0.014]* |
+| HYB2 - SAB | +0.0007 [+0.0003, +0.0012]* | +0.0010 [+0.0006, +0.0013]* | +0.016 [+0.011, +0.023]* |
+| ABPRMg - PRMg | +0.0002 [-0.0001, +0.0005] | +0.0001 [-0.0001, +0.0003] | +0.001 [-0.003, +0.005] |
+| HYB2 - greedy | +0.0007 [+0.0001, +0.0013]* | +0.0014 [+0.0006, +0.0021]* | -0.027 [-0.050, -0.007]* |
+| ABPRMg - greedy | +0.0003 [-0.0003, +0.0012] | +0.0009 [+0.0001, +0.0017]* | -0.035 [-0.059, -0.013]* |
+| HYB2 - q3u | +0.0020 [+0.0011, +0.0030]* | +0.0044 [+0.0032, +0.0057]* | -0.015 [-0.033, +0.002] |
+| SC - HYB2 | +0.0006 [+0.0001, +0.0010]* | +0.0012 [+0.0007, +0.0017]* | +0.023 [+0.014, +0.031]* |
+
+Design, 12 scenes (report_R0_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0007 [+0.0001, +0.0014]* | +0.0007 [+0.0002, +0.0013]* | +0.012 [+0.005, +0.020]* |
+| ABPRM2 - ABPRMg | +0.0005 [-0.0002, +0.0012] | +0.0004 [-0.0001, +0.0011] | +0.008 [-0.001, +0.020] |
+| PRM2 - ABPRMg | +0.0006 [-0.0000, +0.0014] | +0.0007 [+0.0001, +0.0016]* | +0.019 [+0.007, +0.035]* |
+| ABPRMg - SAB | -0.0001 [-0.0006, +0.0005] | +0.0001 [-0.0007, +0.0009] | +0.004 [-0.010, +0.015] |
+| HYB2 - SAB | +0.0007 [-0.0001, +0.0015] | +0.0009 [+0.0001, +0.0017]* | +0.016 [+0.004, +0.027]* |
+| ABPRMg - PRMg | -0.0005 [-0.0008, -0.0002]* | -0.0003 [-0.0006, -0.0000]* | -0.001 [-0.005, +0.002] |
+| HYB2 - greedy | +0.0004 [-0.0009, +0.0023] | +0.0015 [-0.0002, +0.0034] | -0.036 [-0.070, -0.009]* |
+| ABPRMg - greedy | -0.0004 [-0.0015, +0.0012] | +0.0008 [-0.0009, +0.0026] | -0.047 [-0.086, -0.017]* |
+| HYB2 - q3u | +0.0020 [+0.0008, +0.0036]* | +0.0051 [+0.0030, +0.0075]* | -0.024 [-0.039, -0.008]* |
+| SC - HYB2 | +0.0013 [+0.0003, +0.0024]* | +0.0019 [+0.0008, +0.0028]* | +0.033 [+0.013, +0.052]* |
+
+Recovered part of the S -> SC gap in AP at 0.12 kbit/s:
+
+| rule | OOF | design |
+|---|---|---|
+| SLB | 0.42 [0.29, 0.53] | 0.32 [0.11, 0.58] |
+| SAB | 0.55 [0.44, 0.66] | 0.41 [0.21, 0.59] |
+| PRMg | 0.64 [0.51, 0.76] | 0.53 [0.21, 0.81] |
+| ABPRMg | 0.69 [0.60, 0.78] | 0.39 [0.05, 0.68] |
+| PRM2 | 0.80 [0.69, 0.96] | 0.57 [0.38, 0.78] |
+| ABPRM2 | 0.78 [0.69, 0.91] | 0.53 [0.35, 0.73] |
+| HYB2 | 0.81 [0.68, 0.96] | 0.61 [0.36, 0.90] |
+
+**(e) Lossy channel Li30 (design, 12 scenes only so far).** R0-trained rules, regime-blind, 0.12 kbit/s (report_Li30_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | -0.0000 [-0.0008, +0.0006] | +0.0001 [-0.0004, +0.0007] | +0.008 [-0.001, +0.016] |
+| ABPRM2 - ABPRMg | +0.0001 [-0.0009, +0.0009] | +0.0004 [-0.0003, +0.0010] | +0.007 [-0.003, +0.020] |
+| PRM2 - ABPRMg | +0.0002 [-0.0006, +0.0010] | +0.0005 [-0.0002, +0.0012] | +0.009 [-0.007, +0.026] |
+| ABPRMg - SAB | +0.0005 [-0.0000, +0.0012] | +0.0004 [-0.0003, +0.0013] | +0.011 [-0.005, +0.024] |
+| HYB2 - SAB | +0.0005 [-0.0001, +0.0011] | +0.0006 [-0.0001, +0.0012] | +0.019 [+0.009, +0.029]* |
+| HYB2 - q3u | +0.0015 [+0.0008, +0.0024]* | +0.0035 [+0.0021, +0.0052]* | -0.013 [-0.024, +0.002] |
+| SC - HYB2 | +0.0012 [+0.0004, +0.0023]* | +0.0017 [+0.0007, +0.0027]* | +0.023 [+0.007, +0.042]* |
+
+Rules trained on the 32 lossy label scenes (prm/lossy/report_Li30_design.json, 0.15 kbit/s, the rate every rule reaches):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | -0.0001 [-0.0007, +0.0003] | -0.0003 [-0.0010, +0.0002] | -0.006 [-0.015, +0.003] |
+| ABPRM2 - ABPRMg | +0.0001 [-0.0004, +0.0005] | +0.0000 [-0.0007, +0.0007] | -0.005 [-0.017, +0.012] |
+| ABPRMg - SAB | -0.0010 [-0.0016, -0.0005]* | -0.0013 [-0.0018, -0.0007]* | -0.009 [-0.031, +0.004] |
+| HYB2 - SAB | -0.0012 [-0.0019, -0.0006]* | -0.0016 [-0.0019, -0.0011]* | -0.015 [-0.032, -0.005]* |
+| SABx - SAB | -0.0016 [-0.0024, -0.0009]* | -0.0020 [-0.0026, -0.0013]* | -0.019 [-0.031, -0.008]* |
+| SABx - S0x | -0.0002 [-0.0006, +0.0002] | -0.0000 [-0.0004, +0.0003] | -0.002 [-0.009, +0.008] |
+| ABPRMg - S0x | +0.0004 [-0.0002, +0.0011] | +0.0007 [+0.0001, +0.0014]* | +0.008 [-0.008, +0.020] |
+
+Offline on the same 32 scenes (4 scene folds, tested on the lossy labels; @R0 = trained on the R0 labels of the same scenes):
+
+| contrast | Li30, q = 0.1 | Li30, 0.2 | Li30, 0.3 | Lb30, 0.1 | Lb30, 0.2 | Lb30, 0.3 |
+|---|---|---|---|---|---|---|
+| S+AB+PRMg+PRM - S+AB+PRMg | -0.056 [-0.118, +0.002] | -0.087 [-0.159, -0.028]* | -0.111 [-0.194, -0.041]* | -0.006 [-0.052, +0.032] | -0.005 [-0.056, +0.039] | -0.012 [-0.062, +0.037] |
+| S+AB+PRM - S+AB+PRMg | -0.173 [-0.258, -0.090]* | -0.223 [-0.325, -0.130]* | -0.255 [-0.364, -0.159]* | -0.085 [-0.140, -0.043]* | -0.077 [-0.130, -0.032]* | -0.101 [-0.165, -0.044]* |
+| S+AB+PRMg+PRM@R0 - S+AB+PRMg@R0 | -0.027 [-0.067, +0.015] | -0.033 [-0.069, +0.000] | -0.071 [-0.114, -0.035]* | -0.042 [-0.079, -0.012]* | -0.045 [-0.085, -0.011]* | -0.064 [-0.111, -0.026]* |
+| S+AB+PRMg - S+AB | +0.106 [+0.037, +0.187]* | +0.109 [+0.044, +0.189]* | +0.117 [+0.053, +0.193]* | +0.078 [+0.018, +0.159]* | +0.078 [+0.004, +0.171]* | +0.086 [+0.015, +0.173]* |
+| S+AB+PRMg - S+PRMg | +0.003 [-0.026, +0.029] | +0.008 [-0.022, +0.036] | +0.009 [-0.026, +0.045] | +0.003 [-0.023, +0.032] | +0.002 [-0.016, +0.019] | -0.006 [-0.032, +0.020] |
+| S+AB - S+AB@R0 | -0.018 [-0.046, +0.003] | -0.036 [-0.074, -0.003]* | -0.037 [-0.091, +0.007] | -0.024 [-0.067, +0.019] | -0.030 [-0.085, +0.012] | -0.041 [-0.097, +0.006] |
+| S+AB+PRMg - S+AB+PRMg@R0 | +0.027 [-0.001, +0.059] | +0.012 [-0.016, +0.041] | +0.005 [-0.027, +0.039] | -0.016 [-0.060, +0.039] | -0.031 [-0.066, +0.005] | -0.034 [-0.073, +0.005] |
+
+**Reading.**
+1. Version 1 was wrong mainly on the executed candidates. No conclusion was drawn from it.
+2. In R0 OOF, the geometry inputs alone (direct utility, no state prediction) give +0.0004 AP over SAB, and the hybrid
+   +0.0007. In design, the direct scorer equals SAB and only the hybrid is higher. AB adds nothing detectable once the
+   geometry inputs are present, offline and in OOF; in design it is slightly negative in AP.
+3. Adding the predicted state to exactly the same inputs gives a small gain in R0. In OOF, F1 and G4 recall improve and
+   the AP interval touches 0; in design, all three intervals exclude 0. Offline, only some send fractions exclude 0.
+4. This gain does not transfer to the other conditions tested so far. In Li30 the same models show no detectable
+   difference (12 scenes). When the models are trained on the 32 label scenes, adding the predicted state never raises the
+   offline utility and often lowers it: with Li30 labels (CI < 0 at q = 0.2 and 0.3), with Lb30 labels (CIs include 0), and
+   with R0 labels of the same scenes (CI < 0 in 4 of 6 cells). So the sign depends on the training set. The cause
+   (fewer scenes and rows, other map rows, two instead of four source behaviours) is not separated here; the scaling run
+   (93 / 253 / 453 / about 600 scenes) tests the first part.
+5. HYB2 is above centralised greedy in OOF AP and F1 at 0.12 kbit/s, and below it in G4 recall at matched precision. The
+   two metrics disagree, so this is not a general superiority claim. In design the AP difference includes 0.
+6. Li30-trained rules do not beat the frozen R0 rule SAB. This is not evidence against channel adaptation: the training
+   sets differ (32 vs 93 scenes). The size-matched contrast available so far, SABx - S0x, includes 0 but also changes the
+   inputs.
+7. The privileged SC rule remains above HYB2 in every table, so part of the receiver-knowledge gap is still open.
+
+Pending: Li30 OOF and Lb30 (R0-trained and lossy-trained), label scaling, R0-trained AB / PRM rules on the 32 lossy scenes
+as the size-matched closed-loop control.
+

@@ -329,3 +329,195 @@ completeness checks, and waits for free memory. Code: `swarmbridge/experiments/s
   - SEND-vs-SKIP AUC does not rise (S+C 0.706 -> 0.694).
   - Caveat: S140 is row 1 only and E is rows 2-5, so the S140 -> S300 step mixes more labels with the first
     new-row training scenes. The LORO / LOTO analysis (8b) separates the two.
+
+## 9. Results (26/12)
+
+Setup. The scaling retrain of section 8 ran to completion (`runs/swarmwm/a5/scale/status.log`: "A5 SCALE DONE" at 25/12 13:36). Training scenes only;
+val and test were not read. Labels are the 2,744 PAIR5 files (686 scenes x 4 source arms) with dU = dTP - dFP at the December s_op. Models are
+GBDT and MLP, each on S and on S+C (S+C is privileged; S is sender-side). Training sizes are 93 (the December round-2 set), 140, 300, 500, and
+"686-cv" (5 folds over E, about 649 training scenes per fold). The offline evaluation set E has 186 new-row scenes (446,404 candidates); the
+scene-cluster bootstrap uses 1000 resamples (200 for the AUCs). Closed loop: C = 29 E scenes of the frozen new-row run (baselines and the frozen
+round-1 / round-2 arms reused from its dumps) and C+ = 32 further E scenes (baselines run fresh); 1000 scene resamples; AP, F1, G3/G4 recall at
+matched precision, interpolated to a common rate in kbit/s per UAV. greedy-objt and q3u are CENTRALISED baselines (they read the receiver's own
+private set). Scorers built from S are sender-side; S+C scorers are privileged. "r2-" is the frozen round-2 scorer (93 row-1 scenes), the closed-loop
+counterpart of the offline n93 point. Intervals are 95% scene-bootstrap percentile intervals; "CI includes 0" means no difference detected.
+
+Completeness check (done before writing). fit: 23 splits x 4 models, `fit.done` present. Offline: all 4 models x 5 levels on the same 186 scenes
+and 446,404 candidates. Closed C: 29 scenes, 100 arms (all arms on all scenes; fold scene counts 4+7+6+7+5 = 29). Closed C+: 32 scenes, 75 arms
+(fold scene counts 5+4+8+7+8 = 32). Every `closed_*` stage has a `.done` flag and a "complete" dump check; no error stage in status.log. Not run or
+not available, stated so it is not read as a result:
+- C+ has no frozen round-1 `a5-` arms and no `r2-mlp` arms (only `r2-gbdt_SC` was re-run as baseline).
+- The offline report has no paired contrasts for the two AUCs (levels with CIs only).
+- C and C+ were not pooled into one 61-scene analysis.
+- The S rules (gbdt_S) reach only the higher send rates, so their closed-loop contrasts exist only at 0.12-0.15 kbit/s (some 0.10).
+- The "O-OBJT" oracle arm gives NaN in the matched-rate tables (it is the precision reference only).
+
+### 9a. Offline scaling curve on E (from `offline_scaling.json`, key `scaling_E`)
+
+Chosen utility per decision U (dU at the training-fitted threshold; oracle best-per-decision = 1.449 [1.343, 1.562]):
+
+| model | 93 | 140 | 300 | 500 | 686-cv |
+|---|---|---|---|---|---|
+| gbdt S | 0.028 [-0.021, 0.082] | 0.082 [0.037, 0.129] | 0.154 [0.112, 0.199] | 0.173 [0.135, 0.213] | 0.175 [0.139, 0.214] |
+| gbdt S+C | 0.211 [0.159, 0.268] | 0.226 [0.174, 0.287] | 0.298 [0.247, 0.355] | 0.303 [0.254, 0.360] | 0.307 [0.258, 0.362] |
+| mlp S | 0.078 [0.034, 0.124] | 0.085 [0.039, 0.135] | 0.160 [0.125, 0.197] | 0.160 [0.125, 0.199] | 0.172 [0.138, 0.206] |
+| mlp S+C | 0.227 [0.173, 0.291] | 0.238 [0.184, 0.300] | 0.289 [0.238, 0.347] | 0.309 [0.258, 0.367] | 0.318 [0.268, 0.373] |
+
+Normalised regret (lower is better), U at send fraction 0.1, and SEND-vs-SKIP AUC (CIs in the JSON; the AUC CI half-width is about 0.01):
+
+| model | metric | 93 | 140 | 300 | 500 | 686-cv |
+|---|---|---|---|---|---|---|
+| gbdt S | regret | 0.215 | 0.205 | 0.195 | 0.190 | 0.190 |
+| gbdt S | U@0.1 | 0.031 | 0.043 | 0.093 | 0.101 | 0.100 |
+| gbdt S | AUC | 0.579 | 0.586 | 0.595 | 0.590 | 0.588 |
+| gbdt S+C | regret | 0.188 | 0.185 | 0.175 | 0.174 | 0.173 |
+| gbdt S+C | U@0.1 | 0.117 | 0.131 | 0.172 | 0.176 | 0.171 |
+| gbdt S+C | AUC | 0.701 | 0.706 | 0.703 | 0.697 | 0.694 |
+| mlp S | regret | 0.206 | 0.205 | 0.192 | 0.191 | 0.190 |
+| mlp S | U@0.1 | 0.038 | 0.063 | 0.079 | 0.092 | 0.091 |
+| mlp S | AUC | 0.587 | 0.592 | 0.576 | 0.595 | 0.587 |
+| mlp S+C | regret | 0.188 | 0.185 | 0.176 | 0.173 | 0.172 |
+| mlp S+C | U@0.1 | 0.129 | 0.123 | 0.165 | 0.177 | 0.181 |
+| mlp S+C | AUC | 0.700 | 0.718 | 0.705 | 0.707 | 0.702 |
+
+Paired contrasts between sizes, on the same decisions (U per decision, with normalised regret in brackets; key `contrasts`):
+
+| contrast | gbdt S | gbdt S+C | mlp S | mlp S+C |
+|---|---|---|---|---|
+| 140 - 93 | +0.054 [+0.033, +0.073] | +0.015 [+0.000, +0.030] | +0.007 [-0.008, +0.023] | +0.010 [-0.001, +0.022] |
+| 300 - 140 | +0.073 [+0.057, +0.089] | +0.072 [+0.054, +0.089] | +0.075 [+0.055, +0.094] | +0.052 [+0.034, +0.068] |
+| 500 - 300 | +0.019 [+0.005, +0.033] | +0.005 [-0.006, +0.015] | -0.000 [-0.015, +0.014] | +0.020 [+0.010, +0.032] |
+| 686cv - 500 | +0.002 [-0.006, +0.011] | +0.004 [-0.006, +0.013] | +0.012 [+0.001, +0.024] | +0.009 [-0.003, +0.020] |
+| 686cv - 93 | +0.147 [+0.118, +0.176] | +0.097 [+0.073, +0.118] | +0.094 [+0.070, +0.117] | +0.091 [+0.069, +0.112] |
+| 686cv - 140 | +0.094 [+0.072, +0.115] | +0.081 [+0.060, +0.101] | +0.087 [+0.063, +0.109] | +0.081 [+0.060, +0.100] |
+
+Regret contrast 686cv - 93: gbdt S -0.024 [-0.028, -0.021], gbdt S+C -0.015 [-0.017, -0.012], mlp S -0.016 [-0.019, -0.013], mlp S+C -0.016 [-0.019, -0.013].
+Regret contrast 686cv - 500: gbdt S -0.000 [-0.001, +0.001], gbdt S+C -0.001 [-0.002, +0.001], mlp S -0.001 [-0.003, +0.000] include 0 (mlp S: upper end rounds to 0); only mlp S+C excludes 0 (-0.002 [-0.003, -0.001]).
+
+Reading. Offline utility rises with the number of label scenes for all four models: +0.09 to +0.15 U per decision from 93 to 686-cv (CIs exclude 0).
+The 140 -> 300 step is +0.05 to +0.075 (CIs exclude 0), which is about 50% (gbdt S) to 80% (mlp S) of the 93 -> 686-cv rise. From 500 to 686-cv the gain is +0.002 to +0.012, with CIs that
+include 0 for three of four models (mlp S: +0.012 [+0.001, +0.024]); the curve flattens, but this is not a TOST result. The 93 -> 140 step and the
+140 -> 300 step mix more labels with the first new-row training scenes (E is rows 2-5; the 93 set is row 1 only); the transfer analysis in 9b is
+the check on that. The SEND-vs-SKIP AUC does not rise with size (S+C about 0.70 at every size, S about 0.58-0.595): the gain is in which candidate is
+ranked first inside a decision (regret, top-1, within-decision Spearman 0.41 -> 0.43-0.44 for S+C) and in the threshold-dependent utility, not in
+send/skip discrimination. The mlp S 300 point has a low AUC (0.576) and is not monotone; no model selection was done.
+
+### 9b. Transfer: leave-one-row-out and leave-one-town-out vs random CV (key `transfer`)
+
+Each held-out decision is compared with the same decision predicted by the random 5-fold scene-grouped CV (about 549 training scenes, size-matched to
+LORO ~549 and close to LOTO ~515). Gap = metric(held-out group) - metric(random CV), paired, U per decision. Pooled rows are all 686 scenes.
+
+| model | LORO pooled gap | LOTO pooled gap | LORO range over rows (U gap) | LOTO range over towns (U gap) |
+|---|---|---|---|---|
+| gbdt S | -0.017 [-0.024, -0.012] | -0.092 [-0.104, -0.081] | -0.031 (row5) to -0.010 | -0.199 (town10) to -0.033 |
+| gbdt S+C | -0.011 [-0.017, -0.005] | -0.062 [-0.072, -0.053] | -0.018 (row3) to -0.004 | -0.154 (town10) to -0.019 |
+| mlp S | -0.016 [-0.022, -0.009] | -0.065 [-0.075, -0.056] | -0.030 (row1) to +0.002 | -0.152 (town10) to -0.021 |
+| mlp S+C | -0.019 [-0.026, -0.013] | -0.043 [-0.053, -0.035] | -0.040 (row1) to -0.002 | -0.089 (town10) to -0.004 |
+
+Normalised-regret gap, pooled (held - random CV; positive = worse): LORO +0.003 / +0.002 / +0.002 / +0.001 and LOTO +0.013 / +0.008 / +0.009 /
++0.005 for gbdt S / gbdt S+C / mlp S / mlp S+C.
+Per-town U (held out vs random CV), gbdt S: town03 0.178 vs 0.229; town06 -0.052 vs 0.043; town07 0.052 vs 0.084; town10 0.248 vs 0.448. gbdt S+C:
+town03 0.372 vs 0.414; town06 0.089 vs 0.129; town07 0.126 vs 0.145; town10 0.604 vs 0.759.
+
+Reading. Holding out a whole row costs little (pooled U gap -0.011 to -0.019, regret gap +0.001 to +0.003; several single-row CIs include 0), so the
+row-1-only to new-rows step in 9a is not mainly a row effect. Holding out a whole town costs more: pooled U gap -0.043 to -0.092, regret gap
++0.005 to +0.013, every pooled CI excludes 0, and town10 is the largest single loss for all four models. For gbdt S and mlp S the held-out U on
+town06 is negative (-0.05), i.e. the S-only scorer sent at a net loss there. The S+C models lose less than the S models under LOTO.
+Limitation: random CV scenes share a town (and often a map/layout) with training scenes, so part of its advantage is town familiarity.
+
+### 9c. Closed loop (from `closed_report_C.json` and `closed_report_Cplus.json`)
+
+Matched-rate G4 recall at the O-OBJT precision (p_target 0.591 on C, 0.540 on C+), AP and F1. Rates are kbit/s per UAV; values are interpolated
+across the five rate-matched thresholds of each rule. The point estimates below are from the `families` block, the contrasts from `contrasts`.
+AP and F1 differ between arms only in the third decimal (AP about 0.204 on C and 0.248 on C+ for every S+C arm), so G4 is the metric with spread.
+
+G4 recall at 0.10 / 0.15 kbit/s (S rules: 0.15 only, since lower rates are not reached):
+
+| arm | C @0.10 | C @0.15 | C+ @0.10 | C+ @0.15 |
+|---|---|---|---|---|
+| greedy-objt (centralised) | 0.212 | 0.236 | 0.218 | 0.243 |
+| q3u (centralised) | 0.211 | 0.219 | 0.217 | 0.225 |
+| frozen r2 gbdt S+C (93 scenes) | 0.218 | 0.220 | 0.227 | 0.233 |
+| frozen r2 mlp S+C (93 scenes) | 0.218 | 0.222 | n/a | n/a |
+| gbdt S+C 140 / 300 / 500 / 686-cv | 0.217 / 0.220 / 0.216 / 0.213 | 0.220 / 0.223 / 0.218 / 0.216 | 0.226 / 0.222 / 0.219 / 0.219 | 0.232 / 0.227 / 0.224 / 0.224 |
+| mlp S+C 140 / 300 / 500 / 686-cv | 0.225 / 0.218 / 0.219 / 0.222 | 0.228 / 0.221 / 0.223 / 0.225 | 0.230 / 0.221 / 0.221 / 0.222 | 0.238 / 0.229 / 0.229 / 0.229 |
+| gbdt S 140 / 300 / 500 / 686-cv (sender-side) | n/a (500, 686-cv: 0.176 / 0.176) | 0.177 / 0.177 / 0.178 / 0.177 | n/a | 0.191 / 0.188 / 0.186 / 0.185 |
+
+Paired contrasts of G4 at matched rate, size vs 140 and 686-cv vs 500 (point [CI]; rates 0.08 and 0.12 kbit/s):
+
+| contrast | C @0.08 | C @0.12 | C+ @0.08 | C+ @0.12 |
+|---|---|---|---|---|
+| gbdt S+C 300 - 140 | +0.004 [-0.000, +0.008] | +0.002 [-0.002, +0.007] | -0.003 [-0.006, -0.000] | -0.005 [-0.009, -0.002] |
+| gbdt S+C 500 - 140 | -0.001 [-0.006, +0.004] | -0.002 [-0.007, +0.003] | -0.005 [-0.009, -0.002] | -0.008 [-0.012, -0.005] |
+| gbdt S+C 686cv - 140 | -0.004 [-0.009, +0.000] | -0.005 [-0.010, +0.001] | -0.005 [-0.010, -0.002] | -0.008 [-0.012, -0.004] |
+| gbdt S+C 686cv - 500 | -0.004 [-0.007, -0.001] | -0.003 [-0.006, +0.000] | -0.001 [-0.002, +0.001] | +0.001 [-0.002, +0.003] |
+| mlp S+C 300 - 140 | -0.008 [-0.013, -0.004] | -0.005 [-0.010, -0.000] | -0.008 [-0.011, -0.004] | -0.009 [-0.013, -0.005] |
+| mlp S+C 500 - 140 | -0.009 [-0.014, -0.004] | -0.004 [-0.010, +0.002] | -0.009 [-0.014, -0.002] | -0.009 [-0.014, -0.003] |
+| mlp S+C 686cv - 140 | -0.005 [-0.011, +0.000] | -0.003 [-0.008, +0.002] | -0.007 [-0.012, -0.003] | -0.008 [-0.013, -0.004] |
+| mlp S+C 686cv - 500 | +0.004 [+0.001, +0.007] | +0.001 [-0.002, +0.004] | +0.001 [-0.003, +0.005] | +0.001 [-0.003, +0.005] |
+| gbdt S 686cv - 140 (@0.12 only) | | +0.000 [-0.004, +0.005] | | n/a (C+ has no 0.12 point for S) |
+
+For the same contrasts AP and F1 differ by at most 0.0006 (AP) and 0.0003 (F1) in absolute value; the intervals that exclude 0 are all negative or
+tiny (for example mlp S+C 300 - 140 on C @0.08: AP -0.0004 [-0.0009, +0.0001], F1 -0.0003 [-0.0006, -0.0001]).
+
+Learned scorers vs the baselines and vs the frozen round-2 scorer (G4 point [CI]; 686-cv models; AP and F1 for context at 0.10):
+
+| contrast | set | G4 @0.05 | G4 @0.10 | G4 @0.15 | AP @0.10 | F1 @0.10 |
+|---|---|---|---|---|---|---|
+| gbdt S+C 686cv - greedy-objt | C | +0.016 [+0.001, +0.030] | +0.001 [-0.018, +0.016] | -0.021 [-0.039, -0.005] | +0.0006 [+0.0002, +0.0012] | +0.0022 [+0.0013, +0.0029] |
+| gbdt S+C 686cv - greedy-objt | C+ | n/a | +0.001 [-0.013, +0.014] | -0.019 [-0.033, -0.007] | +0.0012 [+0.0005, +0.0020] | +0.0027 [+0.0020, +0.0034] |
+| gbdt S+C 686cv - q3u | C | +0.006 [-0.007, +0.017] | +0.002 [-0.014, +0.015] | -0.003 [-0.021, +0.013] | +0.0013 [+0.0006, +0.0021] | +0.0041 [+0.0027, +0.0054] |
+| gbdt S+C 686cv - q3u | C+ | n/a | +0.002 [-0.010, +0.013] | -0.001 [-0.014, +0.012] | +0.0018 [+0.0011, +0.0026] | +0.0049 [+0.0037, +0.0061] |
+| mlp S+C 686cv - greedy-objt | C | +0.022 [+0.008, +0.033] | +0.010 [-0.007, +0.023] | -0.011 [-0.029, +0.005] | +0.0007 [+0.0002, +0.0014] | +0.0022 [+0.0014, +0.0030] |
+| mlp S+C 686cv - greedy-objt | C+ | n/a | +0.004 [-0.011, +0.017] | -0.014 [-0.028, -0.003] | +0.0013 [+0.0006, +0.0022] | +0.0029 [+0.0022, +0.0036] |
+| mlp S+C 686cv - q3u | C | +0.011 [-0.002, +0.023] | +0.011 [-0.004, +0.023] | +0.007 [-0.012, +0.021] | +0.0014 [+0.0007, +0.0023] | +0.0041 [+0.0028, +0.0054] |
+| mlp S+C 686cv - q3u | C+ | n/a | +0.004 [-0.009, +0.017] | +0.004 [-0.011, +0.019] | +0.0019 [+0.0012, +0.0028] | +0.0051 [+0.0038, +0.0062] |
+| gbdt S 686cv - greedy-objt | C | n/a | -0.036 [-0.057, -0.021] | -0.059 [-0.080, -0.044] | -0.0013 [-0.0019, -0.0007] | -0.0001 [-0.0007, +0.0005] |
+| gbdt S 686cv - greedy-objt | C+ | n/a | n/a | -0.059 [-0.080, -0.041] | n/a | n/a |
+| gbdt S 686cv - q3u | C | n/a | -0.035 [-0.051, -0.023] | -0.042 [-0.060, -0.027] | -0.0007 [-0.0013, +0.0001] | +0.0018 [+0.0008, +0.0029] |
+| gbdt S 686cv - q3u | C+ | n/a | n/a | -0.040 [-0.054, -0.027] | n/a | n/a |
+| gbdt S+C 686cv - r2 gbdt S+C | C | -0.003 [-0.010, +0.002] | -0.005 [-0.011, +0.000] | -0.004 [-0.010, +0.002] | +0.0000 | -0.0002 |
+| gbdt S+C 686cv - r2 gbdt S+C | C+ | n/a | -0.008 [-0.013, -0.004] | -0.009 [-0.015, -0.004] | -0.0000 | -0.0001 |
+| mlp S+C 686cv - r2 gbdt S+C | C | +0.002 [-0.003, +0.007] | +0.004 [-0.001, +0.008] | +0.005 [+0.000, +0.010] | +0.0001 | -0.0002 |
+| mlp S+C 686cv - r2 gbdt S+C | C+ | n/a | -0.005 [-0.010, -0.001] | -0.004 [-0.008, +0.000] | +0.0001 | +0.0000 |
+
+(The AP and F1 columns for the r2 rows have CIs that include 0 in every case listed; the JSON has the intervals. For gbdt S 686cv - greedy-objt on
+C+ the 0.10 point is absent in the report because the S rule does not reach that rate there. "n/a" in the @0.05 column of C+ means the contrast
+was not reported because at least one arm has no interpolated value at that rate.)
+
+The frozen round-2 scorer itself (reused arms, 93 row-1 training scenes) against the centralised baselines, from the same JSONs (G4, C+ @0.10):
+r2 gbdt S+C - greedy-objt +0.009 [-0.007, +0.024], - q3u +0.010 [-0.004, +0.024]; at 0.15 on C+ -0.010 [-0.026, +0.003] and +0.008 [-0.007, +0.023].
+The 686-cv gbdt S+C scorer has G4 about 0.01 lower than r2 on C+ (above), with AP and F1 unchanged to the third decimal.
+
+### 9d. Answer
+
+1. Do more label scenes improve offline utility? Yes, on the E set (new-row scenes, held out from S140 to S500, and held out by fold for 686-cv).
+   U per decision rises by +0.09 to +0.15 from 93 to 686-cv for all four models (CIs exclude 0), mostly by 300 scenes; normalised regret falls by
+   0.015 to 0.024. Between 500 and 686-cv the gain is +0.002 to +0.012 with three of four CIs including 0. SEND-vs-SKIP AUC does not improve.
+2. Does it carry over to closed-loop matched-rate AP / G4? No effect detected on AP or F1 (size-vs-140 differences at most 0.0007 in AP and 0.0004 in F1 over all listed rates), and G4 recall
+   at matched precision is not higher with more labels: gbdt S+C and mlp S+C at 300 / 500 / 686-cv versus 140 are -0.009 to +0.004 on C and C+ (negative in all but two of the 24 cells listed in 9c), and
+   for the size-vs-140 contrasts the C+ intervals exclude 0 on the negative side at 0.08-0.12 (C partly includes 0). The 686-cv scorers versus the frozen 93-scene r2 scorer are
+   -0.003 to -0.009 on gbdt S+C (C+: excludes 0) and -0.005 to +0.005 on mlp S+C. The direction of the closed-loop G4 difference is the opposite
+   of the offline one, in both evaluation sets; its size (about one point of recall) is small next to the C-set sampling noise but the same sign
+   appears on C+ with disjoint scenes.
+3. Versus centralised baselines, the scaled S+C scorers behave like the frozen r2 scorer: G4 point estimates above greedy-objt / q3u at 0.05 kbit/s
+   (CI excludes 0 only against greedy-objt on C: gbdt +0.016 [+0.001, +0.030], mlp +0.022 [+0.008, +0.033]; against q3u the CIs include 0), CI includes 0 at
+   0.10, and below greedy-objt at 0.15 (-0.011 to -0.021; CI excludes 0 in 3 of 4 cases, the exception is mlp S+C on C: -0.011 [-0.029, +0.005]). AP and F1 are
+   higher by +0.0006 to +0.0019 (AP) and +0.002 to +0.005 (F1), CIs exclude 0. The sender-side S rules are below both baselines in G4
+   (-0.027 to -0.059 over the rates they reach, CIs exclude 0) at every size. On C their G4 does not move with size (0.177 / 0.177 / 0.178 / 0.177 at 0.15);
+   on C+ it drifts down (0.191 / 0.188 / 0.186 / 0.185 at 0.15; 686-cv - 140 -0.006 [-0.010, -0.003]).
+4. Transfer: rows transfer with a small loss; towns do not (U gap -0.043 to -0.092, town10 worst).
+
+### 9e. Limitations and things not checked
+
+- Closed-loop sample size: 29 scenes (C) and 32 (C+), one channel realisation per scene seed. The G4 differences discussed are 0.001-0.009; the
+  intervals only cover scene resampling, not seed or model-training variance (one model per size and fold, GBDT random_state 0, one MLP seed).
+- The offline label (dU = dTP - dFP at a fixed s_op) is not the closed-loop metric (G4 recall at matched precision, AP). Why offline utility gains
+  do not appear there was not tested here; no explanation is claimed.
+- Rate matching uses 5 thresholds fitted on the training decisions; sizes differ in the realised rate per threshold, so contrasts are taken after
+  interpolation to a common rate, and several S-rule contrasts exist only at 0.12-0.15 kbit/s.
+- The detector is in-sample on all these training scenes (section 7); the 686-cv models are trained on scenes from every town and row except their fold.
+- E is rows 2-5 only; the 93 and 140 sets are row 1 only, so the 93/140 -> 300 step confounds more labels with first exposure to new rows (9b shows
+  row transfer is cheap, which argues against a pure row effect but does not isolate it).
+- No TOST or equivalence margin was set for the 500 -> 686-cv flattening or for the closed-loop differences; "flat" above means CI includes 0.
+- Statements in 9c on C+ vs C are separate analyses, not pooled.

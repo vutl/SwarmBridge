@@ -182,6 +182,17 @@ def tune_pilot():
     print(json.dumps(out)[:2000])
 
 
+def _mini_cell_capped(c):
+    """_mini_cell under PREF6_MINI_MAXGB (address-space limit): None = the cell needs more and is deferred."""
+    gb = float(os.environ.get("PREF6_MINI_MAXGB", "0"))
+    if gb > 0:
+        resource.setrlimit(resource.RLIMIT_AS, (int(gb * 2**30),) * 2)
+    try:
+        return _mini_cell(c)
+    except MemoryError:
+        return None
+
+
 def _mini_cell(c):
     regime, h, K, kind, kp, dB, budget = c
     m = PM.make_model(h, K, regime, T=10)
@@ -241,8 +252,24 @@ def run_mini(procs):
     if ks:
         cells = [c for c in cells if c[2] in {int(k) for k in ks.split(",")}]
         allc = [c for c in allc if c[2] in {int(k) for k in ks.split(",")}]
-    with Pool(procs, maxtasksperchild=1) as pool, open(out, "a") as fo:   # fresh worker per cell: honest peak_rss_mb
-        for r in pool.imap_unordered(_mini_cell, cells):
+    # 27/12: one fresh process per cell (honest peak_rss_mb). A cell whose process is killed (out of memory) is reported and
+    # left missing; multiprocessing.Pool waited forever for it (26/12 23:07). Light cells first: link kinds with a delay
+    # reach 10 GB.
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+    cells.sort(key=lambda c: (c[2], c[3] != "K", c[5], c[6] == "dither", c[4] == 0.0))
+    assert procs == 1, "exact-DP cells run one at a time"
+    with open(out, "a") as fo:
+        for c in cells:
+            try:
+                with ProcessPoolExecutor(1) as ex:
+                    r = ex.submit(_mini_cell_capped, c).result()
+                why = "needs more than PREF6_MINI_MAXGB"
+            except BrokenProcessPool:
+                r, why = None, "process killed (memory)"
+            if r is None:
+                print("DEFERRED", *c, why, flush=True)
+                continue
             fo.write(json.dumps(r) + "\n")
             fo.flush()
             print(r["regime"], r["h"], r["K"], r["kind"], r["kp"], r["dB"], r["budget"],
