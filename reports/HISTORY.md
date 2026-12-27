@@ -344,6 +344,23 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**27/12 evening: label scaling of the predicted state, lossy channels OOF, matched controls started**
+(`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9.8-9.10, `channel-regimes-results.md`, `pref6-results.md` s8).
+- Label scaling, offline: the direct rule with geometry inputs rises from 0.194 to 0.364 utility per decision (93 to about 602
+  training scenes). The extra value of the predicted receiver state is +0.022, +0.021, +0.018 (CI > 0) and +0.008 (CI
+  includes 0). The decline itself is not resolved by a paired bootstrap (-0.014 [-0.034, +0.005]). Geometry inputs keep
+  their value (+0.079 at the largest size, CI > 0).
+- Closed loop, 35 OOF scenes, 0.12 kbit/s: geometry inputs give +0.0004 AP over SAB in R0, Li30 and Lb30 (CI > 0 in each).
+  The predicted state on top of the same inputs gives no detectable AP change in any of the three.
+- Consequence: the direct rule with geometry inputs is the default; the predicted-state stage is kept as an ablation.
+- Lossy-trained rules (32 scenes) stay below the frozen R0 rule. Confounded with the training set, so a matched test was
+  built: same scenes, same sources, only the label channel differs (32 scenes, then new labels for 93; `prm2_matched.sh`).
+- Closed loop of the rules trained on 639 scenes started (`prm2_scale_closed.sh`): offline gains did not transfer in the earlier
+  A5 scaling, so this is needed before any claim.
+- pref6 variants complete: the benefit of rollout sensing falls with the probe cost and is not detected at half a message per
+  probe; it is lost with delay 2, and turns negative when the responder also pays.
+- pref6 mini check: one cell spun for 13 h at its memory cap; cells now have a 90 min limit in the capped pass.
+
 **26-27/12: PRM target correction and corrected results** (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9).
 - Review of the 23/12 commits, P0 confirmed: version-1 held / coverage / gain targets contained the action executed at the
   decision frame. SKIP coverage was wrong on 1.5-3.7% of all rows and 9-22% of executed candidates (up to 42% at arrival).

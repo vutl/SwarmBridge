@@ -37,9 +37,20 @@ RATES = (0.03, 0.06, 0.09, 0.12, 0.15)
 RULES = ("PRM", "PRMg", "ABPRM")
 RULES2 = ("PRMg", "ABPRMg", "PRM2", "ABPRM2", "HYB2")
 Z_RULES = ("PRM", "ABPRM", "PRM2", "ABPRM2", "HYB2")
+RULES_X = ("AB2",)           # prm_deploy.py only: [FEAT_S, AB] direct utility (no geometry, no z)
+SET_SUFFIX = ("Full", "N93")  # prm_deploy.py model sets: 'ABPRMgFull' = design and model file 'ABPRMg.pkl' of the chunk's PRM_MODELS
 TARGETS = ("obs", "cov", "gain")
 VARIANT = "pred"
 _M = {}
+
+
+def base_rule(rule):
+    """design rule of a rule name; names of the prm_deploy model sets carry a suffix (ABPRMgFull, AB2N93) that only
+    separates the arm families of the reports. Every other name is returned unchanged."""
+    for s in SET_SUFFIX:
+        if rule.endswith(s) and rule[:-len(s)] in RULES2 + RULES_X:
+            return rule[:-len(s)]
+    return rule
 
 
 def zcols():
@@ -57,6 +68,8 @@ def design(S, AB, G, Z, rule):
         return np.c_[S, AB, G]
     if rule == "HYB2":
         return np.c_[S, AB, G, Z]
+    if rule == "AB2":
+        return np.c_[S, AB]
     raise ValueError(rule)
 
 
@@ -196,9 +209,10 @@ def train2():
 
 
 def _load(rule):
+    rule = base_rule(rule)
     if "A" not in _M:
         _M["A"] = pickle.load(open(MODELS / "stage_a.pkl", "rb"))
-    if (_M["A"].get("version", 1) >= 2) != (rule in RULES2) and rule != "PRMg":
+    if (_M["A"].get("version", 1) >= 2) != (rule in RULES2 + RULES_X) and rule != "PRMg":
         raise ValueError(f"rule {rule} does not match the stage-A model version in {MODELS}")
     if rule not in _M:
         _M[rule] = pickle.load(open(MODELS / f"{rule}.pkl", "rb"))["model"]
@@ -208,7 +222,8 @@ def _load(rule):
 def action(scene, fc, vtab, vinfl, vlog, r, f, rule, thr, seed, reg):
     import chan_policy as CP
     import rxb_policy as RP
-    if rule not in RULES + RULES2:
+    rule = base_rule(rule)
+    if rule not in RULES + RULES2 + RULES_X:
         raise ValueError(f"unknown PRM rule {rule}")
     cands = fc.cands[0]
     if not cands:
@@ -220,8 +235,8 @@ def action(scene, fc, vtab, vinfl, vlog, r, f, rule, thr, seed, reg):
     interval = float(np.median(np.diff(scene.T[:f + 1]))) if f else 0.5
     vi = PD.VARIANTS.index(A["variant"])
     pch = os.environ.get("PRM_PARR_CH", A.get("train_ch", "R0"))   # regime of the p_arr input (default: training)
-    G = np.array([np.nan_to_num(PD.input_row(scene, poses, int(m[0][0]), int(m[0][1]), r, f, pch, interval)[vi]
-                                .ravel(), nan=-1.0) for m in cands])
+    G = None if rule in RULES_X else np.array([np.nan_to_num(PD.input_row(scene, poses, int(m[0][0]), int(m[0][1]), r, f, pch,
+                                                                         interval)[vi].ravel(), nan=-1.0) for m in cands])
     Z = None
     if rule in Z_RULES:
         XA = np.c_[S, AB, G]

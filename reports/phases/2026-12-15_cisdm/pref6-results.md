@@ -190,3 +190,285 @@ C0c dec_ms mean 8.94
 ## 7. Files
 
 - Inputs read: `reports/phases/2026-12-15_cisdm/pref6-prereg.md`, `swarmbridge/experiments/swarmwm/a1/pref6_plan.py`, `runs/swarmwm/a1/pref6/{status.log, flags/*, logs/analyse_main.log, logs/main.log (tail), pilot_tuned.json, plan_main.jsonl, plan_main_analysis.json}`; `plan_variants.jsonl` and `plan_mini.jsonl` only for line counts and arm names.
+
+## 8. Variants stage (27/12)
+
+Source: `runs/swarmwm/a1/pref6/plan_variants.jsonl` (variants), `plan_main.jsonl` (main-stage counterparts and C0c), `plan_variants_analysis.json` (vs C0c). Contrasts against the main-stage counterpart are not in the analysis JSON; they were recomputed from the two jsonl files with the same estimator as `pref6_plan.analyse` (per-block difference on the same seeds, 95% t interval, df = 4). Script: `pref6_report_variants.py`. Same conventions as sections 1-7: dJ = J(arm) - J(reference), format dJ [95% CI]; sign counts are CI>0 / includes 0 / CI<0. With 4 points, sign counts and means over points are descriptive only; no multiplicity correction, no decision rule (prereg section 8).
+
+### 8.1 Completeness (checked 27/12)
+
+- Expected by `jobs_for('variants')` (non-lean): 4 points x 12 arms x 5 blocks = 240 lines. `plan_variants.jsonl` has 240 lines, 240 unique (point, arm, block) keys, 0 missing, 0 duplicated. All lines have (eb, base, M) = [(2000, 24000000, 256)].
+- Points: 0.12/0.03 K4 R5b4, 0.24/0.06 K4 R5b4, 0.24/0.06 K2 R5b4, 0.24/0.06 K4 R3. Arms (12): EVSI_J_d2, EVSI_J_dB, EVSI_J_kr, EVSI_J_strict, ROLL_J_credit, ROLL_J_d2, ROLL_J_dB, ROLL_J_k2, ROLL_J_k32, ROLL_J_k8, ROLL_J_kr, ROLL_J_strict.
+- `logs/variants.log` last lines: "variants: 240/240 expected lines present", "done". `flags/variants.done` and `flags/analyse_variants.done` exist; status log: "2026-12-26 18:42:52 analyse_variants exit 0". Variants file last modified 26/12 18:42:49, analysis JSON 26/12 18:42:52 (analysis is newer than the last variants row).
+- Recomputation of dJ vs C0c and its CI for all 4 x 12 cells from the jsonl: 0 mismatches with the analysis JSON (tolerance 1e-9). Every cell has nb = 5: True. Main-stage arms used as references: C0c, EVSI_J, ROLL_J, ROLL_J_k4 (all with 5 blocks at these 4 points).
+- The variants stage was run without `--lean` (all 12 arms at all 4 points, including EVSI variants).
+
+### 8.2 What each variant changes (from `pref6_plan.var_arms()`, `pref6-prereg.md` sections 2 and 5)
+
+All variants keep the main-stage send policy (C0c), M = 256, the main-stage seeds (24,000,000 + 10,000 b + e) and kind J (the physical probe: link outcome plus receiver content). They differ from the main-stage ROLL_J / EVSI_J only in the one setting named. Main-stage defaults: kappa_p = 1/16, kappa_r = 0, d_B = 0, delay 1, budget `dither`.
+
+| arm | change | plain meaning | main-stage counterpart |
+|---|---|---|---|
+| ROLL_J_k32 / ROLL_J_k8 / ROLL_J_k2 | kappa_p = 1/32, 1/8, 1/2 | a probe costs half / 2x / 8x as much of the prober's budget as in main (one send = 1) | ROLL_J (kappa_p 1/16); ROLL_J_k4 (kappa_p 1/4, main) is the next point of the same sweep |
+| ROLL_J_kr, EVSI_J_kr | kappa_r = kappa_p = 1/16 | the responder also pays 1/16 for each reply attempt; a responder with less than kappa_r left does not reply | ROLL_J, EVSI_J |
+| ROLL_J_dB, EVSI_J_dB | d_B = 0.5 | a probe that is not decoded while the forward link is Bad is detected with probability 0.5 (outcome B); in main it is never detected, so outcome N is the only non-decoded outcome | ROLL_J, EVSI_J |
+| ROLL_J_d2, EVSI_J_d2 | reply delay 2 | the probe outcome reaches the sender's filter at t+2 instead of t+1 | ROLL_J, EVSI_J |
+| ROLL_J_strict, EVSI_J_strict | budget rule `strict` | initial budget K, a send needs left >= 1, the first probe costs a whole send (4 - 1/16 leaves 3 sends), later probes up to 1/kappa_p are free | ROLL_J, EVSI_J (`dither`: initial budget K + U, cost proportional in expectation) |
+| ROLL_J_credit | budget rule `credit` | a send needs left > 0 (the last send may overdraw by < 1), the first probes are free until the spend reaches 1 | ROLL_J (`dither`) |
+
+Without probes all three budget rules reduce to C0c (tested, prereg section 7), so C0c is a valid comparator for every variant. The prereg (section 2) notes under `strict` the mini DP gives exactly zero probe value in the cells it checked, and under `credit` probes are almost free.
+
+### 8.3 Reference rows at the 4 variant points (main stage)
+
+| point | C0c J | ROLL_J (main) dJ vs C0c | ROLL_J_k4 (main) dJ vs C0c | EVSI_J (main) dJ vs C0c |
+|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | 0.3729 | +0.0099 [+0.0089,+0.0109] | +0.0026 [+0.0007,+0.0046] | -0.0003 [-0.0021,+0.0016] |
+| 0.24/0.06 K4 R5b4 | 0.1689 | +0.0046 [+0.0039,+0.0054] | +0.0007 [-0.0003,+0.0017] | -0.0020 [-0.0029,-0.0011] |
+| 0.24/0.06 K2 R5b4 | 0.1222 | +0.0015 [+0.0008,+0.0021] | +0.0009 [+0.0001,+0.0016] | +0.0002 [-0.0011,+0.0016] |
+| 0.24/0.06 K4 R3 | 0.1697 | -0.0002 [-0.0013,+0.0008] | +0.0001 [-0.0015,+0.0016] | -0.0018 [-0.0028,-0.0008] |
+
+### 8.4 Variant arms
+
+#### Summary over the 4 points
+
+| arm | counterpart | vs C0c: signs (CI>0/incl 0/CI<0), mean over 4 pts | vs counterpart: signs, mean over 4 pts | mean probes/agent | mean sends (C0c -> arm) |
+|---|---|---|---|---|---|
+| ROLL_J_k32 | ROLL_J | 3/1/0; +0.0046 | 0/4/0; +0.0007 | 3.77 | 3.45 -> 3.44 |
+| ROLL_J_k8 | ROLL_J | 3/1/0; +0.0022 | 0/2/2; -0.0017 | 2.19 | 3.45 -> 3.44 |
+| ROLL_J_k2 | ROLL_J | 0/4/0; +0.0004 | 0/2/2; -0.0035 | 0.44 | 3.45 -> 3.45 |
+| ROLL_J_kr | ROLL_J | 0/0/4; -0.0042 | 0/1/3; -0.0081 | 3.40 | 3.45 -> 3.22 |
+| ROLL_J_dB | ROLL_J | 3/1/0; +0.0049 | 1/3/0; +0.0010 | 3.76 | 3.45 -> 3.44 |
+| ROLL_J_d2 | ROLL_J | 0/4/0; +0.0008 | 0/2/2; -0.0031 | 2.55 | 3.45 -> 3.45 |
+| ROLL_J_strict | ROLL_J | 0/4/0; -0.0002 | 0/1/3; -0.0042 | 0.02 | 3.45 -> 3.45 |
+| ROLL_J_credit | ROLL_J | 3/1/0; +0.0043 | 0/4/0; +0.0003 | 4.54 | 3.45 -> 3.44 |
+| EVSI_J_kr | EVSI_J | 0/1/3; -0.0024 | 0/3/1; -0.0015 | 2.15 | 3.45 -> 3.29 |
+| EVSI_J_dB | EVSI_J | 0/2/2; -0.0006 | 0/4/0; +0.0004 | 3.71 | 3.45 -> 3.28 |
+| EVSI_J_d2 | EVSI_J | 0/2/2; -0.0043 | 0/2/2; -0.0034 | 4.01 | 3.45 -> 3.28 |
+| EVSI_J_strict | EVSI_J | 0/0/4; -0.0178 | 0/0/4; -0.0169 | 3.17 | 3.45 -> 2.75 |
+
+#### Observations (descriptive; numbers are in the tables of this section)
+
+- Probe cost (kappa_p sweep, ROLL_J): at the two K4 R5b4 points dJ vs C0c falls as kappa_p rises (0.12/0.03: +0.0119, +0.0099, +0.0052, +0.0026, +0.0011 at kappa_p 1/32, 1/16, 1/8, 1/4, 1/2; 0.24/0.06: +0.0045, +0.0046, +0.0022, +0.0007, +0.0008), and probes per agent fall from 5.3 / 6.1 (1/32) to 0.5 (1/2). kappa_p = 1/32 is not separated from 1/16 (0/4/0 vs ROLL_J). At kappa_p = 1/2 no point has CI > 0 vs C0c.
+- Responder pays (kappa_r = kappa_p): ROLL_J_kr is below C0c at all 4 points (4 CI<0; mean -0.0042) and below ROLL_J at 3 of 4; sends fall from 3.45 to 3.22 on average; the responder pays 0.131 of budget per agent and episode (EVSI_J_kr 0.081). EVSI_J_kr: 3 CI<0 vs C0c.
+- Bad detection (d_B = 0.5): ROLL_J_dB is +0.0010 over ROLL_J on average (1 CI>0 at 0.24/0.06 K2, 3 include 0); EVSI_J_dB is not separated from EVSI_J (0/4/0). At R3 the per-block J of ROLL_J_dB and ROLL_J are identical in all 5 blocks (dJ 0 [0, 0]); the same holds for EVSI_J_dB vs EVSI_J there.
+- Delay 2: ROLL_J_d2 is below ROLL_J at 2 of 4 points (the two K4 R5b4 points: -0.0076 and -0.0039), and vs C0c 0 CI>0 / 4 include 0. EVSI_J_d2 is below EVSI_J at 2 of 4 and below C0c at 2 of 4.
+- Budget rule: ROLL_J_strict probes almost never (0.02 per agent) and is not separated from C0c (0/4/0; dJ 0.0000 [-0.0000, +0.0000] at 0.12/0.03, and the other three points have intervals that include 0); it is below ROLL_J at 3 of 4 points, in line with the prereg statement that the first probe costs a whole send. ROLL_J_credit is not separated from ROLL_J (0/4/0; mean +0.0003) while using more probes (4.54 vs 3.19 per agent, mean over the 4 points; ROLL_J mean computed from the probe table in 8.4). EVSI_J_strict probes 3.17 per agent, loses sends (3.45 -> 2.75) and is below C0c at 4 of 4 points (mean -0.0178).
+- At the R3 point no variant arm has CI > 0 vs C0c.
+
+#### ROLL_J, probe-cost sweep (kappa_p 1/32, 1/8, 1/2; the 1/16 and 1/4 points are the main-stage ROLL_J and ROLL_J_k4 in 8.3)
+
+| point | arm | J | dJ vs C0c | dJ vs counterpart | counterpart | probes/agent | probe budget | sends | dec_ms |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | ROLL_J_k32 | 0.3848 | +0.0119 [+0.0106,+0.0132] | +0.0020 [-0.0001,+0.0040] | ROLL_J | 5.31 | 0.166 | 3.79 | 21.7 |
+| 0.12/0.03 K4 R5b4 | ROLL_J_k8 | 0.3781 | +0.0052 [+0.0033,+0.0071] | -0.0047 [-0.0060,-0.0034] | ROLL_J | 2.86 | 0.358 | 3.81 | 19.4 |
+| 0.12/0.03 K4 R5b4 | ROLL_J_k2 | 0.3740 | +0.0011 [-0.0009,+0.0031] | -0.0088 [-0.0111,-0.0065] | ROLL_J | 0.50 | 0.248 | 3.82 | 18.4 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_k32 | 0.1733 | +0.0045 [+0.0023,+0.0067] | -0.0001 [-0.0024,+0.0022] | ROLL_J | 6.06 | 0.189 | 3.99 | 20.6 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_k8 | 0.1711 | +0.0022 [+0.0001,+0.0043] | -0.0024 [-0.0042,-0.0006] | ROLL_J | 3.20 | 0.399 | 3.98 | 20.1 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_k2 | 0.1697 | +0.0008 [-0.0012,+0.0028] | -0.0038 [-0.0063,-0.0013] | ROLL_J | 0.52 | 0.261 | 3.98 | 20.3 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_k32 | 0.1241 | +0.0019 [+0.0007,+0.0031] | +0.0004 [-0.0010,+0.0018] | ROLL_J | 2.96 | 0.092 | 2.00 | 24.0 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_k8 | 0.1239 | +0.0016 [+0.0011,+0.0022] | +0.0002 [-0.0005,+0.0008] | ROLL_J | 2.05 | 0.256 | 2.00 | 24.6 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_k2 | 0.1226 | +0.0003 [-0.0016,+0.0023] | -0.0011 [-0.0030,+0.0008] | ROLL_J | 0.46 | 0.232 | 2.00 | 24.4 |
+| 0.24/0.06 K4 R3 | ROLL_J_k32 | 0.1700 | +0.0003 [-0.0014,+0.0021] | +0.0006 [-0.0016,+0.0028] | ROLL_J | 0.76 | 0.024 | 3.99 | 21.6 |
+| 0.24/0.06 K4 R3 | ROLL_J_k8 | 0.1696 | -0.0001 [-0.0022,+0.0021] | +0.0002 [-0.0019,+0.0022] | ROLL_J | 0.67 | 0.084 | 3.99 | 21.1 |
+| 0.24/0.06 K4 R3 | ROLL_J_k2 | 0.1692 | -0.0005 [-0.0016,+0.0006] | -0.0003 [-0.0019,+0.0013] | ROLL_J | 0.28 | 0.141 | 3.99 | 21.1 |
+
+#### ROLL_J, responder cost / Bad detection / delay 2
+
+| point | arm | J | dJ vs C0c | dJ vs counterpart | counterpart | probes/agent | probe budget | sends | dec_ms |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | ROLL_J_kr | 0.3645 | -0.0084 [-0.0107,-0.0061] | -0.0183 [-0.0211,-0.0155] | ROLL_J | 4.75 | 0.474 | 3.49 | 18.3 |
+| 0.12/0.03 K4 R5b4 | ROLL_J_dB | 0.3837 | +0.0108 [+0.0084,+0.0133] | +0.0009 [-0.0017,+0.0036] | ROLL_J | 4.61 | 0.288 | 3.80 | 18.9 |
+| 0.12/0.03 K4 R5b4 | ROLL_J_d2 | 0.3752 | +0.0023 [-0.0020,+0.0066] | -0.0076 [-0.0123,-0.0029] | ROLL_J | 3.41 | 0.213 | 3.82 | 19.5 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_kr | 0.1625 | -0.0064 [-0.0074,-0.0054] | -0.0110 [-0.0116,-0.0105] | ROLL_J | 5.50 | 0.558 | 3.57 | 21.1 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_dB | 0.1746 | +0.0058 [+0.0041,+0.0074] | +0.0011 [-0.0010,+0.0033] | ROLL_J | 5.95 | 0.372 | 3.98 | 21.2 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_d2 | 0.1696 | +0.0007 [-0.0014,+0.0028] | -0.0039 [-0.0063,-0.0016] | ROLL_J | 4.33 | 0.271 | 3.99 | 21.8 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_kr | 0.1211 | -0.0011 [-0.0017,-0.0005] | -0.0026 [-0.0030,-0.0022] | ROLL_J | 2.63 | 0.267 | 1.86 | 23.8 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_dB | 0.1256 | +0.0034 [+0.0023,+0.0044] | +0.0019 [+0.0006,+0.0031] | ROLL_J | 3.75 | 0.235 | 2.00 | 23.0 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_d2 | 0.1228 | +0.0006 [-0.0008,+0.0019] | -0.0009 [-0.0023,+0.0005] | ROLL_J | 1.90 | 0.119 | 2.00 | 23.6 |
+| 0.24/0.06 K4 R3 | ROLL_J_kr | 0.1689 | -0.0008 [-0.0016,-0.0000] | -0.0006 [-0.0020,+0.0009] | ROLL_J | 0.72 | 0.076 | 3.96 | 21.6 |
+| 0.24/0.06 K4 R3 | ROLL_J_dB | 0.1694 | -0.0002 [-0.0013,+0.0008] | +0.0000 [+0.0000,+0.0000] | ROLL_J | 0.73 | 0.046 | 3.99 | 23.1 |
+| 0.24/0.06 K4 R3 | ROLL_J_d2 | 0.1694 | -0.0003 [-0.0020,+0.0014] | -0.0001 [-0.0023,+0.0022] | ROLL_J | 0.56 | 0.035 | 3.99 | 25.5 |
+
+#### ROLL_J, budget rules
+
+| point | arm | J | dJ vs C0c | dJ vs counterpart | counterpart | probes/agent | probe budget | sends | dec_ms |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | ROLL_J_strict | 0.3729 | +0.0000 [-0.0000,+0.0000] | -0.0099 [-0.0109,-0.0089] | ROLL_J | 0.00 | 0.000 | 3.83 | 18.8 |
+| 0.12/0.03 K4 R5b4 | ROLL_J_credit | 0.3835 | +0.0106 [+0.0075,+0.0136] | +0.0007 [-0.0028,+0.0042] | ROLL_J | 6.46 | 0.403 | 3.78 | 17.9 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_strict | 0.1688 | -0.0000 [-0.0019,+0.0019] | -0.0047 [-0.0070,-0.0024] | ROLL_J | 0.06 | 0.004 | 3.98 | 20.5 |
+| 0.24/0.06 K4 R5b4 | ROLL_J_credit | 0.1730 | +0.0042 [+0.0029,+0.0054] | -0.0005 [-0.0014,+0.0005] | ROLL_J | 7.36 | 0.460 | 3.98 | 20.1 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_strict | 0.1221 | -0.0001 [-0.0010,+0.0008] | -0.0016 [-0.0024,-0.0007] | ROLL_J | 0.02 | 0.002 | 1.99 | 23.8 |
+| 0.24/0.06 K2 R5b4 | ROLL_J_credit | 0.1246 | +0.0023 [+0.0009,+0.0038] | +0.0009 [-0.0002,+0.0019] | ROLL_J | 3.53 | 0.220 | 2.00 | 23.7 |
+| 0.24/0.06 K4 R3 | ROLL_J_strict | 0.1688 | -0.0009 [-0.0019,+0.0001] | -0.0006 [-0.0017,+0.0004] | ROLL_J | 0.00 | 0.000 | 3.99 | 25.3 |
+| 0.24/0.06 K4 R3 | ROLL_J_credit | 0.1698 | +0.0001 [-0.0003,+0.0005] | +0.0003 [-0.0007,+0.0014] | ROLL_J | 0.80 | 0.050 | 3.99 | 22.6 |
+
+#### EVSI_J variants
+
+| point | arm | J | dJ vs C0c | dJ vs counterpart | counterpart | probes/agent | probe budget | sends | dec_ms |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | EVSI_J_kr | 0.3687 | -0.0042 [-0.0069,-0.0015] | -0.0039 [-0.0064,-0.0015] | EVSI_J | 2.99 | 0.293 | 3.59 | 80.8 |
+| 0.12/0.03 K4 R5b4 | EVSI_J_dB | 0.3731 | +0.0002 [-0.0016,+0.0019] | +0.0004 [-0.0018,+0.0027] | EVSI_J | 4.81 | 0.301 | 3.57 | 110.8 |
+| 0.12/0.03 K4 R5b4 | EVSI_J_d2 | 0.3615 | -0.0114 [-0.0122,-0.0106] | -0.0112 [-0.0124,-0.0100] | EVSI_J | 5.65 | 0.353 | 3.54 | 75.6 |
+| 0.12/0.03 K4 R5b4 | EVSI_J_strict | 0.3392 | -0.0337 [-0.0361,-0.0314] | -0.0335 [-0.0363,-0.0307] | EVSI_J | 4.67 | 0.292 | 2.95 | 78.3 |
+| 0.24/0.06 K4 R5b4 | EVSI_J_kr | 0.1659 | -0.0029 [-0.0045,-0.0014] | -0.0009 [-0.0032,+0.0014] | EVSI_J | 3.44 | 0.348 | 3.71 | 86.0 |
+| 0.24/0.06 K4 R5b4 | EVSI_J_dB | 0.1680 | -0.0009 [-0.0017,-0.0000] | +0.0012 [-0.0004,+0.0027] | EVSI_J | 6.20 | 0.388 | 3.69 | 122.8 |
+| 0.24/0.06 K4 R5b4 | EVSI_J_d2 | 0.1647 | -0.0041 [-0.0066,-0.0017] | -0.0021 [-0.0049,+0.0006] | EVSI_J | 6.33 | 0.396 | 3.70 | 82.7 |
+| 0.24/0.06 K4 R5b4 | EVSI_J_strict | 0.1515 | -0.0174 [-0.0190,-0.0158] | -0.0154 [-0.0170,-0.0138] | EVSI_J | 5.61 | 0.351 | 3.02 | 87.5 |
+| 0.24/0.06 K2 R5b4 | EVSI_J_kr | 0.1216 | -0.0006 [-0.0012,-0.0001] | -0.0009 [-0.0020,+0.0002] | EVSI_J | 1.93 | 0.196 | 1.89 | 94.6 |
+| 0.24/0.06 K2 R5b4 | EVSI_J_dB | 0.1225 | +0.0003 [-0.0018,+0.0023] | +0.0000 [-0.0026,+0.0027] | EVSI_J | 3.26 | 0.204 | 1.91 | 133.9 |
+| 0.24/0.06 K2 R5b4 | EVSI_J_d2 | 0.1211 | -0.0011 [-0.0029,+0.0006] | -0.0014 [-0.0024,-0.0003] | EVSI_J | 3.44 | 0.215 | 1.91 | 91.1 |
+| 0.24/0.06 K2 R5b4 | EVSI_J_strict | 0.1117 | -0.0106 [-0.0113,-0.0099] | -0.0108 [-0.0120,-0.0096] | EVSI_J | 1.96 | 0.123 | 1.46 | 68.2 |
+| 0.24/0.06 K4 R3 | EVSI_J_kr | 0.1677 | -0.0019 [-0.0045,+0.0006] | -0.0001 [-0.0023,+0.0021] | EVSI_J | 0.22 | 0.024 | 3.97 | 87.6 |
+| 0.24/0.06 K4 R3 | EVSI_J_dB | 0.1678 | -0.0018 [-0.0028,-0.0008] | +0.0000 [+0.0000,+0.0000] | EVSI_J | 0.58 | 0.036 | 3.96 | 99.1 |
+| 0.24/0.06 K4 R3 | EVSI_J_d2 | 0.1690 | -0.0007 [-0.0018,+0.0004] | +0.0012 [-0.0004,+0.0028] | EVSI_J | 0.61 | 0.038 | 3.96 | 104.1 |
+| 0.24/0.06 K4 R3 | EVSI_J_strict | 0.1601 | -0.0096 [-0.0112,-0.0081] | -0.0078 [-0.0091,-0.0064] | EVSI_J | 0.45 | 0.028 | 3.57 | 87.1 |
+
+#### kappa_p sweep in one table, ROLL_J, dJ vs C0c
+
+| point | 1/32 | 1/16 (main) | 1/8 | 1/4 (main) | 1/2 |
+|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | +0.0119 [+0.0106,+0.0132] | +0.0099 [+0.0089,+0.0109] | +0.0052 [+0.0033,+0.0071] | +0.0026 [+0.0007,+0.0046] | +0.0011 [-0.0009,+0.0031] |
+| 0.24/0.06 K4 R5b4 | +0.0045 [+0.0023,+0.0067] | +0.0046 [+0.0039,+0.0054] | +0.0022 [+0.0001,+0.0043] | +0.0007 [-0.0003,+0.0017] | +0.0008 [-0.0012,+0.0028] |
+| 0.24/0.06 K2 R5b4 | +0.0019 [+0.0007,+0.0031] | +0.0015 [+0.0008,+0.0021] | +0.0016 [+0.0011,+0.0022] | +0.0009 [+0.0001,+0.0016] | +0.0003 [-0.0016,+0.0023] |
+| 0.24/0.06 K4 R3 | +0.0003 [-0.0014,+0.0021] | -0.0002 [-0.0013,+0.0008] | -0.0001 [-0.0022,+0.0021] | +0.0001 [-0.0015,+0.0016] | -0.0005 [-0.0016,+0.0006] |
+
+Probes per agent for the same sweep (mean over blocks):
+
+| point | 1/32 | 1/16 (main) | 1/8 | 1/4 (main) | 1/2 |
+|---|---|---|---|---|---|
+| 0.12/0.03 K4 R5b4 | 5.31 | 4.39 | 2.86 | 1.43 | 0.50 |
+| 0.24/0.06 K4 R5b4 | 6.06 | 4.99 | 3.20 | 1.51 | 0.52 |
+| 0.24/0.06 K2 R5b4 | 2.96 | 2.64 | 2.05 | 1.20 | 0.46 |
+| 0.24/0.06 K4 R3 | 0.76 | 0.73 | 0.67 | 0.53 | 0.28 |
+
+### 8.5 Items from the prereg section 8 that apply here
+
+- Control (R3, i.i.d., link information worth exactly 0): the variant arms at the R3 point, dJ vs C0c: EVSI_J_d2 -0.0007 [-0.0018,+0.0004]; EVSI_J_dB -0.0018 [-0.0028,-0.0008]; EVSI_J_kr -0.0019 [-0.0045,+0.0006]; EVSI_J_strict -0.0096 [-0.0112,-0.0081]; ROLL_J_credit +0.0001 [-0.0003,+0.0005]; ROLL_J_d2 -0.0003 [-0.0020,+0.0014]; ROLL_J_dB -0.0002 [-0.0013,+0.0008]; ROLL_J_k2 -0.0005 [-0.0016,+0.0006]; ROLL_J_k32 +0.0003 [-0.0014,+0.0021]; ROLL_J_k8 -0.0001 [-0.0022,+0.0021]; ROLL_J_kr -0.0008 [-0.0016,-0.0000]; ROLL_J_strict -0.0009 [-0.0019,+0.0001]. There is no preregistered L-arm control for variants (item 2 concerns L arms; the variants use kind J, which contains receiver knowledge, so a small positive R3 value is not by itself a flag). Which arms have CI > 0 at R3: none; CI < 0: EVSI_J_dB, EVSI_J_strict, ROLL_J_kr.
+- Decision-time cost: see the `dec_ms` column. As in 4.4 it was measured on a fully loaded machine; only ratios are informative. Mean over the 4 points: C0c 10.1, ROLL_J 20.1, EVSI_J 68.9 ms (main stage); variants: EVSI_J_d2 88.4, EVSI_J_dB 116.6, EVSI_J_kr 87.3, EVSI_J_strict 80.3, ROLL_J_credit 21.1, ROLL_J_d2 22.6, ROLL_J_dB 21.6, ROLL_J_k2 21.1, ROLL_J_k32 22.0, ROLL_J_k8 21.3, ROLL_J_kr 21.2, ROLL_J_strict 22.1.
+- Responder budget paid per agent and episode (`paid_r`, mean over the 4 points): ROLL_J_kr 0.1312, EVSI_J_kr 0.0811; in the other variants kappa_r = 0.
+- Probe outcome counts per agent (G / B / N, mean over the 4 points): ROLL_J 4.16 / 0.00 / 5.41; ROLL_J_dB 4.94 / 1.31 / 5.03; EVSI_J 4.65 / 0.00 / 6.43; EVSI_J_dB 4.66 / 1.43 / 5.06. (ROLL_J and EVSI_J are the main-stage rows at the same 4 points.)
+
+### 8.6 Exact-DP mini check, K = 2 cells (PARTIAL)
+
+- Grid for K = 2 in the driver: 300 cells (2 regimes x 3 h x 50 kind / kappa_p / d_B / budget cells; kappa_p = 0 only under `strict`). `plan_mini.jsonl` (last modified 27/12 02:39:30) has 185 lines, 185 unique keys: **184 of 300 K = 2 cells done** and 1 K = 3 cell (K = 3 not run in this stage: 299 cells missing).
+- Missing K = 2 cells: 116. Of these, 5 are listed as `DEFERRED` in `logs/mini.log` (reasons: 2 x "needs more than PREF6_MINI_MAXGB", 3 x "process killed (memory)"); the other 111 have not been attempted or reported yet (the chain was restarted several times: status log lines: 2026-12-21 19:14:38 mini start; 2026-12-26 18:42:52 mini start; 2026-12-27 02:18:30 mini capped start; 2026-12-27 15:38:19 mini capped start). The log also has tracebacks from killed worker processes (`Process ForkProcess-...`).
+- Status at the time of writing: the stage is NOT finished. No `flags/mini.done`; `analyse` was not run on mini. Last status line is "2026-12-27 15:38:19 mini capped start", i.e. a capped run (`PREF6_MINI_MAXGB`, `PREF6_MINI_MAXMIN`) had just started. The counts above can change.
+- K = 2 cells done by (regime, h), out of 50 each: GE h=0.05: 50, GE h=0.1: 38, GE h=0.2: 24, IID h=0.05: 24, IID h=0.1: 24, IID h=0.2: 24. By regime: GE 112/150, IID 72/150; no IID cell under `dither` for kinds L and J is done yet.
+- Done / expected by (regime, kind, budget): GE J credit: 12/18; GE J dither: 8/18; GE J strict: 14/24; GE K credit: 9/9; GE K dither: 9/9; GE K strict: 12/12; GE L credit: 15/18; GE L dither: 14/18; GE L strict: 19/24; IID J credit: 9/18; IID J dither: 0/18; IID J strict: 12/24; IID K credit: 9/9; IID K dither: 9/9; IID K strict: 12/12; IID L credit: 9/18; IID L dither: 0/18; IID L strict: 12/24.
+
+Values are exact (no sampling error). OPT_noprobe = exact optimum without probes (of the same model and budget rule), OPT_probe = exact optimum with probes, evsi = value of the myopic EVSI rule, OPT_KL = optimum with free knowledge of link and receiver state (an upper reference for the information value, not an achievable value). Table: mean over the cells done in each group of (OPT_probe - OPT_noprobe) and (evsi - OPT_noprobe), and the largest value of each. Groups are not balanced (different cells missing), so means across groups are not comparable with each other.
+
+| regime | kind | budget | kappa_p | cells done | mean OPT_probe - OPT_noprobe | max | mean evsi - OPT_noprobe | max | mean OPT_KL - OPT_noprobe |
+|---|---|---|---|---|---|---|---|---|---|
+| GE | L | strict | 0 | 4 | +0.0996 | +0.1555 | +0.0802 | +0.1386 | +0.6041 |
+| GE | L | strict | 0.0625 | 5 | +0.0000 | +0.0000 | -0.1287 | +0.0000 | +0.6122 |
+| GE | L | strict | 0.25 | 5 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.6122 |
+| GE | L | strict | 0.5 | 5 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.6122 |
+| GE | L | credit | 0.0625 | 5 | +0.1083 | +0.1555 | +0.0241 | +0.0642 | +0.6122 |
+| GE | L | credit | 0.25 | 5 | +0.0719 | +0.1076 | +0.0000 | +0.0000 | +0.6122 |
+| GE | L | credit | 0.5 | 5 | +0.0214 | +0.0335 | +0.0000 | +0.0000 | +0.6122 |
+| GE | L | dither | 0.0625 | 4 | +0.0855 | +0.1353 | +0.0134 | +0.0252 | +0.6041 |
+| GE | L | dither | 0.25 | 5 | +0.0351 | +0.0539 | +0.0000 | +0.0000 | +0.6122 |
+| GE | L | dither | 0.5 | 5 | +0.0107 | +0.0167 | +0.0000 | +0.0000 | +0.6122 |
+| GE | K | strict | 0 | 3 | +0.0226 | +0.0262 | +0.0222 | +0.0261 | +0.6176 |
+| GE | K | strict | 0.0625 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | strict | 0.25 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | strict | 0.5 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | credit | 0.0625 | 3 | +0.0226 | +0.0262 | +0.0078 | +0.0123 | +0.6176 |
+| GE | K | credit | 0.25 | 3 | +0.0221 | +0.0255 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | credit | 0.5 | 3 | +0.0152 | +0.0176 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | dither | 0.0625 | 3 | +0.0221 | +0.0255 | +0.0078 | +0.0123 | +0.6176 |
+| GE | K | dither | 0.25 | 3 | +0.0144 | +0.0164 | +0.0000 | +0.0000 | +0.6176 |
+| GE | K | dither | 0.5 | 3 | +0.0076 | +0.0088 | +0.0000 | +0.0000 | +0.6176 |
+| GE | J | strict | 0 | 2 | +0.0870 | +0.1003 | +0.0508 | +0.0549 | +0.4688 |
+| GE | J | strict | 0.0625 | 4 | +0.0000 | +0.0000 | -0.1609 | +0.0000 | +0.5804 |
+| GE | J | strict | 0.25 | 4 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.5804 |
+| GE | J | strict | 0.5 | 4 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.5804 |
+| GE | J | credit | 0.0625 | 4 | +0.1185 | +0.1528 | +0.0695 | +0.0863 | +0.5804 |
+| GE | J | credit | 0.25 | 4 | +0.0854 | +0.1036 | +0.0041 | +0.0086 | +0.5804 |
+| GE | J | credit | 0.5 | 4 | +0.0391 | +0.0426 | +0.0000 | +0.0000 | +0.5804 |
+| GE | J | dither | 0.0625 | 2 | +0.0793 | +0.0899 | +0.0616 | +0.0635 | +0.4688 |
+| GE | J | dither | 0.25 | 3 | +0.0442 | +0.0512 | +0.0040 | +0.0063 | +0.5590 |
+| GE | J | dither | 0.5 | 3 | +0.0190 | +0.0202 | +0.0000 | +0.0000 | +0.5590 |
+| IID | L | strict | 0 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | strict | 0.0625 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | strict | 0.25 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | strict | 0.5 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | credit | 0.0625 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | credit | 0.25 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | L | credit | 0.5 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | strict | 0 | 3 | +0.0448 | +0.0560 | +0.0443 | +0.0554 | +0.1169 |
+| IID | K | strict | 0.0625 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | strict | 0.25 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | strict | 0.5 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | credit | 0.0625 | 3 | +0.0448 | +0.0560 | +0.0348 | +0.0554 | +0.1169 |
+| IID | K | credit | 0.25 | 3 | +0.0443 | +0.0554 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | credit | 0.5 | 3 | +0.0329 | +0.0415 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | dither | 0.0625 | 3 | +0.0441 | +0.0552 | +0.0344 | +0.0546 | +0.1169 |
+| IID | K | dither | 0.25 | 3 | +0.0298 | +0.0374 | +0.0000 | +0.0000 | +0.1169 |
+| IID | K | dither | 0.5 | 3 | +0.0164 | +0.0207 | +0.0000 | +0.0000 | +0.1169 |
+| IID | J | strict | 0 | 3 | +0.0448 | +0.0560 | +0.0443 | +0.0554 | +0.1169 |
+| IID | J | strict | 0.0625 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | J | strict | 0.25 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | J | strict | 0.5 | 3 | +0.0000 | +0.0000 | +0.0000 | +0.0000 | +0.1169 |
+| IID | J | credit | 0.0625 | 3 | +0.0448 | +0.0560 | +0.0348 | +0.0554 | +0.1169 |
+| IID | J | credit | 0.25 | 3 | +0.0443 | +0.0554 | +0.0000 | +0.0000 | +0.1169 |
+| IID | J | credit | 0.5 | 3 | +0.0329 | +0.0415 | +0.0000 | +0.0000 | +0.1169 |
+
+- Sanity relations over the 184 done cells: OPT_noprobe <= OPT_probe violated in 0, evsi <= OPT_probe violated in 0 (tolerance 1e-6).
+- IID with L probes (link information worth exactly 0): OPT_probe = OPT_noprobe in 21 of 21 done cells (max |diff| 0.00e+00).
+- `strict`, kappa_p > 0: OPT_probe - OPT_noprobe > 1e-9 in 0 of 63 done cells (by regime and kind: GE J: 0/12; GE K: 0/9; GE L: 0/15; IID J: 0/9; IID K: 0/9; IID L: 0/9).
+
+Detail, GE, h = 0.1, K = 2 (cells done only; `-` = not done):
+
+| kind | dB | budget | kappa_p | OPT_noprobe | OPT_probe | evsi | OPT_KL |
+|---|---|---|---|---|---|---|---|
+| L | 0 | strict | 0 | 13.3846 | 13.5146 | 13.5039 | 14.1240 |
+| L | 0 | strict | 0.0625 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0 | strict | 0.25 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0 | strict | 0.5 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0 | credit | 0.0625 | 13.3846 | 13.5146 | 13.4075 | 14.1240 |
+| L | 0 | credit | 0.25 | 13.3846 | 13.4737 | 13.3846 | 14.1240 |
+| L | 0 | credit | 0.5 | 13.3846 | 13.4026 | 13.3846 | 14.1240 |
+| L | 0 | dither | 0.0625 | 13.3846 | 13.4954 | 13.4064 | 14.1240 |
+| L | 0 | dither | 0.25 | 13.3846 | 13.4246 | 13.3846 | 14.1240 |
+| L | 0 | dither | 0.5 | 13.3846 | 13.3936 | 13.3846 | 14.1240 |
+| L | 0.5 | strict | 0 | 13.3846 | 13.5401 | 13.5232 | 14.1240 |
+| L | 0.5 | strict | 0.0625 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0.5 | strict | 0.25 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0.5 | strict | 0.5 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| L | 0.5 | credit | 0.0625 | 13.3846 | 13.5401 | 13.4111 | 14.1240 |
+| L | 0.5 | credit | 0.25 | 13.3846 | 13.4922 | 13.3846 | 14.1240 |
+| L | 0.5 | credit | 0.5 | 13.3846 | 13.4181 | 13.3846 | 14.1240 |
+| L | 0.5 | dither | 0.0625 | 13.3846 | 13.5198 | 13.4098 | 14.1240 |
+| L | 0.5 | dither | 0.25 | 13.3846 | 13.4385 | 13.3846 | 14.1240 |
+| L | 0.5 | dither | 0.5 | 13.3846 | 13.4013 | 13.3846 | 14.1240 |
+| K | 0 | strict | 0 | 13.3846 | 13.4089 | 13.4080 | 14.1240 |
+| K | 0 | strict | 0.0625 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| K | 0 | strict | 0.25 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| K | 0 | strict | 0.5 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| K | 0 | credit | 0.0625 | 13.3846 | 13.4089 | 13.3934 | 14.1240 |
+| K | 0 | credit | 0.25 | 13.3846 | 13.4085 | 13.3846 | 14.1240 |
+| K | 0 | credit | 0.5 | 13.3846 | 13.4022 | 13.3846 | 14.1240 |
+| K | 0 | dither | 0.0625 | 13.3846 | 13.4085 | 13.3934 | 14.1240 |
+| K | 0 | dither | 0.25 | 13.3846 | 13.4006 | 13.3846 | 14.1240 |
+| K | 0 | dither | 0.5 | 13.3846 | 13.3934 | 13.3846 | 14.1240 |
+| J | 0 | strict | 0.0625 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| J | 0 | strict | 0.25 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| J | 0 | strict | 0.5 | 13.3846 | 13.3846 | 13.3846 | 14.1240 |
+| J | 0 | credit | 0.0625 | 13.3846 | 13.5320 | 13.4490 | 14.1240 |
+| J | 0 | credit | 0.25 | 13.3846 | 13.4865 | 13.3853 | 14.1240 |
+| J | 0 | credit | 0.5 | 13.3846 | 13.4224 | 13.3846 | 14.1240 |
+| J | 0 | dither | 0.25 | 13.3846 | 13.4358 | 13.3851 | 14.1240 |
+| J | 0 | dither | 0.5 | 13.3846 | 13.4035 | 13.3846 | 14.1240 |
+
+The mini DP is a one-sender, one-receiver, two-fact model with an i.i.d. reverse link (prereg section 4); its numbers say what an exact planner could gain from probes in that reduced model, not what the simulated reference process (PRef) gives. K = 3 cells (3 to 3.6 GB each, over 1 h each) are not run here.
+
+### 8.7 Not checked / limitations
+
+- Only 4 points x 5 blocks per arm; per-point CIs have df = 4 and sign counts over 4 points are not a test. No multiplicity correction over 12 arms x 4 points x 2 reference types.
+- The variants share the main-stage tuning (none for ROLL / EVSI) and the main-stage defaults for everything not varied; each variant is one setting changed at a time, interactions (for example kappa_r with delay 2) were not run.
+- A single-point variant result is not a statement about the 12 R5b4 main points; the 4 points were chosen in the prereg (not by outcome).
+- `dec_ms` is from a loaded machine; sends differ across arms, so return differences mix probe information and fewer sends (as in section 5).
+- Exact-DP check: partial (above); no K = 3 cell; deferred cells were not diagnosed; mini results concern the reduced model only.
+- Everything here is the simulated reference process (PRef, synthetic Gilbert-Elliott channels); no UAV3D or detector data are involved.

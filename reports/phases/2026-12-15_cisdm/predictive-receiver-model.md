@@ -433,6 +433,351 @@ Offline on the same 32 scenes (4 scene folds, tested on the lossy labels; @R0 = 
    inputs.
 7. The privileged SC rule remains above HYB2 in every table, so part of the receiver-knowledge gap is still open.
 
-Pending: Li30 OOF and Lb30 (R0-trained and lossy-trained), label scaling, R0-trained AB / PRM rules on the 32 lossy scenes
-as the size-matched closed-loop control.
+The items pending here on 27/12 02:00 are in 9.8 (label scaling), 9.9 and 9.10 (Li30 OOF, Lb30).
 
+### 9.8 Label scaling of the predicted-state question (27/12)
+
+Question: does the predicted receiver state z add anything to the matched-input direct rule ABPRMg (S+AB+G) as the number of label scenes grows? Offline utility per decision on the same 186 test scenes (446404 candidate rows) at every level; training scenes 93 / 253 / 453 / 601-602 (the last level is 5-fold cross-validated, each fold tested on its own held-out scenes, pooled to the same 186 scenes). Sources: `runs/swarmwm/prm/v2/scale/offline_scale.json` (levels and contrasts per size) and `runs/swarmwm/prm/v2/scale/dod.json` (change of contrasts between sizes; script `prm_scale_dod.py`, 1000 paired scene resamples, the same resample indices for all levels and arms, seed 0). Before computing the new quantity the script recomputed every level and arm-contrast entry it uses and matched `offline_scale.json` exactly (max abs difference 0 over point estimates and interval ends). Brackets are 95% percentile intervals; * = interval excludes 0. Tables are generated from the JSON by a script.
+
+**Utility per decision by rule and size** (fitted threshold; growth with interval)
+
+| rule | 93 | 253 | 453 | ~602 (5-fold) | ~602 - 93 | ~602 - 253 |
+|---|---|---|---|---|---|---|
+| SAB | +0.162 | +0.262 | +0.290 | +0.286 | +0.124 [+0.100, +0.145]* | +0.024 [+0.010, +0.037]* |
+| ABPRMg | +0.194 | +0.330 | +0.357 | +0.364 | +0.170 [+0.142, +0.196]* | +0.035 [+0.021, +0.048]* |
+| S+AB+z | +0.242 | +0.329 | +0.357 | +0.352 | +0.110 [+0.090, +0.130]* | +0.023 [+0.009, +0.037]* |
+| HYB2 | +0.216 | +0.351 | +0.375 | +0.372 | +0.156 [+0.127, +0.181]* | +0.022 [+0.011, +0.033]* |
+
+**Contrast per size** (utility per decision; columns: fitted threshold, then matched send fraction 0.1 / 0.2 / 0.3)
+
+| contrast | train scenes | fitted thr | send 0.1 | send 0.2 | send 0.3 |
+|---|---|---|---|---|---|
+| HYB2 - ABPRMg (z added to S+AB+G) | 93 | +0.022 [+0.006, +0.040]* | +0.010 [-0.002, +0.024] | +0.001 [-0.015, +0.017] | +0.007 [-0.009, +0.022] |
+|  | 253 | +0.021 [+0.008, +0.033]* | -0.003 [-0.016, +0.012] | +0.005 [-0.009, +0.018] | +0.015 [+0.001, +0.029]* |
+|  | 453 | +0.018 [+0.004, +0.034]* | +0.008 [-0.004, +0.020] | +0.010 [-0.004, +0.025] | +0.012 [-0.001, +0.027] |
+|  | ~602 (5-fold) | +0.008 [-0.006, +0.022] | +0.006 [-0.006, +0.018] | +0.012 [-0.002, +0.026] | +0.015 [+0.004, +0.027]* |
+| (S+AB+z) - ABPRMg (z instead of G) | 93 | +0.048 [+0.026, +0.071]* | +0.010 [-0.006, +0.026] | +0.007 [-0.013, +0.027] | +0.013 [-0.007, +0.030] |
+|  | 253 | -0.000 [-0.019, +0.017] | -0.012 [-0.029, +0.005] | -0.009 [-0.028, +0.009] | -0.006 [-0.026, +0.010] |
+|  | 453 | +0.000 [-0.017, +0.016] | +0.000 [-0.016, +0.016] | -0.003 [-0.020, +0.013] | -0.004 [-0.020, +0.012] |
+|  | ~602 (5-fold) | -0.012 [-0.030, +0.006] | -0.004 [-0.019, +0.010] | -0.001 [-0.017, +0.016] | -0.004 [-0.019, +0.012] |
+| ABPRMg - SAB (G added to S+AB) | 93 | +0.032 [-0.000, +0.070] | +0.032 [+0.010, +0.057]* | +0.053 [+0.025, +0.083]* | +0.057 [+0.029, +0.089]* |
+|  | 253 | +0.068 [+0.045, +0.093]* | +0.048 [+0.027, +0.071]* | +0.060 [+0.034, +0.089]* | +0.051 [+0.030, +0.076]* |
+|  | 453 | +0.067 [+0.044, +0.092]* | +0.039 [+0.020, +0.060]* | +0.059 [+0.035, +0.085]* | +0.070 [+0.047, +0.096]* |
+|  | ~602 (5-fold) | +0.079 [+0.054, +0.105]* | +0.046 [+0.027, +0.067]* | +0.059 [+0.038, +0.083]* | +0.068 [+0.046, +0.092]* |
+
+**Change of the contrast between sizes** (difference of differences, large size minus small size; paired bootstrap over scenes)
+
+| contrast | sizes | fitted thr | send 0.1 | send 0.2 | send 0.3 |
+|---|---|---|---|---|---|
+| HYB2 - ABPRMg (z added to S+AB+G) | ~602 - 93 | -0.014 [-0.034, +0.005] | -0.005 [-0.021, +0.013] | +0.011 [-0.006, +0.029] | +0.008 [-0.009, +0.028] |
+|  | ~602 - 253 | -0.013 [-0.028, +0.004] | +0.009 [-0.006, +0.023] | +0.007 [-0.007, +0.021] | +0.000 [-0.012, +0.013] |
+|  | 453 - 93 | -0.004 [-0.023, +0.016] | -0.003 [-0.019, +0.013] | +0.009 [-0.010, +0.029] | +0.006 [-0.013, +0.026] |
+| (S+AB+z) - ABPRMg (z instead of G) | ~602 - 93 | -0.060 [-0.083, -0.036]* | -0.014 [-0.033, +0.006] | -0.008 [-0.028, +0.015] | -0.017 [-0.034, +0.002] |
+|  | ~602 - 253 | -0.012 [-0.030, +0.009] | +0.007 [-0.009, +0.024] | +0.008 [-0.009, +0.028] | +0.003 [-0.013, +0.022] |
+|  | 453 - 93 | -0.048 [-0.071, -0.024]* | -0.009 [-0.029, +0.012] | -0.010 [-0.032, +0.011] | -0.017 [-0.037, +0.004] |
+| ABPRMg - SAB (G added to S+AB) | ~602 - 93 | +0.046 [+0.018, +0.074]* | +0.014 [-0.008, +0.037] | +0.006 [-0.016, +0.031] | +0.011 [-0.013, +0.034] |
+|  | ~602 - 253 | +0.011 [-0.009, +0.027] | -0.002 [-0.017, +0.012] | -0.001 [-0.015, +0.014] | +0.017 [+0.001, +0.031]* |
+|  | 453 - 93 | +0.035 [+0.005, +0.062]* | +0.006 [-0.014, +0.027] | +0.006 [-0.017, +0.030] | +0.013 [-0.012, +0.036] |
+
+Reading of the tables:
+
+- Absolute growth. Every rule gains utility from 93 to ~602 scenes with an interval excluding 0 on all four metrics (fitted threshold: SAB +0.124, ABPRMg +0.170, S+AB+z +0.110, HYB2 +0.156). From 253 to ~602 the growth is smaller (+0.022 to +0.035 at the fitted threshold, * for all four rules); at matched send fractions it is * for the two rules with z at all three fractions, and for SAB and ABPRMg only for ABPRMg at 0.3.
+- z added to ABPRMg (HYB2 - ABPRMg): +0.022 / +0.021 / +0.018 / +0.008 at the fitted threshold for 93 / 253 / 453 / ~602 scenes; the first three exclude 0, the last includes 0. The change of this contrast between sizes is -0.014 [-0.034, +0.005] (~602 vs 93), -0.013 [-0.028, +0.004] (~602 vs 253) and -0.004 [-0.023, +0.016] (453 vs 93) at the fitted threshold, and all 12 entries of this contrast (three pairs, four metrics, i.e. including the matched fractions) include 0. The shrinkage of the z gain is therefore not resolved by the bootstrap: the data neither establish a decline nor exclude one.
+- Matched send fraction. HYB2 - ABPRMg includes 0 at 0.1 and 0.2 at every size. At 0.3 it excludes 0 at 253 and ~602 scenes (+0.015 in both) and includes 0 at 93 and 453; that is 2 of the 12 matched-fraction entries, uncorrected for multiplicity, and the other send fractions at those sizes include 0. I do not read these as a consistent z gain at the operating budget.
+- z instead of G ((S+AB+z) - ABPRMg): +0.048* at 93 scenes, -0.000 / +0.000 / -0.012 (all include 0) at 253 / 453 / ~602. The decline from 93 is resolved at the fitted threshold (~602 vs 93: -0.060 [-0.083, -0.036]*; 453 vs 93: -0.048*) and not at the matched send fractions (all intervals include 0). S+AB+z is not detectably better than ABPRMg at any size above 93.
+- G over SAB: +0.032 (lower end -0.000) at 93 scenes and +0.067 to +0.079* at larger sizes at the fitted threshold; at the matched send fractions it excludes 0 at every size. Its increase from 93 is resolved at the fitted threshold (~602 vs 93: +0.046*; 453 vs 93: +0.035*) and not at the matched fractions; ~602 vs 253 excludes 0 only at send fraction 0.3 (+0.017*).
+
+Caveats.
+
+- This is offline utility, not closed loop. The earlier A5 scaling showed offline gains that did not appear in the closed loop, so none of these contrasts should be carried over to closed-loop recovery without a closed-loop run.
+- The levels differ in more than the number of scenes: the 93-scene level has map row 1 only, whereas the larger levels (E) add rows 2-5, so part of the growth from 93 can come from map coverage and not from the count; the training sets are nested (93 in 253 in 453, and 453 in every ~602 fold; checked), so 253 / 453 / ~602 do not have that confound.
+- One fixed hyper-parameter set (not re-tuned per size) and one training seed were used. The intervals reflect resampling of the 186 test scenes only, not variation from training randomness.
+- The change-of-contrast table holds 36 intervals (3 contrasts, 3 size pairs, 4 metrics) and the per-size table 48; no multiplicity correction is applied, so intervals that exclude 0 by a small margin should be read with that in mind.
+- The transfer part of the scaling design (leave-one-row-out, leave-one-town-out) was still running when this section was written and is not covered here.
+
+### 9.9 Lossy channels: Li30 OOF and Lb30 design (27/12)
+
+Question: outside R0, (1) does the predicted receiver state help beyond the matched direct rule (HYB2, ABPRM2, PRM2 against ABPRMg), (2) does the geometry gain (ABPRMg - SAB) hold under loss, (3) what do rules trained on the lossy labels show. Compare with the R0 OOF table of 9.7 (d).
+
+Sources (all closed loop, scene bootstrap 1000, `*` = 95% interval excludes 0, no multiplicity correction): `runs/swarmwm/prm/v2/report_{Li30_oof, Li30_design, Lb30_design}.json` (rules trained on the R0 labels, regime-blind, reported at 0.12 kbit/s as in 9.7 (d)) and `runs/swarmwm/prm/lossy/report_*.json` (the same rules retrained on the 32 lossy label scenes of the regime; SABx = S+AB trained on the same lossy labels), plus the `_ack` versions (ACK bits charged). Lb30 OOF is still running for both families, so Lb30 has design scenes only. The design split has 12 scenes, so its intervals are wide; a CI that includes 0 means no difference was detected, not that the rules are equal.
+
+Rate choice. R0-trained rules have a point at 0.12 kbit/s in every uncharged report, so 9.7 (d) is reproduced at 0.12. Lossy-trained rules do not: at 0.12 these rules have no point in the uncharged reports: Li30 oof: ABPRMg, HYB2, ABPRM2; Li30 design: HYB2; Lb30 design: ABPRMg, ABPRM2. The lowest grid rate (0.05, 0.08, 0.10, 0.12, 0.15) at which SAB, SABx, ABPRMg, HYB2, ABPRM2, SC and q3u all have a point in all three reports is 0.15 (checked in the script), so the lossy-trained tables are at 0.15. R0-trained rules at 0.15 are given beside them for a same-rate comparison.
+
+**(a) R0-trained rules, regime-blind, 0.12 kbit/s, ACK bits not charged** (same layout as 9.7 (d); greedy is not in these reports because it runs last for lossy regimes).
+
+Li30 OOF (35) (report_Li30_oof.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0000 [-0.0002, +0.0003] | +0.0000 [-0.0002, +0.0003] | +0.005 [+0.000, +0.011]* |
+| ABPRM2 - ABPRMg | -0.0000 [-0.0003, +0.0002] | +0.0001 [-0.0001, +0.0004] | +0.006 [+0.001, +0.011]* |
+| PRM2 - ABPRMg | +0.0001 [-0.0002, +0.0003] | +0.0000 [-0.0003, +0.0003] | +0.004 [-0.001, +0.008] |
+| ABPRMg - SAB | +0.0004 [+0.0001, +0.0007]* | +0.0005 [+0.0002, +0.0007]* | +0.006 [+0.001, +0.010]* |
+| HYB2 - SAB | +0.0005 [+0.0000, +0.0009]* | +0.0005 [+0.0002, +0.0008]* | +0.011 [+0.005, +0.017]* |
+| ABPRMg - PRMg | +0.0000 [-0.0002, +0.0003] | +0.0000 [-0.0002, +0.0002] | -0.002 [-0.006, +0.002] |
+| HYB2 - q3u | +0.0015 [+0.0009, +0.0021]* | +0.0032 [+0.0023, +0.0041]* | -0.010 [-0.021, +0.003] |
+| SC - HYB2 | +0.0007 [+0.0003, +0.0011]* | +0.0012 [+0.0007, +0.0016]* | +0.020 [+0.013, +0.027]* |
+
+Li30 design (12) (report_Li30_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | -0.0000 [-0.0008, +0.0006] | +0.0001 [-0.0004, +0.0007] | +0.008 [-0.001, +0.016] |
+| ABPRM2 - ABPRMg | +0.0001 [-0.0009, +0.0009] | +0.0004 [-0.0003, +0.0010] | +0.007 [-0.003, +0.020] |
+| PRM2 - ABPRMg | +0.0002 [-0.0006, +0.0010] | +0.0005 [-0.0002, +0.0012] | +0.009 [-0.007, +0.026] |
+| ABPRMg - SAB | +0.0005 [-0.0000, +0.0012] | +0.0004 [-0.0003, +0.0013] | +0.011 [-0.005, +0.024] |
+| HYB2 - SAB | +0.0005 [-0.0001, +0.0011] | +0.0006 [-0.0001, +0.0012] | +0.019 [+0.009, +0.029]* |
+| ABPRMg - PRMg | -0.0002 [-0.0005, +0.0001] | -0.0003 [-0.0006, +0.0000] | -0.001 [-0.009, +0.005] |
+| HYB2 - q3u | +0.0015 [+0.0008, +0.0024]* | +0.0035 [+0.0021, +0.0052]* | -0.013 [-0.024, +0.002] |
+| SC - HYB2 | +0.0012 [+0.0004, +0.0023]* | +0.0017 [+0.0007, +0.0027]* | +0.023 [+0.007, +0.042]* |
+
+Lb30 design (12) (report_Lb30_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0003 [-0.0002, +0.0008] | +0.0002 [-0.0002, +0.0007] | +0.005 [-0.004, +0.015] |
+| ABPRM2 - ABPRMg | +0.0002 [-0.0005, +0.0008] | +0.0001 [-0.0007, +0.0009] | +0.001 [-0.010, +0.017] |
+| PRM2 - ABPRMg | -0.0000 [-0.0008, +0.0007] | +0.0000 [-0.0006, +0.0009] | +0.005 [-0.007, +0.026] |
+| ABPRMg - SAB | +0.0005 [+0.0000, +0.0010]* | +0.0006 [-0.0001, +0.0012] | +0.007 [-0.009, +0.017] |
+| HYB2 - SAB | +0.0008 [+0.0004, +0.0013]* | +0.0008 [+0.0003, +0.0015]* | +0.013 [-0.002, +0.026] |
+| ABPRMg - PRMg | -0.0003 [-0.0007, +0.0001] | -0.0001 [-0.0005, +0.0002] | +0.001 [-0.007, +0.006] |
+| HYB2 - q3u | +0.0017 [+0.0009, +0.0027]* | +0.0038 [+0.0022, +0.0056]* | -0.014 [-0.029, +0.000] |
+| SC - HYB2 | +0.0011 [+0.0004, +0.0018]* | +0.0016 [+0.0007, +0.0024]* | +0.027 [+0.008, +0.046]* |
+
+**(b) Lossy-trained rules, 0.15 kbit/s, ACK bits not charged.** SABx is the size-matched reference for ABPRMg / HYB2 / ABPRM2 (same lossy labels, 32 scenes); SAB is the frozen R0-trained rule, so any contrast against SAB mixes the regime with the training set (see 9.7 reading 6).
+
+Li30 OOF (35) (prm/lossy/report_Li30_oof.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | -0.0000 [-0.0003, +0.0003] | +0.0001 [-0.0002, +0.0005] | +0.002 [-0.005, +0.011] |
+| ABPRM2 - ABPRMg | +0.0004 [-0.0001, +0.0008] | +0.0005 [+0.0000, +0.0010]* | +0.009 [+0.000, +0.021]* |
+| ABPRMg - SABx | +0.0001 [-0.0004, +0.0005] | -0.0001 [-0.0006, +0.0003] | -0.004 [-0.015, +0.006] |
+| HYB2 - SABx | +0.0001 [-0.0003, +0.0004] | -0.0000 [-0.0004, +0.0003] | -0.003 [-0.011, +0.005] |
+| ABPRM2 - SABx | +0.0005 [+0.0002, +0.0008]* | +0.0004 [+0.0001, +0.0007]* | +0.005 [+0.000, +0.011]* |
+| SABx - SAB | -0.0010 [-0.0016, -0.0006]* | -0.0012 [-0.0015, -0.0008]* | -0.013 [-0.019, -0.007]* |
+| ABPRMg - SAB | -0.0009 [-0.0015, -0.0005]* | -0.0013 [-0.0019, -0.0007]* | -0.017 [-0.030, -0.006]* |
+| HYB2 - SAB | -0.0010 [-0.0014, -0.0006]* | -0.0012 [-0.0017, -0.0008]* | -0.015 [-0.027, -0.005]* |
+| HYB2 - q3u | +0.0002 [-0.0002, +0.0007] | +0.0019 [+0.0011, +0.0026]* | -0.036 [-0.048, -0.024]* |
+| SC - SABx | +0.0022 [+0.0015, +0.0029]* | +0.0028 [+0.0022, +0.0034]* | +0.043 [+0.037, +0.050]* |
+| SC - HYB2 | +0.0021 [+0.0015, +0.0028]* | +0.0029 [+0.0022, +0.0035]* | +0.046 [+0.036, +0.058]* |
+
+Li30 design (12) (prm/lossy/report_Li30_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | -0.0001 [-0.0007, +0.0003] | -0.0003 [-0.0010, +0.0002] | -0.006 [-0.015, +0.003] |
+| ABPRM2 - ABPRMg | +0.0001 [-0.0004, +0.0005] | +0.0000 [-0.0007, +0.0007] | -0.005 [-0.017, +0.012] |
+| ABPRMg - SABx | +0.0005 [-0.0001, +0.0013] | +0.0007 [-0.0001, +0.0016] | +0.010 [-0.006, +0.024] |
+| HYB2 - SABx | +0.0004 [-0.0001, +0.0008] | +0.0004 [+0.0000, +0.0008]* | +0.004 [-0.005, +0.010] |
+| ABPRM2 - SABx | +0.0006 [+0.0001, +0.0012]* | +0.0007 [+0.0001, +0.0014]* | +0.006 [-0.001, +0.013] |
+| SABx - SAB | -0.0016 [-0.0024, -0.0009]* | -0.0020 [-0.0026, -0.0013]* | -0.019 [-0.031, -0.008]* |
+| ABPRMg - SAB | -0.0010 [-0.0016, -0.0005]* | -0.0013 [-0.0018, -0.0007]* | -0.009 [-0.031, +0.004] |
+| HYB2 - SAB | -0.0012 [-0.0019, -0.0006]* | -0.0016 [-0.0019, -0.0011]* | -0.015 [-0.032, -0.005]* |
+| HYB2 - q3u | -0.0000 [-0.0005, +0.0005] | +0.0018 [+0.0007, +0.0032]* | -0.047 [-0.060, -0.036]* |
+| SC - SABx | +0.0032 [+0.0019, +0.0045]* | +0.0042 [+0.0028, +0.0055]* | +0.059 [+0.043, +0.079]* |
+| SC - HYB2 | +0.0028 [+0.0016, +0.0042]* | +0.0038 [+0.0026, +0.0050]* | +0.055 [+0.040, +0.080]* |
+
+Lb30 design (12) (prm/lossy/report_Lb30_design.json):
+
+| contrast | AP | F1 | G4 recall at matched precision |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0001 [-0.0005, +0.0006] | +0.0000 [-0.0006, +0.0007] | -0.003 [-0.013, +0.008] |
+| ABPRM2 - ABPRMg | +0.0003 [-0.0003, +0.0009] | +0.0003 [-0.0007, +0.0012] | +0.004 [-0.011, +0.022] |
+| ABPRMg - SABx | +0.0006 [-0.0003, +0.0015] | +0.0006 [-0.0004, +0.0015] | +0.007 [-0.013, +0.026] |
+| HYB2 - SABx | +0.0006 [-0.0000, +0.0014] | +0.0006 [-0.0001, +0.0013] | +0.003 [-0.009, +0.018] |
+| ABPRM2 - SABx | +0.0009 [+0.0003, +0.0016]* | +0.0009 [+0.0001, +0.0016]* | +0.011 [+0.003, +0.022]* |
+| SABx - SAB | -0.0013 [-0.0022, -0.0006]* | -0.0016 [-0.0023, -0.0009]* | -0.019 [-0.033, -0.007]* |
+| ABPRMg - SAB | -0.0007 [-0.0016, +0.0000] | -0.0010 [-0.0021, +0.0001] | -0.012 [-0.036, +0.002] |
+| HYB2 - SAB | -0.0007 [-0.0014, -0.0000]* | -0.0009 [-0.0017, -0.0003]* | -0.016 [-0.033, -0.003]* |
+| HYB2 - q3u | +0.0004 [-0.0002, +0.0009] | +0.0024 [+0.0012, +0.0039]* | -0.042 [-0.059, -0.025]* |
+| SC - SABx | +0.0032 [+0.0021, +0.0043]* | +0.0041 [+0.0029, +0.0051]* | +0.057 [+0.037, +0.079]* |
+| SC - HYB2 | +0.0026 [+0.0014, +0.0037]* | +0.0035 [+0.0022, +0.0046]* | +0.054 [+0.033, +0.077]* |
+
+**(c) Same rate, AP only: R0-trained vs lossy-trained at 0.15 kbit/s.** The geometry row is ABPRMg - SAB for R0-trained rules and ABPRMg - SABx for lossy-trained rules.
+
+| contrast (AP, 0.15) | Li30 OOF (35): R0-trained | Li30 OOF (35): lossy-trained | Li30 design (12): R0-trained | Li30 design (12): lossy-trained | Lb30 design (12): R0-trained | Lb30 design (12): lossy-trained |
+|---|---|---|---|---|---|---|
+| HYB2 - ABPRMg | +0.0000 [-0.0002, +0.0003] | -0.0000 [-0.0003, +0.0003] | -0.0001 [-0.0009, +0.0006] | -0.0001 [-0.0007, +0.0003] | +0.0003 [-0.0002, +0.0008] | +0.0001 [-0.0005, +0.0006] |
+| ABPRM2 - ABPRMg | -0.0001 [-0.0004, +0.0003] | +0.0004 [-0.0001, +0.0008] | -0.0000 [-0.0010, +0.0007] | +0.0001 [-0.0004, +0.0005] | +0.0001 [-0.0006, +0.0007] | +0.0003 [-0.0003, +0.0009] |
+| geometry gain (ABPRMg - SAB / SABx) | +0.0004 [+0.0001, +0.0007]* | +0.0001 [-0.0004, +0.0005] | +0.0005 [-0.0001, +0.0012] | +0.0005 [-0.0001, +0.0013] | +0.0005 [-0.0001, +0.0010] | +0.0006 [-0.0003, +0.0015] |
+| HYB2 - SAB / SABx | +0.0004 [-0.0000, +0.0008] | +0.0001 [-0.0003, +0.0004] | +0.0004 [-0.0002, +0.0010] | +0.0004 [-0.0001, +0.0008] | +0.0008 [+0.0003, +0.0013]* | +0.0006 [-0.0000, +0.0014] |
+| HYB2 - q3u | +0.0016 [+0.0010, +0.0023]* | +0.0002 [-0.0002, +0.0007] | +0.0016 [+0.0009, +0.0025]* | -0.0000 [-0.0005, +0.0005] | +0.0018 [+0.0010, +0.0028]* | +0.0004 [-0.0002, +0.0009] |
+| SC - HYB2 | +0.0007 [+0.0003, +0.0011]* | +0.0021 [+0.0015, +0.0028]* | +0.0012 [+0.0004, +0.0022]* | +0.0028 [+0.0016, +0.0042]* | +0.0011 [+0.0005, +0.0018]* | +0.0026 [+0.0014, +0.0037]* |
+
+**(d) AP levels** (mean AP at the stated rate, same files):
+
+| rule | rate | Li30 OOF (35) | Li30 design (12) | Lb30 design (12) |
+|---|---|---|---|---|
+| S | 0.12 | 0.2411 | 0.2437 | 0.2440 |
+| SAB | 0.12 | 0.2423 | 0.2447 | 0.2446 |
+| ABPRMg (R0-trained) | 0.12 | 0.2427 | 0.2453 | 0.2452 |
+| HYB2 (R0-trained) | 0.12 | 0.2428 | 0.2452 | 0.2455 |
+| q3u | 0.12 | 0.2413 | 0.2438 | 0.2438 |
+| SC | 0.12 | 0.2435 | 0.2465 | 0.2466 |
+| SAB | 0.15 | 0.2424 | 0.2450 | 0.2448 |
+| HYB2 (R0-trained) | 0.15 | 0.2429 | 0.2453 | 0.2456 |
+| SABx (lossy-trained) | 0.15 | 0.2414 | 0.2434 | 0.2435 |
+| ABPRMg (lossy-trained) | 0.15 | 0.2415 | 0.2439 | 0.2441 |
+| ABPRM2 (lossy-trained) | 0.15 | 0.2419 | 0.2440 | 0.2444 |
+| HYB2 (lossy-trained) | 0.15 | 0.2414 | 0.2438 | 0.2442 |
+| SC | 0.15 | 0.2436 | 0.2466 | 0.2467 |
+
+**(e) Recovered part of the S -> SC gap in AP** (ratio of sums, bootstrap interval; R0 columns from prm/v2/report_R0_*.json = 9.7 (d)).
+
+| rule | R0 OOF (35) | R0 design (12) | Li30 OOF (35), R0-trained | Li30 design (12), R0-trained | Lb30 design (12), R0-trained |
+|---|---|---|---|---|---|
+| SLB | 0.42 [0.29, 0.53] | 0.32 [0.11, 0.58] | 0.42 [0.26, 0.55] | 0.28 [0.01, 0.53] | 0.28 [-0.04, 0.68] |
+| SAB | 0.55 [0.44, 0.66] | 0.41 [0.21, 0.59] | 0.49 [0.31, 0.65] | 0.37 [0.04, 0.69] | 0.25 [-0.00, 0.48] |
+| PRMg | 0.64 [0.51, 0.76] | 0.53 [0.21, 0.81] | 0.66 [0.49, 0.82] | 0.63 [0.24, 0.94] | 0.56 [0.26, 0.82] |
+| ABPRMg | 0.69 [0.60, 0.78] | 0.39 [0.05, 0.68] | 0.67 [0.54, 0.80] | 0.56 [0.08, 0.94] | 0.46 [0.05, 0.80] |
+| PRM2 | 0.80 [0.69, 0.96] | 0.57 [0.38, 0.78] | 0.71 [0.56, 0.85] | 0.62 [0.35, 0.84] | 0.44 [0.20, 0.73] |
+| ABPRM2 | 0.78 [0.69, 0.91] | 0.53 [0.35, 0.73] | 0.65 [0.53, 0.77] | 0.58 [0.33, 0.87] | 0.52 [0.29, 0.76] |
+| HYB2 | 0.81 [0.68, 0.96] | 0.61 [0.36, 0.90] | 0.69 [0.56, 0.83] | 0.55 [0.26, 0.84] | 0.58 [0.30, 0.81] |
+
+Same rate 0.15, R0-trained and lossy-trained:
+
+| rule | Li30 OOF (35), R0-tr. | Li30 design (12), R0-tr. | Lb30 design (12), R0-tr. | Li30 OOF (35), lossy-tr. | Li30 design (12), lossy-tr. | Lb30 design (12), lossy-tr. |
+|---|---|---|---|---|---|---|
+| SAB (frozen) | 0.51 [0.34, 0.68] | 0.41 [0.08, 0.74] | 0.29 [0.03, 0.55] | 0.51 [0.34, 0.68] | 0.41 [0.08, 0.74] | 0.29 [0.03, 0.55] |
+| SABx | n/a | n/a | n/a | 0.08 [-0.25, 0.31] | -0.17 [-0.53, 0.11] | -0.19 [-0.44, -0.01] |
+| ABPRMg | 0.69 [0.55, 0.82] | 0.59 [0.12, 1.00] | 0.47 [0.08, 0.81] | 0.12 [-0.21, 0.34] | 0.02 [-0.34, 0.35] | 0.02 [-0.38, 0.33] |
+| ABPRM2 | 0.67 [0.54, 0.79] | 0.57 [0.33, 0.85] | 0.50 [0.29, 0.70] | 0.29 [0.02, 0.47] | 0.06 [-0.31, 0.38] | 0.15 [-0.16, 0.47] |
+| HYB2 | 0.70 [0.56, 0.85] | 0.55 [0.26, 0.83] | 0.59 [0.35, 0.78] | 0.11 [-0.20, 0.32] | -0.03 [-0.38, 0.30] | 0.05 [-0.32, 0.33] |
+
+**(f) ACK bits charged** (the `_ack` reports: 16 bits per ACK added to the rate, so rates are re-matched; key contrasts only). R0-trained, 0.12:
+
+| set | contrast | AP charged | F1 charged | G4 charged | interval vs 0 changes (uncharged -> charged) |
+|---|---|---|---|---|---|
+| Li30 OOF (35) | HYB2 - ABPRMg | +0.0000 [-0.0002, +0.0002] | +0.0000 [-0.0002, +0.0002] | +0.005 [+0.000, +0.011]* | none |
+| Li30 OOF (35) | ABPRM2 - ABPRMg | -0.0001 [-0.0004, +0.0002] | +0.0001 [-0.0002, +0.0003] | +0.006 [+0.000, +0.011]* | none |
+| Li30 OOF (35) | ABPRMg - SAB | +0.0005 [+0.0002, +0.0008]* | +0.0005 [+0.0002, +0.0007]* | +0.006 [+0.002, +0.011]* | none |
+| Li30 OOF (35) | HYB2 - SAB | +0.0005 [+0.0001, +0.0009]* | +0.0005 [+0.0002, +0.0009]* | +0.011 [+0.005, +0.018]* | none |
+| Li30 OOF (35) | HYB2 - q3u | +0.0014 [+0.0008, +0.0020]* | +0.0030 [+0.0022, +0.0038]* | -0.009 [-0.019, +0.003] | none |
+| Li30 OOF (35) | SC - HYB2 | +0.0008 [+0.0004, +0.0012]* | +0.0012 [+0.0008, +0.0016]* | +0.020 [+0.013, +0.027]* | none |
+| Li30 design (12) | HYB2 - ABPRMg | +0.0000 [-0.0007, +0.0006] | +0.0002 [-0.0004, +0.0007] | +0.007 [-0.001, +0.015] | none |
+| Li30 design (12) | ABPRM2 - ABPRMg | +0.0000 [-0.0009, +0.0008] | +0.0003 [-0.0004, +0.0009] | +0.005 [-0.004, +0.017] | none |
+| Li30 design (12) | ABPRMg - SAB | +0.0006 [+0.0001, +0.0012]* | +0.0005 [-0.0002, +0.0013] | +0.012 [-0.003, +0.025] | AP: includes 0 -> excludes 0 |
+| Li30 design (12) | HYB2 - SAB | +0.0006 [+0.0001, +0.0011]* | +0.0007 [-0.0000, +0.0013] | +0.019 [+0.011, +0.028]* | AP: includes 0 -> excludes 0 |
+| Li30 design (12) | HYB2 - q3u | +0.0014 [+0.0007, +0.0024]* | +0.0033 [+0.0019, +0.0049]* | -0.012 [-0.023, +0.003] | none |
+| Li30 design (12) | SC - HYB2 | +0.0012 [+0.0003, +0.0022]* | +0.0016 [+0.0006, +0.0027]* | +0.023 [+0.007, +0.043]* | none |
+| Lb30 design (12) | HYB2 - ABPRMg | +0.0003 [-0.0001, +0.0008] | +0.0003 [-0.0002, +0.0007] | +0.005 [-0.004, +0.013] | none |
+| Lb30 design (12) | ABPRM2 - ABPRMg | +0.0001 [-0.0005, +0.0007] | +0.0000 [-0.0007, +0.0009] | -0.000 [-0.010, +0.015] | none |
+| Lb30 design (12) | ABPRMg - SAB | +0.0006 [+0.0001, +0.0010]* | +0.0006 [+0.0000, +0.0012]* | +0.008 [-0.007, +0.018] | F1: includes 0 -> excludes 0 |
+| Lb30 design (12) | HYB2 - SAB | +0.0009 [+0.0005, +0.0014]* | +0.0009 [+0.0003, +0.0015]* | +0.013 [-0.001, +0.025] | none |
+| Lb30 design (12) | HYB2 - q3u | +0.0016 [+0.0008, +0.0028]* | +0.0036 [+0.0020, +0.0054]* | -0.014 [-0.029, +0.001] | none |
+| Lb30 design (12) | SC - HYB2 | +0.0011 [+0.0004, +0.0018]* | +0.0015 [+0.0006, +0.0024]* | +0.027 [+0.009, +0.047]* | none |
+
+Lossy-trained, 0.15:
+
+| set | contrast | AP charged | F1 charged | G4 charged | interval vs 0 changes (uncharged -> charged) |
+|---|---|---|---|---|---|
+| Li30 OOF (35) | HYB2 - ABPRMg | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 OOF (35) | ABPRM2 - ABPRMg | +0.0004 [-0.0001, +0.0008] | +0.0005 [-0.0000, +0.0010] | +0.010 [+0.000, +0.022]* | F1: excluded 0 -> includes 0 |
+| Li30 OOF (35) | ABPRMg - SABx | +0.0001 [-0.0004, +0.0005] | -0.0001 [-0.0007, +0.0003] | -0.004 [-0.015, +0.005] | none |
+| Li30 OOF (35) | HYB2 - SABx | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 OOF (35) | ABPRM2 - SABx | +0.0005 [+0.0002, +0.0008]* | +0.0004 [+0.0001, +0.0007]* | +0.006 [+0.000, +0.012]* | none |
+| Li30 OOF (35) | SABx - SAB | -0.0010 [-0.0015, -0.0005]* | -0.0011 [-0.0015, -0.0008]* | -0.012 [-0.019, -0.006]* | none |
+| Li30 OOF (35) | HYB2 - q3u | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 OOF (35) | SC - HYB2 | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 design (12) | HYB2 - ABPRMg | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 design (12) | ABPRM2 - ABPRMg | +0.0001 [-0.0004, +0.0005] | +0.0001 [-0.0006, +0.0007] | -0.002 [-0.016, +0.016] | none |
+| Li30 design (12) | ABPRMg - SABx | +0.0006 [-0.0001, +0.0014] | +0.0007 [-0.0001, +0.0016] | +0.011 [-0.004, +0.024] | none |
+| Li30 design (12) | HYB2 - SABx | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 design (12) | ABPRM2 - SABx | +0.0006 [+0.0002, +0.0012]* | +0.0007 [+0.0002, +0.0014]* | +0.009 [+0.002, +0.016]* | G4: includes 0 -> excludes 0 |
+| Li30 design (12) | SABx - SAB | -0.0015 [-0.0023, -0.0009]* | -0.0019 [-0.0025, -0.0013]* | -0.019 [-0.032, -0.007]* | none |
+| Li30 design (12) | HYB2 - q3u | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Li30 design (12) | SC - HYB2 | no point at 0.15 kbit/s in the charged report | | | n/a |
+| Lb30 design (12) | HYB2 - ABPRMg | +0.0001 [-0.0005, +0.0006] | +0.0000 [-0.0007, +0.0007] | -0.003 [-0.013, +0.010] | none |
+| Lb30 design (12) | ABPRM2 - ABPRMg | +0.0003 [-0.0003, +0.0009] | +0.0002 [-0.0007, +0.0011] | +0.004 [-0.011, +0.021] | none |
+| Lb30 design (12) | ABPRMg - SABx | +0.0006 [-0.0004, +0.0015] | +0.0005 [-0.0005, +0.0015] | +0.005 [-0.015, +0.025] | none |
+| Lb30 design (12) | HYB2 - SABx | +0.0006 [-0.0001, +0.0014] | +0.0006 [-0.0002, +0.0012] | +0.002 [-0.011, +0.017] | none |
+| Lb30 design (12) | ABPRM2 - SABx | +0.0009 [+0.0003, +0.0016]* | +0.0008 [+0.0000, +0.0016]* | +0.009 [+0.000, +0.021]* | none |
+| Lb30 design (12) | SABx - SAB | -0.0013 [-0.0021, -0.0006]* | -0.0015 [-0.0022, -0.0008]* | -0.016 [-0.029, -0.005]* | none |
+| Lb30 design (12) | HYB2 - q3u | +0.0003 [-0.0003, +0.0009] | +0.0023 [+0.0010, +0.0038]* | -0.041 [-0.058, -0.024]* | none |
+| Lb30 design (12) | SC - HYB2 | +0.0025 [+0.0014, +0.0037]* | +0.0034 [+0.0022, +0.0046]* | +0.053 [+0.031, +0.075]* | none |
+
+Over all contrasts in the reports (3 metrics each; cells with no charged counterpart are not compared):
+
+| set | R0-trained 0.12: cells compared / interval-vs-0 changes / no charged point / max |AP change| | lossy-trained 0.15: same |
+|---|---|---|
+| Li30 OOF (35) | 36 / 0 / 12 / 0.0001 | 33 / 2 / 18 / 0.0001 |
+| Li30 design (12) | 48 / 2 / 0 / 0.0001 | 33 / 1 / 30 / 0.0001 |
+| Lb30 design (12) | 48 / 1 / 0 / 0.0001 | 63 / 0 / 15 / 0.0001 |
+
+Changes (contrast @ rate, metric, direction):
+
+- Li30 OOF (35), R0-trained: none
+- Li30 OOF (35), lossy-trained: ABPRM2 - SAB @ 0.15 G4 lost (bound within 0.0009 of 0); ABPRM2 - ABPRMg @ 0.15 F1 lost (bound within 0.0000 of 0)
+- Li30 design (12), R0-trained: ABPRMg - SAB @ 0.12 AP gained (bound within 0.0001 of 0); HYB2 - SAB @ 0.12 AP gained (bound within 0.0001 of 0)
+- Li30 design (12), lossy-trained: ABPRM2 - SABx @ 0.15 G4 gained (bound within 0.0017 of 0)
+- Lb30 design (12), R0-trained: ABPRMg - SAB @ 0.12 F1 gained (bound within 0.0001 of 0)
+- Lb30 design (12), lossy-trained: none
+
+**Reading (neutral; 12 design scenes are few, so the design columns mostly bound effects rather than locate them).**
+
+1. Predicted state beyond the matched direct rule, R0-trained. AP: the interval excludes 0 in 0 of 9 cells (HYB2, ABPRM2, PRM2 minus ABPRMg, three sets). HYB2 - ABPRMg in AP: +0.0000 [-0.0002, +0.0003] (Li30 OOF), -0.0000 [-0.0008, +0.0006] (Li30 design), +0.0003 [-0.0002, +0.0008] (Lb30 design); in R0 OOF it was +0.0003 [-0.0000, +0.0007] with F1 and G4 intervals above 0 (9.7 (d)). In G4 recall the interval excludes 0 for: HYB2 - ABPRMg in Li30 OOF (35), ABPRM2 - ABPRMg in Li30 OOF (35); those intervals have a lower bound at or just above 0. F1 (HYB2 - ABPRMg): +0.0000 [-0.0002, +0.0003] in Li30 OOF. So the R0 signature (small F1 and G4 gains, AP interval touching 0) is weaker here: it is detected only in G4 recall in Li30 OOF (and not in F1 or AP in any set). The AP upper bound is +0.0003 in Li30 OOF, at the R0 point estimate (+0.0003), but +0.0006 and +0.0008 in the two 12-scene sets, so these sets do not exclude a gain larger than the R0 one.
+2. Geometry gain under loss, R0-trained rules. ABPRMg - SAB in AP: +0.0004 [+0.0001, +0.0007]* (Li30 OOF), +0.0005 [-0.0000, +0.0012] (Li30 design), +0.0005 [+0.0000, +0.0010]* (Lb30 design); R0 OOF was +0.0004 [+0.0001, +0.0007]*. The point estimates are +0.0004 to +0.0005 in all three sets, within 0.0001 of R0 OOF; the interval excludes 0 in Li30 OOF and Lb30 design (lower bound +0.0000 there) and touches 0 in Li30 design. Adding AB to geometry (ABPRMg - PRMg) stays at 0 (+0.0000 [-0.0002, +0.0003] in Li30 OOF; design: -0.0002 [-0.0005, +0.0001], -0.0003 [-0.0007, +0.0001]), as in R0 OOF, so the SAB -> ABPRMg gain is attributable to the geometry inputs in this comparison. The gain does hold in loss for the R0-trained rules, within the resolution of these scenes.
+3. Lossy-trained rules. Size-matched geometry gain, ABPRMg - SABx in AP: +0.0001 [-0.0004, +0.0005] (Li30 OOF), +0.0005 [-0.0001, +0.0013] (Li30 design), +0.0006 [-0.0003, +0.0015] (Lb30 design): positive points in all three, every interval includes 0. Predicted state, HYB2 - ABPRMg: -0.0000 [-0.0003, +0.0003] / -0.0001 [-0.0007, +0.0003] / +0.0001 [-0.0005, +0.0006] (same order), includes 0 in AP, F1 and G4 in all three; ABPRM2 - ABPRMg in Li30 OOF is +0.0005 [+0.0000, +0.0010]* in F1 and +0.009 [+0.000, +0.021]* in G4 (intervals exclude 0), with AP +0.0004 [-0.0001, +0.0008]. ABPRM2 - SABx excludes 0 in AP in all three sets (+0.0005 [+0.0002, +0.0008]*; +0.0006 [+0.0001, +0.0012]*; +0.0009 [+0.0003, +0.0016]*), but ABPRM2 - ABPRMg includes 0 in AP in all three, so this cannot be split into predicted state and geometry. The lossy-trained HYB2 is below the frozen SAB in AP in all three sets (-0.0010 [-0.0014, -0.0006]* in Li30 OOF), and ABPRMg is below it in Li30 OOF and Li30 design but not detectably in Lb30 design (-0.0007 [-0.0016, +0.0000]) and SABx - SAB is negative in all sets (-0.0010 [-0.0016, -0.0006]* in Li30 OOF); the recovered share of the S -> SC gap is about 0 or negative for SABx (table (e)), against 0.51 [0.34, 0.68] for SAB in Li30 OOF (design 0.41 [0.08, 0.74], 0.29 [0.03, 0.55]). Because the lossy training set has 32 scenes and the frozen SAB comes from the R0 training, regime and training size are confounded (9.7 reading 6); the label-scaling run is the test of the size part. Against centralised q3u, R0-trained HYB2 has AP above (+0.0015 to +0.0017 at 0.12; +0.0016 to +0.0018 at 0.15; intervals exclude 0), lossy-trained HYB2 does not differ detectably at 0.15 (+0.0002 [-0.0002, +0.0007]; -0.0000 [-0.0005, +0.0005]; +0.0004 [-0.0002, +0.0009]). F1 is above q3u for both families in all three sets. G4 recall is below q3u for the lossy-trained HYB2 in all three sets (intervals exclude 0), but for the R0-trained HYB2 its interval includes 0 in all three (point estimates -0.010 to -0.014), so a G4 deficit is not detected there.
+4. Open gap to the privileged rule. SC - HYB2 in AP excludes 0 in every set: R0-trained +0.0007 [+0.0003, +0.0011]* / +0.0012 [+0.0004, +0.0023]* / +0.0011 [+0.0004, +0.0018]*; lossy-trained at 0.15 +0.0021 [+0.0015, +0.0028]* / +0.0028 [+0.0016, +0.0042]* / +0.0026 [+0.0014, +0.0037]*. HYB2 recovers 0.69 [0.56, 0.83] of the S -> SC gap in Li30 OOF (R0 OOF: 0.81 [0.68, 0.96]); the intervals overlap, so no loss-related decrease is established, and the design columns are wide.
+5. ACK charging. The comparisons in (f) give: R0-trained, 3 interval-vs-0 changes in 132 compared cells; lossy-trained, 3 changes in 129 compared cells, and the largest change of an AP point estimate is 0.0001 (R0-trained) and 0.0001 (lossy-trained). Each change is one interval bound crossing 0: the crossing bound is within 0.0001 of 0 in AP and F1 and within 0.0017 in G4 (largest over the changes, from either report), so these are shifts of an interval bound near 0 (AP point changes are given in the table above). In the lossy-trained Li30 reports HYB2 has no point at 0.15 once ACK bits are charged (OOF and design), so its contrasts there are not available; the cause (operating-point grid versus the charged rate) was not examined. No conclusion in readings 1-4 changes.
+6. Not established here: whether lossy-trained models improve with more scenes, and the effect of the label channel at equal scenes and sources (prm2_matched.sh, running); greedy is absent from these reports. Lb30 OOF for the R0-trained rules is in 9.10; for the lossy-trained rules it is still running.
+
+### 9.10 Lb30 OOF and the three channels together (27/12)
+
+R0-trained rules, 35 OOF scenes, 0.12 kbit/s, ACK bits not charged (report_{R0,Li30,Lb30}_oof.json). Lb30 = burst loss, mean 30%. `*` = 95% scene-bootstrap interval excludes 0; no multiplicity correction. The three channels use the same scenes, so they are not independent replications.
+
+**AP**
+
+| contrast | R0 | Li30 | Lb30 |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.0003 [-0.0000, +0.0007] | +0.0000 [-0.0002, +0.0003] | +0.0001 [-0.0002, +0.0003] |
+| ABPRM2 - ABPRMg | +0.0002 [-0.0001, +0.0006] | -0.0000 [-0.0003, +0.0002] | +0.0002 [-0.0001, +0.0005] |
+| PRM2 - ABPRMg | +0.0003 [-0.0001, +0.0007] | +0.0001 [-0.0002, +0.0003] | +0.0002 [-0.0002, +0.0004] |
+| ABPRMg - SAB | +0.0004 [+0.0001, +0.0007]* | +0.0004 [+0.0001, +0.0007]* | +0.0004 [+0.0001, +0.0007]* |
+| HYB2 - SAB | +0.0007 [+0.0003, +0.0012]* | +0.0005 [+0.0000, +0.0009]* | +0.0005 [+0.0001, +0.0008]* |
+| ABPRMg - PRMg | +0.0002 [-0.0001, +0.0005] | +0.0000 [-0.0002, +0.0003] | +0.0001 [-0.0001, +0.0004] |
+| ABPRMg - q3u | +0.0017 [+0.0008, +0.0027]* | +0.0014 [+0.0008, +0.0021]* | +0.0014 [+0.0007, +0.0023]* |
+| HYB2 - q3u | +0.0020 [+0.0011, +0.0030]* | +0.0015 [+0.0009, +0.0021]* | +0.0015 [+0.0008, +0.0023]* |
+| SC - ABPRMg | +0.0009 [+0.0005, +0.0012]* | +0.0008 [+0.0004, +0.0011]* | +0.0006 [+0.0002, +0.0009]* |
+| SC - HYB2 | +0.0006 [+0.0001, +0.0010]* | +0.0007 [+0.0003, +0.0011]* | +0.0005 [+0.0001, +0.0008]* |
+
+**G4 recall at matched precision**
+
+| contrast | R0 | Li30 | Lb30 |
+|---|---|---|---|
+| HYB2 - ABPRMg | +0.008 [+0.003, +0.015]* | +0.005 [+0.000, +0.011]* | +0.004 [-0.002, +0.012] |
+| ABPRM2 - ABPRMg | +0.010 [+0.004, +0.017]* | +0.006 [+0.001, +0.011]* | +0.005 [-0.000, +0.011] |
+| PRM2 - ABPRMg | +0.007 [+0.001, +0.014]* | +0.004 [-0.001, +0.008] | +0.003 [-0.002, +0.011] |
+| ABPRMg - SAB | +0.008 [+0.003, +0.014]* | +0.006 [+0.001, +0.010]* | +0.005 [+0.001, +0.009]* |
+| HYB2 - SAB | +0.016 [+0.011, +0.023]* | +0.011 [+0.005, +0.017]* | +0.009 [+0.004, +0.016]* |
+| ABPRMg - PRMg | +0.001 [-0.003, +0.005] | -0.002 [-0.006, +0.002] | +0.002 [-0.001, +0.006] |
+| ABPRMg - q3u | -0.024 [-0.039, -0.007]* | -0.015 [-0.025, -0.004]* | -0.016 [-0.028, -0.002]* |
+| HYB2 - q3u | -0.015 [-0.033, +0.002] | -0.010 [-0.021, +0.003] | -0.011 [-0.025, +0.005] |
+| SC - ABPRMg | +0.032 [+0.024, +0.040]* | +0.025 [+0.018, +0.032]* | +0.024 [+0.017, +0.031]* |
+| SC - HYB2 | +0.023 [+0.014, +0.031]* | +0.020 [+0.013, +0.027]* | +0.020 [+0.011, +0.029]* |
+
+**Lb30, F1 and AP with ACK bits charged**
+
+| contrast | F1 | AP, ACK charged |
+|---|---|---|
+| HYB2 - ABPRMg | +0.0001 [-0.0002, +0.0004] | +0.0001 [-0.0002, +0.0003] |
+| ABPRM2 - ABPRMg | +0.0003 [-0.0000, +0.0006] | +0.0002 [-0.0001, +0.0005] |
+| PRM2 - ABPRMg | +0.0001 [-0.0002, +0.0004] | +0.0001 [-0.0002, +0.0004] |
+| ABPRMg - SAB | +0.0004 [+0.0003, +0.0006]* | +0.0004 [+0.0001, +0.0007]* |
+| HYB2 - SAB | +0.0005 [+0.0003, +0.0009]* | +0.0005 [+0.0001, +0.0008]* |
+| ABPRMg - PRMg | +0.0001 [-0.0001, +0.0003] | +0.0001 [-0.0001, +0.0004] |
+| ABPRMg - q3u | +0.0030 [+0.0020, +0.0041]* | +0.0013 [+0.0006, +0.0021]* |
+| HYB2 - q3u | +0.0031 [+0.0021, +0.0041]* | +0.0014 [+0.0007, +0.0022]* |
+| SC - ABPRMg | +0.0012 [+0.0008, +0.0015]* | +0.0006 [+0.0003, +0.0010]* |
+| SC - HYB2 | +0.0011 [+0.0006, +0.0014]* | +0.0006 [+0.0002, +0.0009]* |
+
+Reading:
+
+1. Geometry inputs in the direct rule (ABPRMg - SAB) give the same small AP gain in all three channels, with the interval above 0 each time.
+2. Adding the predicted receiver state to those same inputs (HYB2 - ABPRMg) has no detectable AP effect in any channel. In R0 F1 and G4 exclude 0, in Li30 only G4, in Lb30 none.
+3. ABPRM2 (state without geometry inputs in the final scorer) has the highest AP point in Lb30, but its difference from ABPRMg includes 0. State and geometry inputs carry largely the same information for this decision.
+4. The privileged rule SC stays above both in AP in every channel, so knowledge of the receiver that none of these inputs supply still has value.
+5. Together with 9.8 (at ~602 label scenes the offline gain of z includes 0 at the fitted threshold and at two of three send fractions), the evidence supports the simpler direct rule with geometry inputs as the default. It does not show that predicted state is useless: small gains (up to about +0.0003 AP in Li30 and Lb30 OOF) are not excluded.
+
+Running (27/12): closed loop of the rules trained on 639 scenes (prm2_scale_closed.sh); lossy against R0 labels on the same scenes and sources, 32 and 93 scenes (prm2_matched.sh). In the matched test AB2 (= S+AB) is the clean contrast: for ABPRMg and HYB2 the served arrival-probability input also differs (regime value for lossy-trained, R0 value for R0-trained rules).

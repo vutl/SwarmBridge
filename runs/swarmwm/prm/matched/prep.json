@@ -1,0 +1,36 @@
+{
+ "n_a5": 93,
+ "n_names": 140,
+ "disjoint_closed": {
+  "n_label": 93,
+  "n_design": 12,
+  "n_oof": 35,
+  "n_closed": 47,
+  "overlap": [],
+  "disjoint": true
+ },
+ "overlap_with_32": [],
+ "cache_scenes": 93,
+ "cache_equals_a5": true,
+ "cache_offsets_match_name_index": true,
+ "pair5_equals_a5": true,
+ "a5_in_pair5_full": 0,
+ "label32_in_pair5_full": true,
+ "timebase_equal_full": true,
+ "label32_in_train_timebase": 0,
+ "gt_rows": [
+  307392,
+  307392
+ ],
+ "gt_equal_full": true,
+ "gt_instance_ids_relabelled": true,
+ "feature_norm": {
+  "n": [
+   532165,
+   2714580
+  ],
+  "max_abs_dmean": 0.8312720060348511,
+  "max_rel_dstd": 0.12033723294734955
+ },
+ "ok": true
+}

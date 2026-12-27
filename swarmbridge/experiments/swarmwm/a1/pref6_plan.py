@@ -259,12 +259,18 @@ def run_mini(procs):
     from concurrent.futures.process import BrokenProcessPool
     cells.sort(key=lambda c: (c[2], c[3] != "K", c[5], c[6] == "dither", c[4] == 0.0))
     assert procs == 1, "exact-DP cells run one at a time"
+    max_s = 60 * float(os.environ.get("PREF6_MINI_MAXMIN", "0")) or None    # wall-clock limit per cell; 0 = none
     with open(out, "a") as fo:
         for c in cells:
             try:
                 with ProcessPoolExecutor(1) as ex:
-                    r = ex.submit(_mini_cell_capped, c).result()
-                why = "needs more than PREF6_MINI_MAXGB"
+                    fut = ex.submit(_mini_cell_capped, c)
+                    try:
+                        r, why = fut.result(max_s), "needs more than PREF6_MINI_MAXGB"
+                    except TimeoutError:    # 27/12: a cell at its memory cap spun for 13 h without failing
+                        r, why = None, f"time limit {max_s:.0f} s (PREF6_MINI_MAXMIN)"
+                        for p in list(ex._processes.values()):
+                            p.kill()
             except BrokenProcessPool:
                 r, why = None, "process killed (memory)"
             if r is None:
