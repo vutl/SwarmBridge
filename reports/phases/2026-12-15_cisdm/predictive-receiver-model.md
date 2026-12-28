@@ -781,3 +781,66 @@ Reading:
 5. Together with 9.8 (at ~602 label scenes the offline gain of z includes 0 at the fitted threshold and at two of three send fractions), the evidence supports the simpler direct rule with geometry inputs as the default. It does not show that predicted state is useless: small gains (up to about +0.0003 AP in Li30 and Lb30 OOF) are not excluded.
 
 Running (27/12): closed loop of the rules trained on 639 scenes (prm2_scale_closed.sh); lossy against R0 labels on the same scenes and sources, 32 and 93 scenes (prm2_matched.sh). In the matched test AB2 (= S+AB) is the clean contrast: for ABPRMg and HYB2 the served arrival-probability input also differs (regime value for lossy-trained, R0 value for R0-trained rules).
+
+### 9.11 Correction 28/12: OBJ-T input normalisation in the full-pool label runs
+
+**Error.** The harness (coverage2.py, coverage.py) computed the input normalisation of the OBJ-T forecaster from the training-track file on the command line. The network objt_s0.pt was trained with the statistics of tracks_train_m0.npz (December). Every full-pool run passed tracks_train_full_m0.npz, so the same network received inputs on another scale (feature standard deviations differ by up to 12%). It was found when the OBJ-T inputs of a December scene were recomputed with the full-pool arguments and did not match the stored ones (max 5.4 m), while the Kalman inputs were identical.
+
+**Size.** 8,000 December snapshots, forecast error against ground truth:
+
+| median forecast time | right statistics, median error (m) | full-pool statistics | constant velocity | within 2 m: right / full-pool / CV |
+|---|---|---|---|---|
+| 1.0 s | 0.82 | 1.12 | 1.48 | 0.78 / 0.75 / 0.61 |
+| 1.8 s | 1.10 | 1.59 | 2.22 | 0.68 / 0.61 / 0.46 |
+| 2.5 s | 1.38 | 2.07 | 3.07 | 0.60 / 0.48 / 0.38 |
+| 3.3 s | 1.70 | 2.80 | 4.19 | 0.55 / 0.33 / 0.27 |
+
+Messages carry this forecast, so the affected labels describe messages that go stale faster than the messages the rules send in the closed loop.
+
+**Affected**
+
+| result | status |
+|---|---|
+| PAIR5 full-pool labels (593 scenes), label-scaling.md | generated with the wrong statistics; the 93 December scenes were not. The size curve mixes sizes with two label distributions: its test scenes are full-pool scenes, its 93-scene point was trained on December labels |
+| 9.8 (offline scaling, difference of differences), LORO / LOTO transfer | same data: withdrawn until recomputed |
+| rules trained on 639 scenes (prm2_scale_closed.sh, R0 done, not reported before) | trained on mixed labels, deployed with right forecasts: not evidence about label size |
+| loss-trained rules on 32 scenes (Sx, SABx, prm_lossy; 9.9 lossy-trained parts, channel-regimes-results.md), part 1 of prm2_matched.sh | labels from the wrong statistics; the l - r contrast inside part 1 is matched but describes the wrong messages |
+| new-row generation runs (a5_gen_newrows.sh) and the closed loops of label-scaling.md | every arm ran with degraded forecasts; comparisons between arms are matched, levels are not comparable with row 1 |
+
+**Not affected:** every rule trained on the 93 December scenes and every closed loop on the 47 row-1 scenes (R0, Li10/30, Lb10/30, ACK variants, sender-local and pose controls), hence 9.7, the R0-trained parts of 9.9, 9.10, and PRef.
+
+**Fix.** The statistics are stored with the model (objt_s0_norm.npz, objt_norm.py) and used whatever track file is passed; `OBJT_NORM=tracks` restores the old behaviour for reproduction. Checked: a December scene recomputed with the December arguments, and a full-pool scene with the old behaviour, reproduce their stored inputs exactly. Regeneration of the source logs and labels of the 593 scenes: a5_labels_v2.sh (running since 28/12 16:50; version-1 files kept). prm2_scale_closed.sh and part 1 of prm2_matched.sh were stopped; part 2 (93 December scenes, right statistics) continues.
+
+## 10. Objective alignment and mechanism ablation (review of Report 2)
+
+### 10.1 The arrival-probability input is never used
+
+prm_parr_audit.py: inside a training regime p_arr is one number per horizon (R0: 1/3, 2/3, 1, 1, 1, 1; no missing rows), so no tree can split on it. Counted in all stored models (R0 with 93, 639 and 32 scenes, Li30 and Lb30 with 32 scenes; stage A, ABPRMg, HYB2): 0 splits. Replacing the served values by those of R0 or Li30, by 0 or by 1 on 60,000 candidate rows changes no prediction and no action. The 2 x 2 factorial (label channel x served input) therefore has one factor, the label channel, and is not run. This also removes the caveat of 9.9 and 9.10 that ABPRMg and HYB2 are not clean contrasts in the matched channel test.
+
+### 10.2 The trained utility and AP rank rules differently (existing dumps, no new simulation)
+
+prm_objective.py measures the quantity the rules are trained on, dU = dTP - dFP at the operating score, in the closed loop against the receiver without communication (objective/realised.json). 35 OOF scenes, R0, 0.12 kbit/s, per decision:
+
+| rule | dU | dTP | dFP | AP |
+|---|---|---|---|---|
+| q3u | -2.00 | +0.46 | +2.45 | 0.2416 |
+| greedy | -0.59 | +0.64 | +1.23 | 0.2429 |
+| S | +0.12 | +0.26 | +0.14 | 0.2413 |
+| SAB | +0.34 | +0.45 | +0.11 | 0.2429 |
+| ABPRMg (93 scenes) | +0.46 | +0.52 | +0.06 | 0.2433 |
+| HYB2 (93 scenes) | +0.48 | +0.60 | +0.11 | 0.2436 |
+| SC (privileged) | +0.62 | +0.78 | +0.17 | 0.2441 |
+
+greedy has the AP of SAB at a utility 0.93 lower. Reason: AP charges a false positive by its rank. Its first-order change (10.3) prices a false positive at score 0 at 0.09 of a true positive, at -2 at 0.02; dU prices both at 1. Over the arms of this table and their other thresholds, the first-order AP change computed from the no-communication curve correlates 0.99 with the measured AP gain, dU 0.59. This diagnostic uses evaluation scenes and only motivates 10.3; no quantity from it enters training.
+
+### 10.3 Declaration: AP-aligned label (written before any closed-loop run)
+
+- **Label.** U_ap(c) = sum over later frames of h(y, s) over the estimates under SEND(c) minus the same sum under SKIP; h is the exact first-order change of N x AP when an estimate with score s is added (prm_aplab.py). The reference curve is the pooled logged trajectories of the 93 training scenes. No free parameter. dU, dTP and dFP recomputed in the same pass equal the stored labels on all 222,262 rows.
+- **Rules.** AB2Ap, ABPRMgAp, HYB2Ap: rows, order, inputs, estimator, stage-A models and threshold rule of the frozen rules; only the label differs. Control: with label dU the code must reproduce the frozen ABPRMg model and the frozen HYB2 thresholds.
+- **Scalar alternative.** ABPRMgBt with label dTP - beta dFP, beta from the regression of U_ap on (dTP, dFP) over the training rows. It tells whether a cheaper false positive is enough or whether the score dependence matters.
+- **Evaluation.** R0, design then OOF, metrics and rates of the earlier reports. Primary: AP at 0.12 kbit/s on OOF, ABPRMgAp - ABPRMg (frozen). Secondary: AB2Ap - SAB, HYB2Ap - ABPRMgAp, ABPRMgAp - ABPRMgBt, each against q3u, greedy and SC; G4 at matched precision, F1, dTP and dFP. Primary metric unchanged. A label aligned with AP is expected to raise AP; the open question is by how much, at what cost in F1 and false positives.
+- If the label helps in R0, Li30 and Lb30 follow with the same models.
+
+### 10.4 Declaration: what in the geometry block adds value
+
+AB already contains the current distance to the receiver, its altitude and the distance to the sender. Nested blocks on [S, AB], same 93 scenes, label dU: `static` (last detected position, current poses, one instant), `cv` (Kalman velocity, extrapolated poses, six horizons), `objt` (OBJ-T positions, same poses and horizons), full G (objt plus forecast standard deviation; p_arr unused). Offline: 5-fold scene cross-validation, both labels, matched send fractions. Closed loop R0, design then OOF: ABGs, ABGcv, ABGo against SAB (no block) and ABPRMg (full). Contrasts: cv - static = prediction, objt - cv = learned against constant-velocity forecasts, full - objt = uncertainty.

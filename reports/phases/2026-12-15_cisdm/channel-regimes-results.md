@@ -1,5 +1,7 @@
 # Channel regimes: interim results (23/12, 3 of 8 regimes)
 
+> **Correction 28/12.** The full-pool label runs normalised the OBJ-T inputs with the statistics of the wrong track file, so their messages carry degraded forecasts (median error +36% at 1 s, +64% at 3.3 s). In this report only the loss-trained rules (Sx, SABx, S0x; trained on 32 full-pool scenes) are affected; every other rule and every closed loop is not. The labels are being regenerated; see predictive-receiver-model.md 9.11.
+
 Design: channel-regimes-design.md. Reports: runs/swarmwm/chan/report_<regime>_<tag>[_ack].json (chan_report.py,
 scene bootstrap 1000). All 8 regimes will be reported; this file is updated as regimes finish. Greedy-objt runs last
 for every lossy regime, so it is not in these tables yet. Baselines q3u / q3uc are centralised (they fuse r's own

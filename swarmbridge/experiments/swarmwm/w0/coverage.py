@@ -416,9 +416,8 @@ def main():
             if f + 1 in fr and np.linalg.norm(fr[f + 1] - fr[f]) / (T[f + 1] - T[f]) > 30.0:
                 bad[name].add(inst)
                 break
-    Ftr = np.load(a.train_npz)["feats"].astype(np.float32)
-    norm = (Ftr.mean(0), Ftr.std(0) + 1e-3)
-    del Ftr
+    import objt_norm
+    norm = objt_norm.load(a.model, a.train_npz)      # statistics stored with the model (28/12)
     net = W.make("objt", len(norm[0]))
     net.load_state_dict(torch.load(a.model, map_location="cpu"))
     net.eval()

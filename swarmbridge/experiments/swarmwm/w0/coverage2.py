@@ -473,9 +473,8 @@ def main():
             if f + 1 in fr and np.linalg.norm(fr[f + 1] - fr[f]) / (T[f + 1] - T[f]) > 30.0:
                 bad[name].add(inst)
                 break
-    Ftr = np.load(a.train_npz)["feats"].astype(np.float32)
-    norm = (Ftr.mean(0), Ftr.std(0) + 1e-3)
-    del Ftr
+    import objt_norm
+    norm = objt_norm.load(a.model, a.train_npz)      # statistics stored with the model (28/12)
     names = [n for n in sorted(gt) if n in tb]
     st_ = int(os.environ.get("COV2_SCENE_STRIDE", "1"))
     if os.environ.get("COV2_SCENE_OFFSETS"):            # union of several offsets (e.g. "3,6,9"), sorted by name

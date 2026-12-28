@@ -1,0 +1,212 @@
+"""Objective alignment and geometry ablation on matched rows (declared in predictive-receiver-model.md s10 before evaluation).
+
+Everything is trained on the 93 December scenes in the row order of the frozen rules of prm2_closed.sh (same rows, inputs,
+estimator, stage-A models and threshold rule), so a rule differs from its frozen counterpart in exactly one thing:
+  set ap   label U_ap (prm_aplab.py) instead of dU:               AB2Ap, ABPRMgAp, HYB2Ap   vs SAB, ABPRMg, HYB2 (frozen)
+  set bt   label dTP - beta dFP, beta = least squares fit of U_ap on (dTP, dFP) over the training rows:  ABPRMgBt
+  set geo  label dU, nested geometry blocks (prm_geom.py):        ABGs, ABGcv, ABGo         vs SAB (none) and ABPRMg (full)
+Stages:
+  train    models -> PRMA_WORK/models_<set>, thresholds -> runs/swarmwm/prm/objective/thr_<set>.json; control: ABPRMg with
+           label dU through this code must reproduce the frozen model (exit 3 otherwise)
+  offline  5-fold scene cross-validation on the same rows: S, AB2, ABGs, ABGcv, ABGo, ABPRMg, SC (privileged) x label {dU, U_ap};
+           every scorer is judged by all outcomes (dU, U_ap, dTP, dFP, far dFP, dG4 per decision) at matched send fractions
+usage: python -I prm_align.py train <set>[,<set>] | offline   [--procs 2]
+"""
+import argparse
+import json
+import os
+import pickle
+import shutil
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prm_analyse as PA  # noqa: E402
+import prm_deploy as DP  # noqa: E402
+import prm_geom as PG  # noqa: E402
+import prm_policy as PP  # noqa: E402
+import prm_scale as PS  # noqa: E402
+
+W = Path("/home/uservutl/work/swarmwm")
+WORK = Path(os.environ.get("PRMA_WORK", str(W / "prm/objective")))
+RES = PS.ROOT / "runs/swarmwm/prm/objective"
+FROZEN, FROZEN_THR = W / "prm/v2/models", PS.ROOT / "runs/swarmwm/prm/v2/thresholds.json"
+RATES = (0.015,) + tuple(PP.RATES)
+SETS = {"ap": ("AB2", "ABPRMg", "HYB2"), "bt": ("ABPRMg",), "geo": ("ABGs", "ABGcv", "ABGo")}
+QS = (0.1, 0.2, 0.3, 0.5)
+OUTC = ("dU", "Uap", "dTP", "dFP", "dFP_far", "dG4")
+D = {}
+
+
+# ----------------------------------------------------------------------------- data
+def geometry(lab_rows, scene):
+    """static (n, 4) and cv (n, 30) blocks of the label-cache rows, from the per-scene files of prm_geom.py."""
+    st, cv = np.full((len(lab_rows), 4), np.nan, np.float32), np.full((len(lab_rows), len(PG.K), PG.NC), np.nan, np.float32)
+    for s in np.unique(scene):
+        z = np.load(WORK / "geom" / f"geom_{PS.sname(s)}.npz")
+        i = np.nonzero(scene == s)[0]
+        p = np.searchsorted(z["rows"], lab_rows[i])
+        assert np.array_equal(z["rows"][p], lab_rows[i]), s
+        st[i], cv[i] = z["static"][p], z["cv"][p]
+    return st, cv
+
+
+def load(geo=True):
+    """training rows of the 93 scenes in the order of the frozen models: S, AB, G, geometry blocks, labels, decision ids."""
+    d = DP.load_rows(DP.scene_set("n93c"), order="frozen")
+    rows = np.load(PS.CACHE / "rows.npy")[d["idx"]]
+    lab = json.load(open(PS.LABELS / "meta.json"))["labs"]
+    L = np.asarray(np.load(PS.LABELS / "L.npy", mmap_mode="r")[rows], np.float64)
+    Y = {k: L[:, lab.index(k)] for k in OUTC if k != "Uap"}
+    Y["Uap"] = np.load(WORK / "Uap_dec.npy", mmap_mode="r")[rows].astype(np.float64)
+    assert np.isfinite(Y["Uap"]).all() and np.array_equal(Y["dU"], d["U"])
+    D.update(S=np.asarray(d["S"]), AB=np.asarray(d["AB"]), G=np.asarray(d["G"]), XA=d["XA"], Yz=d["Y"], Y=Y, scene=d["scene"], gid=d["gid"], mb=d["mb"],
+             C=np.asarray(np.load(PS.CACHE / "C.npy", mmap_mode="r")[d["idx"]]))
+    if geo:
+        st, cv = geometry(rows, d["scene"])
+        D["ABGs"], D["ABGcv"] = PG.block("ABGs", static=st), PG.block("ABGcv", cv=cv)
+        D["ABGo"] = PG.block("ABGo", G=D["G"])
+
+
+def design(rule):
+    if rule == "S":
+        return D["S"].astype(np.float64)
+    if rule == "SC":
+        return np.c_[D["S"], D["C"]].astype(np.float64)
+    return PP.design(D["S"], D["AB"], D.get(rule, D["G"]), D.get("Z"), rule).astype(np.float64)
+
+
+def beta():
+    """least squares U_ap = a dTP - b dFP over the training rows; beta = b / a."""
+    A = np.c_[D["Y"]["dTP"], -D["Y"]["dFP"]]
+    a, b = np.linalg.lstsq(A, D["Y"]["Uap"], rcond=None)[0]
+    return float(b / a), float(a)
+
+
+def label(name):
+    if name == "bt":
+        return D["Y"]["dTP"] - beta()[0] * D["Y"]["dFP"]
+    return D["Y"]["Uap"] if name == "ap" else D["Y"]["dU"]
+
+
+# ----------------------------------------------------------------------------- deployment models
+def z_job(c):
+    """two-half cross-fitted stage-A prediction of target column c (prm_deploy.fit_job, final model not refitted)."""
+    t, j = PS.ZCOLS[c]
+    y, h = D["Yz"][:, j, DP.ZT.index(t)], D["h"]
+    ok, z = ~np.isnan(y), np.zeros(len(y))
+    for a, b in ((h, ~h), (~h, h)):
+        z[b] = DP._proba(PP.fit_clf(DP._take64(D["XA"], a & ok), y[a & ok].astype(int)), D["XA"], b)
+    return z
+
+
+def fit_rule(a):
+    lab, rule = a
+    X = design(rule)
+    g = PA.hgb_reg().fit(X, label(lab))
+    s = g.predict(X)
+    top = np.full(D["gid"].max() + 1, -np.inf)
+    np.maximum.at(top, D["gid"], s)
+    q = [min(r * 1000 * 0.5 / D["mb"], 1.0) for r in RATES]
+    return g, [float(np.quantile(top, 1 - x)) if x < 1 else float(top.min() - 1) for x in q]
+
+
+def train(sets, procs):
+    load(geo="geo" in sets)
+    fr = json.load(open(FROZEN_THR))["thresholds"]
+    g, thr = fit_rule(("du", "ABPRMg"))                                 # control
+    X = design("ABPRMg")
+    dif = float(np.abs(g.predict(X) - pickle.load(open(FROZEN / "ABPRMg.pkl", "rb"))["model"].predict(X)).max())
+    dt = float(np.abs(np.array(thr[1:]) - np.array(fr["ABPRMg"])).max())
+    print(f"control: ABPRMg on dU vs frozen, max score difference {dif:.3g}, threshold difference {dt:.3g}", flush=True)
+    if max(dif, dt) > 1e-9:
+        sys.exit(3)
+    if "ap" in sets:
+        D["h"] = DP._halves(D["scene"])
+        with Pool(procs) as pool:
+            D["Z"] = np.column_stack(pool.map(z_job, range(len(PS.ZCOLS)), chunksize=1))
+        _, t2 = fit_rule(("du", "HYB2"))
+        dt = float(np.abs(np.array(t2[1:]) - np.array(fr["HYB2"])).max())
+        print(f"control: HYB2 on dU vs frozen, threshold difference {dt:.3g}", flush=True)
+        if dt > 1e-9:
+            sys.exit(3)
+    for st in sets:
+        out = WORK / f"models_{st}"
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(FROZEN / "stage_a.pkl", out / "stage_a.pkl")
+        with Pool(min(procs, len(SETS[st]))) as pool:
+            res = pool.map(fit_rule, [("du" if st == "geo" else st, r) for r in SETS[st]], chunksize=1)
+        th = {"_mean_bits": D["mb"]}
+        for r, (g, t) in zip(SETS[st], res):
+            pickle.dump(dict(rule=r, model=g, version=2, label=st), open(out / f"{r}.pkl", "wb"))
+            th[r] = t
+            print(st, r, [round(x, 4) for x in t], flush=True)
+        RES.mkdir(parents=True, exist_ok=True)
+        json.dump(dict(design="predictive-receiver-model.md s10", set=st, rates_kbit_s=RATES, thresholds=th, n_rows=len(D["scene"]),
+                       n_scenes=int(len(np.unique(D["scene"]))), beta=beta()[0], beta_scale=beta()[1]), open(RES / f"thr_{st}.json", "w"), indent=1)
+
+
+# ----------------------------------------------------------------------------- offline
+ARMS = ("S", "AB2", "ABGs", "ABGcv", "ABGo", "ABPRMg", "SC")
+PAIRS = [("ABGs", "AB2"), ("ABGcv", "ABGs"), ("ABGcv", "AB2"), ("ABGo", "ABGcv"), ("ABPRMg", "ABGo"), ("ABPRMg", "ABGcv"), ("ABPRMg", "AB2"),
+         ("AB2", "S"), ("SC", "ABPRMg")]
+
+
+def cv_job(a):
+    lab, rule = a
+    X, y, s = design(rule), label(lab), np.zeros(len(D["gid"]))
+    for k in range(5):
+        te = D["fold"] == k
+        s[te] = PA.hgb_reg().fit(X[~te], y[~te]).predict(X[te])
+    return a, s
+
+
+def outcome_sums(score, uniq, si):
+    """{q: per-scene sums of every outcome} when the q share of decisions with the highest best score is sent."""
+    gid = D["gid"]
+    o = np.lexsort((-score, gid))
+    top = o[np.r_[True, gid[o][1:] != gid[o][:-1]]]
+    out = {}
+    for q in QS:
+        send = score[top] > np.quantile(score[top], 1 - q)
+        out[q] = np.stack([np.bincount(si[top], weights=np.where(send, D["Y"][k][top], 0.0), minlength=len(uniq)) for k in OUTC], 1)
+    return out, np.bincount(si[top], minlength=len(uniq)).astype(float)
+
+
+def offline(procs, nboot=1000):
+    load()
+    uniq, si = np.unique(D["scene"], return_inverse=True)
+    f = np.empty(len(uniq), int)
+    f[np.random.default_rng(1).permutation(len(uniq))] = np.arange(len(uniq)) % 5
+    D["fold"] = f[si]
+    jobs = [(lab, r) for lab in ("du", "ap") for r in ARMS] + [("bt", "ABPRMg")]
+    with Pool(procs) as pool:
+        sc = dict(pool.imap_unordered(cv_job, jobs))
+    S, nd = {}, None
+    for k, s in sc.items():
+        S[k], nd = outcome_sums(s, uniq, si)
+    Wb = PS.boot_weights(len(uniq), nboot)
+    mean = lambda v: v.sum(0) / nd.sum()  # noqa: E731
+    boot = lambda v: (Wb @ v) / (Wb @ nd)[:, None]  # noqa: E731
+    ci = lambda e, b: {o: [float(e[j]), *map(float, np.quantile(b[:, j], [.025, .975]))] for j, o in enumerate(OUTC)}  # noqa: E731
+    con = {f"{lab}: {a} - {b}": ((lab, a), (lab, b)) for lab in ("du", "ap") for a, b in PAIRS}
+    con.update({f"{r}: ap - du": (("ap", r), ("du", r)) for r in ARMS})
+    con["ABPRMg: ap - bt"] = (("ap", "ABPRMg"), ("bt", "ABPRMg"))
+    con["ABPRMg: bt - du"] = (("bt", "ABPRMg"), ("du", "ABPRMg"))
+    res = dict(design="predictive-receiver-model.md s10", n_scenes=len(uniq), n_decisions=int(nd.sum()), outcomes=OUTC, qs=QS, beta=beta()[0],
+               levels={f"{k[0]}:{k[1]}": {str(q): ci(mean(S[k][q]), boot(S[k][q])) for q in QS} for k in S},
+               contrasts={n: {str(q): ci(mean(S[a][q] - S[b][q]), boot(S[a][q] - S[b][q])) for q in QS} for n, (a, b) in con.items()})
+    json.dump(res, open(RES / "align_offline93.json", "w"), indent=1)
+    print("wrote", RES / "align_offline93.json", flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["train", "offline"])
+    ap.add_argument("sets", nargs="?", default="ap,bt,geo")
+    ap.add_argument("--procs", type=int, default=2)
+    a_ = ap.parse_args()
+    train(a_.sets.split(","), a_.procs) if a_.stage == "train" else offline(a_.procs)

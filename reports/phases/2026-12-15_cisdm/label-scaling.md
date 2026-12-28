@@ -1,5 +1,7 @@
 # A5 counterfactual label scaling: profile, exact fast path, nested subsets, driver (21/12/2026)
 
+> **Correction 28/12.** The full-pool label runs normalised the OBJ-T inputs with the statistics of the wrong track file, so their messages carry degraded forecasts (median error +36% at 1 s, +64% at 3.3 s). Every size above 93 scenes, the LORO / LOTO runs and the closed loops in this report are affected; the 93-scene row-1 rules are not. The labels are being regenerated; see predictive-receiver-model.md 9.11.
+
 Workplan 2026-12-21 §2. Steps: profile PAIR5 label generation first, optimise only what the profile shows, prove
 equivalence with the original, then design the nested 140/300/500/700 train subsets and a resumable label driver.
 Nothing here reduces the scientific scope. Every scene in every subset gets the same four source arms and the same
