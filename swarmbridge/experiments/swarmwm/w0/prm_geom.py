@@ -30,7 +30,7 @@ import prm_data as PD  # noqa: E402
 
 W = Path("/home/uservutl/work/swarmwm")
 OUT = Path(os.environ.get("PRMG_OUT", str(W / "prm/objective/geom")))
-LABELS = W / "a5/scale/cache"
+LABELS = Path(os.environ.get("PRMS_LABELS", str(W / "a5/scale/cache")))
 K = PD.K
 NC = 5
 CV5 = PD.IN_K[:NC]                                                  # d_r z_r d_s d_o disp

@@ -30,7 +30,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 W = Path("/home/uservutl/work/swarmwm")
-LABELS = W / "a5/scale/cache"
+LABELS = Path(os.environ.get("PRMS_LABELS", str(W / "a5/scale/cache")))
 OUT = Path(os.environ.get("PRMO_WORK", str(W / "prm/objective")))
 GRID = 8192
 

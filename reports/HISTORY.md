@@ -344,6 +344,25 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**28/12: correction of the full-pool labels; objective alignment and geometry ablation started**
+(`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9.11 and s10, `channel-regimes-results.md`).
+- Error found while preparing the geometry ablation: every run on the full training pool computed the OBJ-T input normalisation
+  from the wrong track file. Median forecast error rose from 0.82 to 1.12 m at 1.0 s and from 1.70 to 2.80 m at 3.3 s.
+- Withdrawn until recomputed: offline label scaling (s9.8), leave-one-row / leave-one-town transfer, rules trained on 639 scenes,
+  lossy-trained rules (32 scenes). Not affected: rules trained on the 93 December scenes, all their closed loops in every channel
+  regime, PRef.
+- Fix: statistics stored with the model (`objt_norm.py`). Labels of the 593 scenes are being regenerated (`a5_labels_v2.sh`),
+  followed by features, geometry and AP labels (`prm_v2_data.sh`).
+- The served arrival probability is constant within a channel regime and no stored tree splits on it. The proposed 2 x 2 channel
+  factorial therefore reduces to the label channel alone.
+- The trained utility (true positives minus false positives at one threshold) and AP rank the closed-loop rules differently:
+  greedy matches the AP of SAB at a utility 0.93 per decision lower. Correlation with the AP gain over arms: 0.59 for the
+  utility, 0.99 for the first-order AP change.
+- Declared before evaluation: a label equal to the first-order AP change, a scalar alternative (dTP - beta dFP), and nested
+  geometry blocks (static, constant velocity, OBJ-T, full). Closed loop: `prm_align.sh`.
+- Channel regimes Li10 and Lb30A finished OOF: SAB - S +0.0015 / +0.0013 AP, SAB - q3u +0.0012 / +0.0011 AP (CI > 0), while
+  SAB stays below q3u in G4 recall. Six of eight regimes are done.
+
 **27/12 evening: label scaling of the predicted state, lossy channels OOF, matched controls started**
 (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9.8-9.10, `channel-regimes-results.md`, `pref6-results.md` s8).
 - Label scaling, offline: the direct rule with geometry inputs rises from 0.194 to 0.364 utility per decision (93 to about 602

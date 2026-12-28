@@ -1,0 +1,40 @@
+{
+ "disjoint": {
+  "n_label": 32,
+  "n_design": 12,
+  "n_oof": 35,
+  "n_closed": 47,
+  "overlap": [],
+  "disjoint": true
+ },
+ "regimes": {
+  "Li30": {
+   "reg": "Li30",
+   "scenes": 32,
+   "files": 64,
+   "chl_rows": 38462,
+   "joined": 38462,
+   "no_forecast": 0,
+   "missing_prm": [],
+   "missing_chl": [],
+   "unjoined": 0,
+   "rows": 38462,
+   "mean_dU": -1.2860225677291872,
+   "executed_rows": 3172
+  },
+  "Lb30": {
+   "reg": "Lb30",
+   "scenes": 32,
+   "files": 64,
+   "chl_rows": 38476,
+   "joined": 38476,
+   "no_forecast": 0,
+   "missing_prm": [],
+   "missing_chl": [],
+   "unjoined": 0,
+   "rows": 38476,
+   "mean_dU": -1.2849048757667116,
+   "executed_rows": 3184
+  }
+ }
+}

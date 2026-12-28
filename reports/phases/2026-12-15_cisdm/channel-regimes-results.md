@@ -182,3 +182,41 @@ Over all 93 comparable contrast-metric cells at 0.12: 4 interval-vs-0 changes (S
 4. Open gap to SC. SC - S is +0.0025 [+0.0016, +0.0033]*, SC - SAB +0.0019 [+0.0011, +0.0027]* and SC - SABp +0.0019 [+0.0010, +0.0028]*, all intervals above 0, with F1 and G4 recall also above 0 (table). Recovered share: SAB 0.23 [-0.05, 0.48], SABp 0.23 [-0.08, 0.49], SG 0.17 [-0.05, 0.39], SLB 0.35 [0.02, 0.72]; all intervals include 0 except SLB, so the share of the gap that is closed is poorly determined (SAB point estimate about a quarter; Lb30: 0.26 [0.02, 0.48], Li30A: 0.37 [0.06, 0.67]), while the gap itself is established (SC - S excludes 0). More than half of it is open for every rule by the point estimates.
 5. ACK bits charged: 4 interval-vs-0 changes in 93 cells (SAB - S @ 0.12 F1 lost; SAB - Sack @ 0.12 F1 lost; SABp - S @ 0.12 F1 lost; SLB - S @ 0.12 AP lost); the crossing bound is within 0.0002 of 0 in each. SAB - S has AP +0.0005 [-0.0002, +0.0013] charged against +0.0006 [-0.0001, +0.0014]. No conclusion in 1-4 changes.
 6. Not checked: Lb30A OOF (35 scenes) and the lossy-trained (PRM) rules in Lb30A; contrasts at rates other than 0.12; the SC - Sack and SC - SLB contrasts are not in the report.
+
+## Li10 and Lb30A OOF (28/12)
+
+Generated from report_{Li10_design,Li10_oof,Lb30A_oof}.json, 0.12 kbit/s, ACK bits not charged, scene bootstrap 1000; `*` = the interval excludes 0; no multiplicity correction. Delivered / ACKed share of the SAB packets: Li10 0.90 / 0.90, Lb30A 0.71 / 0.51. Six of eight regimes are finished (Lb10 and D4 are left). None of the rules below was trained on the affected full-pool labels.
+
+**AP**
+
+| contrast | Li10 design | Li10 OOF | Lb30A OOF |
+|---|---|---|---|
+| SAB - S | +0.0011 [+0.0000, +0.0024]* | +0.0015 [+0.0009, +0.0024]* | +0.0013 [+0.0007, +0.0020]* |
+| SAB - SG | +0.0007 [-0.0000, +0.0015] | +0.0002 [-0.0000, +0.0005] | +0.0001 [-0.0000, +0.0004] |
+| SG - S | +0.0004 [-0.0002, +0.0011] | +0.0013 [+0.0007, +0.0020]* | +0.0011 [+0.0006, +0.0017]* |
+| SLB - S | +0.0010 [-0.0000, +0.0019] | +0.0012 [+0.0006, +0.0019]* | +0.0010 [+0.0005, +0.0016]* |
+| Sack - S | +0.0000 [-0.0000, +0.0001] | -0.0000 [-0.0000, +0.0000] | +0.0000 [-0.0000, +0.0001] |
+| SABp - SAB | +0.0000 [-0.0000, +0.0001] | -0.0000 [-0.0000, +0.0000] | -0.0000 [-0.0001, +0.0001] |
+| SLBr - SLB | -0.0008 [-0.0021, +0.0001] | -0.0005 [-0.0011, -0.0001]* | -0.0006 [-0.0012, -0.0002]* |
+| SC - SAB | +0.0023 [+0.0012, +0.0036]* | +0.0012 [+0.0007, +0.0017]* | +0.0010 [+0.0006, +0.0014]* |
+| SAB - q3u | +0.0010 [+0.0004, +0.0019]* | +0.0012 [+0.0005, +0.0022]* | +0.0011 [+0.0004, +0.0020]* |
+| SC - q3u | +0.0033 [+0.0020, +0.0050]* | +0.0024 [+0.0015, +0.0035]* | +0.0020 [+0.0012, +0.0029]* |
+
+**G4 recall at matched precision**
+
+| contrast | Li10 design | Li10 OOF | Lb30A OOF |
+|---|---|---|---|
+| SAB - S | +0.016 [+0.007, +0.028]* | +0.019 [+0.012, +0.026]* | +0.014 [+0.009, +0.020]* |
+| SAB - SG | +0.007 [+0.000, +0.014]* | +0.001 [-0.001, +0.003] | +0.002 [-0.001, +0.004] |
+| SG - S | +0.009 [-0.003, +0.021] | +0.018 [+0.011, +0.026]* | +0.013 [+0.007, +0.018]* |
+| SLB - S | +0.025 [+0.009, +0.049]* | +0.018 [+0.011, +0.027]* | +0.013 [+0.007, +0.021]* |
+| Sack - S | +0.000 [+0.000, +0.000] | -0.000 [-0.001, +0.000] | +0.000 [+0.000, +0.000]* |
+| SABp - SAB | +0.000 [+0.000, +0.000]* | +0.000 [+0.000, +0.000]* | +0.000 [-0.001, +0.002] |
+| SLBr - SLB | -0.017 [-0.031, -0.007]* | -0.007 [-0.015, +0.002] | -0.012 [-0.018, -0.006]* |
+| SC - SAB | +0.049 [+0.029, +0.070]* | +0.036 [+0.030, +0.043]* | +0.029 [+0.023, +0.037]* |
+| SAB - q3u | -0.038 [-0.048, -0.024]* | -0.027 [-0.042, -0.012]* | -0.019 [-0.031, -0.005]* |
+| SC - q3u | +0.011 [-0.001, +0.027] | +0.009 [-0.005, +0.024] | +0.011 [-0.002, +0.024] |
+
+Recovered share of the S to SC gap, OOF: SAB 0.56 [0.43, 0.71] in Li10 and 0.56 [0.42, 0.71] in Lb30A; SG 0.48 [0.37, 0.58] and 0.50 [0.40, 0.60]; SLB 0.45 and 0.44; SLBr intervals include 0. With ACK bits charged, SAB - q3u is +0.0011 [+0.0004, +0.0020]* and +0.0009 [+0.0003, +0.0018]*.
+
+Reading: the pattern of the other regimes holds on both. Belief and geometry inputs raise AP over the sender-only rule and recover about half of the gap to the privileged rule. Real ACKs instead of assumed delivery (Sack - S) and true channel parameters instead of the online estimate (SABp - SAB) have no detectable AP effect. The learned per-regime receiver estimate (SLBr) is below the analytical one on OOF. SAB beats q3u in AP and loses to it in G4 recall. On OOF, SAB - SG is not resolved, so the gain over S cannot be attributed to packet history rather than current geometry.
