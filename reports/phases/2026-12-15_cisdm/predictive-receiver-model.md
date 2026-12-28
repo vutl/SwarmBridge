@@ -844,3 +844,46 @@ greedy has the AP of SAB at a utility 0.93 lower. Reason: AP charges a false pos
 ### 10.4 Declaration: what in the geometry block adds value
 
 AB already contains the current distance to the receiver, its altitude and the distance to the sender. Nested blocks on [S, AB], same 93 scenes, label dU: `static` (last detected position, current poses, one instant), `cv` (Kalman velocity, extrapolated poses, six horizons), `objt` (OBJ-T positions, same poses and horizons), full G (objt plus forecast standard deviation; p_arr unused). Offline: 5-fold scene cross-validation, both labels, matched send fractions. Closed loop R0, design then OOF: ABGs, ABGcv, ABGo against SAB (no block) and ABPRMg (full). Contrasts: cv - static = prediction, objt - cv = learned against constant-velocity forecasts, full - objt = uncertainty.
+
+### 10.5 Rankings under a fitted threshold and at matched rate; far false positives (existing logs)
+
+prm_objective.py calib (objective/calib.json, scene bootstrap 1000). Far = no object within 4 m of the estimate, near = unmatched but within 4 m of an object (duplicate or displaced estimate); both from the GOSPA assignment in the action logs, so they do not add up exactly to dFP (2 m matching, operating score). Every packet has 96 bits: matched send fraction and matched rate are the same comparison (ratio constant over all arms). The logs and the evaluation dumps agree on the bits of every arm.
+
+**Rate calibration, OOF, R0.** Thresholds were fitted so that the best candidate of a logged decision passes at the nominal rate.
+
+| rule | realised rate at nominal 0.03 | 0.06 | 0.09 | 0.12 | 0.15 kbit/s |
+|---|---|---|---|---|---|
+| S | 0.112 | 0.156 | 0.173 | 0.184 | 0.192 |
+| SAB | 0.094 | 0.130 | 0.162 | 0.183 | 0.192 |
+| ABPRMg | 0.085 | 0.139 | 0.169 | 0.189 | 0.192 |
+| HYB2 | 0.087 | 0.129 | 0.164 | 0.187 | 0.192 |
+| SC | 0.043 | 0.099 | 0.142 | 0.170 | 0.192 |
+
+**Same nominal rate (0.03) and same realised rate (0.12), OOF, per decision against no communication**
+
+| rule | rate | dU | dFP far | AP | G4 | dU @0.12 | dFP far @0.12 | AP @0.12 | G4 @0.12 |
+|---|---|---|---|---|---|---|---|---|---|
+| q3u | - | - | - | - | - | -2.00 | +2.10 | 0.2416 | 0.228 |
+| greedy | - | - | - | - | - | -0.59 | +1.01 | 0.2429 | 0.240 |
+| S | 0.112 | +0.12 | +0.14 | 0.2413 | 0.177 | +0.12 | +0.14 | 0.2413 | 0.178 |
+| SAB | 0.094 | +0.33 | +0.10 | 0.2426 | 0.194 | +0.34 | +0.12 | 0.2429 | 0.197 |
+| ABPRMg | 0.085 | +0.43 | +0.06 | 0.2431 | 0.202 | +0.46 | +0.06 | 0.2433 | 0.205 |
+| HYB2 | 0.087 | +0.45 | +0.09 | 0.2433 | 0.210 | +0.48 | +0.09 | 0.2436 | 0.213 |
+| SC | 0.043 | +0.48 | +0.10 | 0.2434 | 0.220 | +0.62 | +0.20 | 0.2441 | 0.236 |
+
+| contrast at 0.12 | dU OOF | dFP far OOF | AP OOF | AP design |
+|---|---|---|---|---|
+| SAB - S | +0.22 [+0.13, +0.31]* | -0.03 [-0.08, +0.03] | +0.0016 [+0.0008, +0.0025]* | +0.0014 [+0.0006, +0.0024]* |
+| ABPRMg - SAB | +0.11 [+0.06, +0.17]* | -0.05 [-0.09, -0.01]* | +0.0004 [+0.0001, +0.0007]* | -0.0001 [-0.0006, +0.0005] |
+| HYB2 - ABPRMg | +0.03 [-0.04, +0.09] | +0.03 [+0.00, +0.05]* | +0.0003 [-0.0000, +0.0007] | +0.0007 [+0.0001, +0.0014]* |
+| SC - ABPRMg | +0.16 [+0.07, +0.24]* | +0.13 [+0.09, +0.17]* | +0.0009 [+0.0005, +0.0012]* | +0.0020 [+0.0009, +0.0034]* |
+| SAB - greedy | +0.93 [+0.76, +1.12]* | -0.89 [-1.08, -0.72]* | -0.0001 [-0.0008, +0.0007] | -0.0003 [-0.0012, +0.0010] |
+| ABPRMg - greedy | +1.04 [+0.86, +1.23]* | -0.95 [-1.14, -0.76]* | +0.0003 [-0.0003, +0.0012] | -0.0004 [-0.0015, +0.0012] |
+| ABPRMg - q3u | +2.45 [+1.99, +2.90]* | -2.03 [-2.38, -1.68]* | +0.0017 [+0.0008, +0.0027]* | +0.0012 [+0.0002, +0.0025]* |
+
+Reading.
+- The fitted thresholds do not control the rate. A nominal 0.03 gives 0.04 to 0.11 kbit/s, depending on the rule. One known difference: the closed loop offers all candidates, the logged decisions at most about seven.
+- This does not change the order of the learned rules (S < SAB < ABPRMg < HYB2 < SC in dU, AP and G4 under both comparisons, OOF point estimates), and it costs little AP: ABPRMg at nominal 0.03 and 0.15 (0.085 and 0.192 kbit/s) has AP 0.2431 and 0.2434. A rate-calibrated threshold is needed to hold a budget, not to explain the missing AP.
+- The order does change when greedy and q3u are included: they are last in dU, but greedy is level with SAB in AP and first in G4 recall. The dU gap is mostly far false positives (+1.0 and +2.1 per decision against about +0.1), which AP hardly charges.
+- The geometry gain over SAB (ABPRMg - SAB) is seen on the 35 OOF scenes and not on the 12 design scenes. The gain of HYB2 over ABPRMg is resolved in AP on the design scenes only; on OOF it is resolved in G4 but not in AP.
+- Not covered here: how much is lost because the label assumes the logged later actions rather than those of the rule itself. That needs a paired replay on closed-loop trajectories.

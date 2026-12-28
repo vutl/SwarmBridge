@@ -7,6 +7,7 @@ receiver group G1..G5, next to AP / F1 / G4 of the same arms. Families are inter
 bootstrapped over scenes exactly as chan_report.py. The nominal rate of every threshold (fitted send fraction) is listed
 next to the realised rate (rate calibration).
 usage: python -I prm_objective.py realised [--procs 3] [--nboot 1000]  -> runs/swarmwm/prm/objective/realised.json
+       python -I prm_objective.py calib    (rankings under fitted threshold / matched rate, far false positives) -> calib.json
 """
 import argparse
 import collections
@@ -137,6 +138,133 @@ def realised(procs, nboot):
     json.dump(res, open(OUT / "realised.json", "w"), indent=1)
 
 
+CAL = ("S", "SAB", "ABPRMg_frozen", "HYB2_frozen", "SC", "greedy", "q3u")            # rules not touched by the correction of s9.11
+CALM = ("dU", "dTP", "dFP", "dFP_far", "dFP_near", "AP", "F1", "G4_at_p")
+CALP = [("SAB", "S"), ("ABPRMg_frozen", "SAB"), ("HYB2_frozen", "ABPRMg_frozen"), ("SC", "ABPRMg_frozen"), ("greedy", "S"), ("SAB", "greedy"),
+        ("ABPRMg_frozen", "greedy"), ("ABPRMg_frozen", "q3u"), ("greedy", "q3u")]
+
+
+def act_dirs(tag):
+    R = ROOT / "runs/swarmwm"
+    base = [R / "planning3/p3base_actions", R / "planning3/p3a2_actions"] if tag == "design" else [R / "a5/gen_actions_oof"]
+    return base + [R / f"rxb/actions_{tag}", W / f"prm/v2/actions/R0_{tag}"]
+
+
+class Boot:
+    """pr_summary (AP, F1, G4 recall at p_target) of one arm under integer scene weights, without re-sorting."""
+
+    def __init__(self, per, arm, order):
+        R = [per[s][arm]["recs"] for s in order]
+        r = np.concatenate(R)
+        o = np.argsort(-r[:, 0], kind="stable")
+        self.sc = np.repeat(np.arange(len(order)), [len(x) for x in R])[o]
+        self.tp, self.g4 = r[o, 1], (r[o, 1] == 1) & (r[o, 2] == 4)
+        self.n = np.array([sum(per[s][arm]["n_gt"].values()) for s in order], float)
+        self.n4 = np.array([per[s][arm]["n_gt"].get(4, 0) for s in order], float)
+
+    def __call__(self, w, p_target):
+        k = w[self.sc]
+        ctp, cn = np.cumsum(k * self.tp), np.cumsum(k)
+        prec = ctp / np.maximum(cn, 1)
+        n = float(w @ self.n)
+        ap = float(np.sum(k * self.tp * np.maximum.accumulate(prec[::-1])[::-1]) / n)
+        P, R = prec[-1], ctp[-1] / n
+        ok = np.where((prec >= p_target) & (k > 0))[0]
+        g4 = float((k * self.g4)[:ok[-1] + 1].sum() / max(w @ self.n4, 1)) if len(ok) else 0.0
+        return np.array([ap, 2 * P * R / max(P + R, 1e-9), g4])
+
+
+def cal_job(a):
+    arm, order, weights, p_target = a
+    b = Boot(PER, arm, order)
+    return arm, np.array([b(w, p_target) for w in weights])
+
+
+def calib(procs, nboot):
+    """rankings of the frozen rules under (i) the threshold fitted to one nominal rate and (ii) matched realised rate, with false
+    positives split into far (no object within 4 m) and near; all quantities per decision against no communication. Every packet
+    has 96 bits, so matched send fraction and matched rate are the same comparison (checked) -> calib.json."""
+    global PER
+    import rxb_closed_report as RR
+    s_op = float(json.load(open(W / "a5/scale/cache/meta.json"))["s_op"])
+    nom = {}
+    for f, p, r in (("S", "rxb/thresholds.json", "S"), ("SAB", "rxb/thresholds.json", "SAB"), ("SC", "rxb/thresholds.json", "SC"),
+                    ("ABPRMg_frozen", "prm/v2/thresholds.json", "ABPRMg"), ("HYB2_frozen", "prm/v2/thresholds.json", "HYB2")):
+        J = json.load(open(ROOT / "runs/swarmwm" / p))
+        nom[f] = {("%.5g" % t).replace("-", "n"): x for t, x in zip(J["thresholds"][r], J["rates_kbit_s"])}
+    out = dict(s_op=s_op, nboot=nboot, rates=RATES, metrics=CALM, sets={})
+    for tag in ("oof", "design"):
+        PER = load(tag)
+        order = sorted(PER)
+        fam = {f: sorted(k for k in set.intersection(*[set(PER[s]) for s in order]) if family(k) == FAM[f]) for f in CAL}
+        arms = [k for f in CAL for k in fam[f]]
+        names = sorted({f.name[:10] for f in act_dirs(tag)[-1].glob("scene_*.json")})
+        assert len(names) == len(order)
+        gp, bits_ok = {}, True
+        for d in act_dirs(tag):
+            for f in d.glob("scene_*.json"):
+                n, arm = f.name[:10], f.name[11:-5]
+                if arm in arms or arm == NOCOMM:
+                    j = json.load(open(f))
+                    s = names.index(n)
+                    bits_ok &= j["bits"] == PER[s][arm]["bits"]
+                    G = np.asarray(j["gospa_reach"], float).sum(0)
+                    gp[s, arm] = np.array([G[2] - G[4], G[4]])
+        nd = np.array([PER[s][NOCOMM]["frames"] for s in order], float)
+        rate = {k: sum(PER[s][k]["bits"] for s in order) / sum(PER[s][k]["rx_time"] for s in order) / 1000.0 for k in arms}
+        send = {k: sum(PER[s][k]["n_pkts"] for s in order) / nd.sum() for k in arms}
+        ratio = [rate[k] / send[k] for k in arms]
+        rng = np.random.default_rng(0)
+        w = np.stack([np.bincount(rng.integers(0, len(order), len(order)), minlength=len(order)) for _ in range(nboot)])
+        w = np.r_[np.ones((1, len(order)), int), w]                              # row 0 = estimate
+        pt = json.load(open(ROOT / f"runs/swarmwm/rxb/matched_{tag}.json"))["p_target"]
+        RR.PER, RR.P_TARGET = PER, pt
+        with Pool(procs) as pool:
+            ap = dict(pool.imap_unordered(cal_job, [(k, order, w, pt) for k in arms]))
+        ix = [RR.METRICS.index(m) for m in AM]
+        k0, b1 = arms[0], np.repeat(np.arange(len(order)), w[1])
+        chk = max(np.abs(RR.metrics(k0, order)[ix] - ap[k0][0]).max(), np.abs(RR.metrics(k0, list(b1))[ix] - ap[k0][1]).max())
+        V = {}
+        for k in arms:
+            u = np.array([np.r_[scene_vector(PER[s][k], PER[s][NOCOMM], s_op)[:3], gp[s, k] - gp[s, NOCOMM]] for s in order])
+            V[k] = np.c_[(w @ u) / (w @ nd)[:, None], ap[k]]
+        q = lambda x: [float(np.nanquantile(x[1:], .025)), float(np.nanquantile(x[1:], .975))]  # noqa: E731
+
+        def at(f, x, r):                                                        # [boot, metric] of family f at axis value r
+            xs = np.array([x[k] for k in fam[f]])
+            o = np.argsort(xs)
+            if r < xs[o[0]] - 1e-9 or r > xs[o[-1]] + 1e-9:
+                return np.full((len(w), len(CALM)), np.nan)
+            i = int(np.clip(np.searchsorted(xs[o], r), 1, len(o) - 1))
+            a, b = o[i - 1], o[i]
+            t = (r - xs[a]) / (xs[b] - xs[a])
+            return (1 - t) * V[fam[f][a]] + t * V[fam[f][b]]
+        res = dict(scenes=len(order), decisions=int(nd.sum()), bits_match_logs=bool(bits_ok), fast_boot_max_error=float(chk),
+                   rate_over_send_fraction=[min(ratio), max(ratio)], points={}, matched_rate={}, fitted_threshold={}, contrasts={})
+        for f in CAL:
+            res["points"][f] = [dict(arm=k, nominal=nom.get(f, {}).get(_t(k)), kbit_s=rate[k], send=send[k],
+                                     **dict(zip(CALM, map(float, V[k][0])))) for k in sorted(fam[f], key=rate.get)]
+        for r in RATES:
+            M = {f: at(f, rate, r) for f in CAL}
+            res["matched_rate"][f"{r:.2f}"] = {f: dict(zip(CALM, map(float, M[f][0]))) for f in CAL}
+            for a, b in CALP:
+                res["contrasts"][f"{a} - {b} @ {r:.2f}"] = {m: [float((M[a] - M[b])[0, j])] + q((M[a] - M[b])[:, j])
+                                                           for j, m in enumerate(CALM)}
+        for r in sorted({x for f in nom for x in nom[f].values()}):
+            M = {f: next((k for k in fam[f] if nom[f].get(_t(k)) == r), None) for f in nom}
+            res["fitted_threshold"][f"{r:.2f}"] = {f: dict(kbit_s=rate[k], **dict(zip(CALM, map(float, V[k][0])))) for f, k in M.items() if k}
+            for a, b in CALP:
+                if M.get(a) and M.get(b):
+                    d = V[M[a]] - V[M[b]]
+                    res["contrasts"][f"{a} - {b} @ nominal {r:.2f}"] = {m: [float(d[0, j])] + q(d[:, j]) for j, m in enumerate(CALM)}
+        out["sets"][tag] = res
+        print(tag, "bits match", bits_ok, "fast bootstrap max error", chk, "rate/send", min(ratio), max(ratio), flush=True)
+    json.dump(out, open(OUT / "calib.json", "w"), indent=1)
+
+
+PER = None
+
+
 def _t(arm):
     """threshold token of an arm name ('T0.12' -> '0.12')."""
     return next((x[1:] for x in arm.split("-") if x[:1] == "T"), None)
@@ -176,8 +304,8 @@ def linear():
 
 if __name__ == "__main__":
     ap_ = argparse.ArgumentParser()
-    ap_.add_argument("stage", choices=["realised", "linear"])
+    ap_.add_argument("stage", choices=["realised", "linear", "calib"])
     ap_.add_argument("--procs", type=int, default=3)
     ap_.add_argument("--nboot", type=int, default=1000)
     a_ = ap_.parse_args()
-    realised(a_.procs, a_.nboot) if a_.stage == "realised" else linear()
+    dict(realised=lambda: realised(a_.procs, a_.nboot), calib=lambda: calib(a_.procs, a_.nboot), linear=linear)[a_.stage]()
