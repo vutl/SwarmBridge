@@ -30,8 +30,9 @@ def write(name, src, body):
 
 def tab(cap, lab, cols, head, rows, star=False):
     s = "*" if star else ""
-    return (f"\\begin{{table{s}}}[t]\\centering\\caption{{{cap}}}\\label{{{lab}}}\n{"\\scriptsize" if star else "\\footnotesize"}\\setlength{{\\tabcolsep}}{{3pt}}\n\\begin{{tabular}}{{{cols}}}\\toprule\n{head}\\\\\\midrule\n"
-            + "\n".join(rows) + f"\n\\bottomrule\\end{{tabular}}\\end{{table{s}}}\n")
+    fit = "\\resizebox{\\textwidth}{!}{" if star else ""
+    return (f"\\begin{{table{s}}}[t]\\centering\\caption{{{cap}}}\\label{{{lab}}}\n{"\\scriptsize" if star else "\\footnotesize"}\\setlength{{\\tabcolsep}}{{3pt}}\n{fit}\\begin{{tabular}}{{{cols}}}\\toprule\n{head}\\\\\\midrule\n"
+            + "\n".join(rows) + f"\n\\bottomrule\\end{{tabular}}{'}' if star else ''}\\end{{table{s}}}\n")
 
 
 def main():

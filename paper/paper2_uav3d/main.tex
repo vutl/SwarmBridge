@@ -109,7 +109,7 @@ Its unit is one true positive at the top of the list. Three properties matter he
 \begin{itemize}
 \item It is additive over frames and estimates, so it can be computed for each message although AP cannot.
 \item It has no operating score and no penalty to tune. The functions $h_1,h_0$ come from the training trajectories only.
-\item A false positive is charged by its rank: on our training data it costs 0.09 of a true positive at score 0 and 0.02 at score $-2$. \todo{re-read both values from the reference curve; add a figure of $h_1,h_0$}
+\item A false positive is charged by its rank: on our training data it costs 0.08 of a true positive at score 0 and 0.015 at score $-2$ (Fig.~\ref{fig:label}(a)).
 \end{itemize}
 $\Uap$ is not the change of AP. It neglects the envelope and second-order terms, and it assumes the logged later actions rather than those of the trained rule. Section~\ref{sec:misalign} measures how well it predicts the realised change.
 
@@ -158,7 +158,12 @@ AP uses a 2~m centre distance, pooled over receivers, frames and scenes. F1, rec
 
 \section{Results}\label{sec:results}
 \subsection{The Count Label Is Not Aligned With AP}\label{sec:misalign}
-At 0.12~kbit/s the greedy planner and the rule with inputs $(\mathbf{x}_S,\mathbf{x}_B)$ trained on \eqref{eq:count} have the same AP, while their realised count utilities differ by 0.93 per decision. Over all rules and thresholds the first-order change \eqref{eq:uap} correlates 0.99 with the measured AP gain; the count utility correlates 0.59. \todo{scatter plot from linear.json}
+At 0.12~kbit/s the greedy planner and the rule with inputs $(\mathbf{x}_S,\mathbf{x}_B)$ trained on \eqref{eq:count} have the same AP, while their realised count utilities differ by 0.93 per decision. Over all rules and thresholds the first-order change \eqref{eq:uap} correlates 0.99 with the measured AP gain; the count utility correlates 0.59 (Fig.~\ref{fig:label}(b),(c)).
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/fig_label.pdf}
+\caption{(a) Weight of one added true positive ($h_1$) and one added false positive ($-h_0$) in the AP-aligned label, from the precision curve of the 93 training scenes. The dashed line is the count label with its operating score. (b), (c) Measured AP gain over no communication against the realised count utility and against the realised first-order change, for 52 rule and threshold pairs on the 35 out-of-fold scenes; here the weights are those of the no-communication curve of the same scenes. The dashed line in (c) is equality.}\label{fig:label}
+\end{figure*}
 
 \subsection{Effect of the Label}
 \input{tables/tab_main}
