@@ -65,7 +65,7 @@ def action(scene, fc, table, inflight, sent_log, r, f, name, thr, rx, ptie=None)
     """planning3 hook: best candidate by the rule's score if above thr, else None. With ptie (tie-safe rate control,
     arm token Q): a best score equal to thr (to tolerance) sends with probability ptie, drawn from the stream
     (scene number, f, r, 9090); ties inside a decision keep the candidate order (deterministic secondary rank)."""
-    if name == "etsi":                                  # rule-based baseline from the standard (30/12), no A5 features
+    if name in ("etsi", "etsiq"):                                  # rule-based baseline from the standard (30/12), no A5 features
         import etsi_rule
         return etsi_rule.action(scene, fc, sent_log, r, f, thr, ptie)
     import a5data as AD

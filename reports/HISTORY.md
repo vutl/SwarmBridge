@@ -351,12 +351,17 @@ force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
   positives per decision.
 - ABPRMgAp - greedy +0.0011 [+0.0004, +0.0019] AP on OOF with 0.81 fewer far false positives per decision (design +0.0010, interval
   includes 0). First rules without receiver state above greedy in AP.
-- A single price for false positives (0.072 of a true positive) does as well as the exact AP label within the resolution.
+- A single price for false positives (0.072 of a true positive) does as well as the first-order AP label within the resolution.
 - The predicted receiver state adds nothing under the new label.
 - Geometry block: future positions add no detectable value over current geometry; the forecast standard deviation does.
 - Regenerated labels complete (639 scenes, no missing rows). Lb10 finished: same pattern as the other regimes.
 - Running: the new rules in Li30 / Lb30, sender-only and privileged rules with the new label, rules trained on 639 clean scenes,
   offline size / transfer / geometry on the clean pool.
+- Review of the report: ABPRMgAp is the provisional primary method, the scalar label a mandatory baseline. The offline splits had shared
+  one reference curve; labels were recomputed per split (correlation with the pooled label >= 0.997) and the fits restarted (s10.9, s10.10).
+- Added: matched U_ap ablation (positions alone, forecast deviation alone), a rule after ETSI TS 103 324, a draft of the validation lock
+  (117 of 147 validation scenes never used by a communication rule), first manuscript draft (`paper/paper2_uav3d/`).
+- Prior art narrows the claims: AP weights (DetGain) and marginal mAP as a label for sending (ORIC) exist (`novelty-audit.md`).
 
 **28/12: correction of the full-pool labels; objective alignment and geometry ablation started**
 (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9.11 and s10, `channel-regimes-results.md`).

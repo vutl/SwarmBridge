@@ -13,7 +13,7 @@ Adaptation to this link (declared before evaluation, predictive-receiver-model.m
     first, ordered by quality;
   - rate control: the standard omits the objects of lowest value when the channel is limited, so the message is sent only if its
     sum exceeds a threshold (arm token T, the knob of all other rules); token Q thins at random instead (sensitivity).
-Arms: a5-etsi-T<thr>-R<rx> and a5-etsi-T0-Q<q>-R<rx>. Inputs: tracks and packet log of the sender only.
+Arms: a5-etsi-T<thr>-R<rx> and (random thinning) a5-etsiq-T0-Q<q>-R<rx>. Inputs: tracks and packet log of the sender only.
 """
 import numpy as np
 
@@ -63,3 +63,76 @@ def action(scene, fc, sent_log, r, f, thr=0.0, q=None):
         return best
     sid = int("".join(ch for ch in str(getattr(scene, "name", "0")) if ch.isdigit()) or 0)
     return best if np.random.default_rng((sid, int(f), int(r), 9090)).random() < q else None
+
+
+# ----------------------------------------------------------------------------- threshold grid (training scenes only)
+CAL_T = (0, 3, 4.0, 4.3, 4.5, 4.6, 4.7, 4.75, 4.8, 4.85, 4.9, 4.92, 4.94, 4.95, 4.96, 4.97, 4.98, 4.985, 4.99, 4.995, 4.998)
+
+
+def calib_job(args):
+    """send rate of every threshold on one scene. The rule reads the sender's own log only, so no receiver is simulated and all
+    thresholds share the forecasts."""
+    import torch
+
+    import coverage as C
+    import planning2 as P2
+    import planning3 as P3
+    name, T, dets, gt, bad, arms, model, norm, si = args
+    torch.set_num_threads(1)
+    net = C.W.make("objt", len(norm[0]))
+    net.load_state_dict(torch.load(model, map_location="cpu"))
+    net.eval()
+    scene, rx = C.Scene(name, T, dets, gt, net, norm, 1.5, 0.8), P3.parse_rx("c0.1")
+    n = np.zeros(len(CAL_T))
+    for r in range(5):
+        logs = [[] for _ in CAL_T]
+        for f in range(P2.C.NF):
+            fc = P3.Forecast(scene, f, 1, "objt", r, rx)
+            for k, th in enumerate(CAL_T):
+                a = action(scene, fc, logs[k], r, f, th)
+                if a is not None:
+                    logs[k].append((f, a[0][0], a[0][1]))
+        n += [len(x) for x in logs]
+    return si, (name, n, 5 * (T[-1] - T[0]), 5 * P2.C.NF)
+
+
+def calib(out, rates=(0.015, 0.03, 0.06, 0.09, 0.12, 0.15)):
+    import json
+    import os
+    from multiprocessing import Pool
+    import coverage2 as C2
+    got = []
+
+    class Capture:                                                  # take the jobs of the common driver, not its report
+        def __init__(self, procs): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def imap_unordered(self, fn, jobs):
+            got.extend(jobs)
+            raise StopCapture
+
+    class StopCapture(Exception):
+        pass
+    C2.Pool = Capture
+    try:
+        C2.main()
+    except StopCapture:
+        pass
+    with Pool(int(os.environ.get("ETSI_PROCS", "4"))) as pool:
+        res = sorted(pool.imap_unordered(calib_job, got))
+    n, t, d = sum(x[1][1] for x in res), sum(x[1][2] for x in res), sum(x[1][3] for x in res)
+    rate = n * 96 / t / 1000
+    o = np.argsort(rate, kind="stable")                             # threshold at each nominal rate, linear between grid points
+    thr = [float(np.interp(v, rate[o], np.asarray(CAL_T, float)[o])) if v <= rate.max() else 0.0 for v in rates]
+    json.dump(dict(scenes=[x[1][0] for x in res], grid=list(CAL_T), kbit_s=rate.tolist(), send_share=(n / d).tolist(), rates=list(rates),
+                   thresholds=dict(etsi=thr)), open(out, "w"), indent=1)
+    for a, b, c in zip(CAL_T, rate, n / d):
+        print(f"T {a:<6} kbit/s {b:.4f} sent {c:.3f}")
+    print("thresholds", dict(zip(rates, np.round(thr, 4))))
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    calib(sys.argv.pop(1))
