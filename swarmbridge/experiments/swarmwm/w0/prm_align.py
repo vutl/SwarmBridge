@@ -155,8 +155,12 @@ def train(sets, procs):
         out = WORK / f"models_{st}"
         out.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(FROZEN / "stage_a.pkl", out / "stage_a.pkl")
-        with Pool(min(procs, len(SETS[st]))) as pool:
-            res = pool.map(fit_rule, [("du" if st == "geo" else st, r) for r in SETS[st]], chunksize=1)
+        todo = [("du" if st == "geo" else st, r) for r in SETS[st]]
+        if procs == 1:                                      # no fork: a child hangs once the parent has used OpenMP threads (30/12)
+            res = [fit_rule(x) for x in todo]
+        else:
+            with Pool(min(procs, len(SETS[st]))) as pool:
+                res = pool.map(fit_rule, todo, chunksize=1)
         th = {"_mean_bits": D["mb"]}
         for r, (g, t) in zip(SETS[st], res):
             pickle.dump(dict(rule=r, model=g, version=2, label=st), open(out / f"{r}.pkl", "wb"))
