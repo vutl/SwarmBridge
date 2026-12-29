@@ -3,6 +3,7 @@
 #   check <manifest>                       hashes, arms per rule, lock line; runs nothing
 #   repro <manifest> [scene index=0] [procs=3]   DEVELOPMENT scene (out-of-fold set): two arms per rule through this driver must equal the stored
 #                                          development records bit by bit (models, code and environment are the ones that gave the reported results)
+#   devstats <manifest> [nboot=10000] [procs=4]   the statistics on the stored out-of-fold development records of the same rules (rehearsal; simulates nothing)
 #   run   <manifest> [procs=6] [regimes=R0]      VALIDATION. Refuses unless validation-lock.md has the line
 #                                          "LOCKED <date> <commit> manifest <sha256 of the manifest>" and every hash agrees. Resumable per rule.
 #   stats <manifest>                       lock_stats.py on the fresh scenes (primary), exposed scenes and all 147
@@ -53,6 +54,17 @@ run)
 import gzip, pickle, sys
 d = pickle.load(gzip.open('$WD/dumps/$k.pkl.gz', 'rb')); sys.exit(0 if sorted(d) == list(range(147)) and all(a in d[s] for s in d for a in '''$a'''.split()) else 3)" && touch $O/flags/$k.done || say "$k NOT flagged"
   done; done; say DONE;;
+devstats)
+  NB=${3:-10000}; P=${4:-4}; TR=$($PY -I -c "import json; print(json.load(open('$M'))['training_scenes'])"); D=""; FAM=""; C=""; PR=""
+  for r in $RULES; do f=$(refdump $r $TR); [[ ",$D," == *",$f,"* ]] || D="$D,$f"
+    IFS='|' read fam priv mdl <<< "$($PY -I -c "
+import json, sys; sys.path.insert(0, '.')
+from plan2_analyse import family
+r=json.load(open('$M'))['rules']['$r']; print(family(r['arms']['R0'][0]), r['private'], r['models'], sep='|')")"; FAM="$FAM,$r=$fam"
+    [ $priv = False ] && [ "$mdl" = None ] && [ $r != nocomm ] && C="$C,$r"; [ $r = ABPRMgAp ] || [ $r = nocomm ] || PR="$PR,ABPRMgAp:$r"; done
+  for x in 1 2; do [ -f $O/flags/low${x}_R0_oof.done ] && D="$D,$WD/dumps/low${x}_R0_oof.pkl.gz"; done
+  $PY -I lock_stats.py $O/devstats_$TR.json ${D#,} --fam "${FAM#,}" --choose "access=${C#,}" --tests ABPRMgAp:ABPRMg,ABPRMgAp:access,ABPRMgAp:greedy --pairs "${PR#,}" \
+    --tost ABPRMgAp:ABPRMgBt --nboot $NB --procs $P > $O/logs/devstats_$TR.log 2>&1; say "devstats $TR exit $?";;
 stats)
   D=""; FAM=""; for r in $RULES; do f=$WD/dumps/val_R0_$r.pkl.gz; [ -f $O/flags/val_R0_$r.done ] || { say "missing $r"; exit 2; }; D="$D,$f"
     FAM="$FAM,$r=$($PY -I -c "
@@ -63,5 +75,5 @@ print(family(json.load(open('$M'))['rules']['$r']['arms']['R0'][0]))")"; done
   $PY -I -c "import json; json.dump(json.load(open('$M'))['scenes'], open('$WD/scenes.json', 'w'))"
   for s in fresh exposed all; do $PY -I lock_stats.py $O/val_R0_$s.json ${D#,} --fam "${FAM#,}" --scenes $WD/scenes.json:$s --tests ABPRMgAp:ABPRMg,ABPRMgAp:$C,ABPRMgAp:greedy \
     --pairs "${PR#,}" --tost ABPRMgAp:ABPRMgBt --nboot 10000 --procs 4 > $O/logs/val_R0_$s.log 2>&1; say "stats $s exit $?"; done;;
-*) echo "check | repro | run | stats"; exit 1;;
+*) echo "check | repro | devstats | run | stats"; exit 1;;
 esac
