@@ -43,7 +43,7 @@ def main():
     f = AL.folds(93)
     assert sorted(np.bincount(f)) == [18, 18, 19, 19, 19]
     import prm_v2off as V
-    assert V.arms_of("btl") == ("ABPRMg",) and V.arms_of("ap", True) == () and V.arms_of("apl", True) == V.GEO and V.arms_of("ap") == V.ARMS
+    assert V.arms_of("btl") == V.arms_of("dul") == V.arms_of("bts") == ("ABPRMg",) and V.arms_of("ap", True) == () and V.arms_of("apl", True) == V.GEO and V.arms_of("ap") == V.ARMS
     print("tests passed")
 
 

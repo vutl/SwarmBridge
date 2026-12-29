@@ -182,13 +182,15 @@ def cv_job(a):
     X, s = design(rule), np.zeros(len(D["gid"]))
     for k in range(5):
         te = D["fold"] == k
-        if lab in ("apl", "btl"):                                   # reference and beta of the training folds only
+        if lab in ("apl", "btl", "dul", "bts"):                     # reference and beta of the training folds only
             y = D["UapCV"][k]
             assert np.isfinite(y[~te]).all()
-            if lab == "btl":
-                tp, fp = D["Y"]["dTP"], D["Y"]["dFP"]
+            tp, fp = (D["Y"]["dTP"], D["Y"]["dFP"]) if lab in ("apl", "btl") else D["CntCV"][k].T     # dul, bts: their operating score too
+            if lab in ("btl", "bts"):
                 a_, b_ = np.linalg.lstsq(np.c_[tp[~te], -fp[~te]], y[~te], rcond=None)[0]
                 y = tp - b_ / a_ * fp
+            elif lab == "dul":
+                y = tp - fp
         else:
             y = label(lab)
         s[te] = PA.hgb_reg().fit(X[~te], y[~te]).predict(X[te])
@@ -207,14 +209,18 @@ def outcome_sums(score, uniq, si):
     return out, np.bincount(si[top], minlength=len(uniq)).astype(float)
 
 
-def offline(procs, nboot=1000):
-    load()
+def offline(procs, nboot=1000, only_sop=False):
+    """only_sop: the four labels that test the operating score (du, dul, btl, bts) and apl, rule ABPRMg only -> align_offline93_sop.json."""
+    load(geo=not only_sop)
     uniq, si = np.unique(D["scene"], return_inverse=True)
     D["fold"] = folds(len(uniq))[si]
     rep = json.load(open(WORK / "Uap_splits_dec.json"))
     D["UapCV"] = np.load(WORK / "Uap_splits_dec.npy", mmap_mode="r")[[rep["names"].index(f"cv{k}") for k in range(5)]][:, D["lab_rows"]].astype(np.float64)
+    D["CntCV"] = np.load(WORK / "dTPdFP_splits_dec.npy", mmap_mode="r")[[rep["names"].index(f"cv{k}") for k in range(5)]][:, D["lab_rows"]].astype(np.float64)
     labs = ("du", "apl", "ap")
     jobs = [(lab, r) for lab in labs for r in ARMS] + [("bt", "ABPRMg"), ("btl", "ABPRMg")]
+    if only_sop:
+        labs, jobs = (), [(x, "ABPRMg") for x in ("du", "dul", "btl", "bts", "apl")]
     with Pool(procs) as pool:
         sc = dict(pool.imap_unordered(cv_job, jobs))
     S, nd = {}, None
@@ -225,22 +231,27 @@ def offline(procs, nboot=1000):
     boot = lambda v: (Wb @ v) / (Wb @ nd)[:, None]  # noqa: E731
     ci = lambda e, b: {o: [float(e[j]), *map(float, np.quantile(b[:, j], [.025, .975]))] for j, o in enumerate(OUTC)}  # noqa: E731
     con = {f"{lab}: {a} - {b}": ((lab, a), (lab, b)) for lab in labs for a, b in PAIRS}
-    con.update({f"{r}: {x} - {y}": ((x, r), (y, r)) for r in ARMS for x, y in (("ap", "du"), ("apl", "du"), ("apl", "ap"))})
-    con["ABPRMg: apl - btl"] = (("apl", "ABPRMg"), ("btl", "ABPRMg"))
-    con["ABPRMg: ap - bt"] = (("ap", "ABPRMg"), ("bt", "ABPRMg"))
-    con["ABPRMg: bt - du"] = (("bt", "ABPRMg"), ("du", "ABPRMg"))
+    if only_sop:
+        con = {f"ABPRMg: {x} - {y}": ((x, "ABPRMg"), (y, "ABPRMg")) for x, y in (("dul", "du"), ("bts", "btl"), ("apl", "du"), ("apl", "dul"), ("apl", "btl"), ("apl", "bts"))}
+    else:
+        con.update({f"{r}: {x} - {y}": ((x, r), (y, r)) for r in ARMS for x, y in (("ap", "du"), ("apl", "du"), ("apl", "ap"))})
+        con["ABPRMg: apl - btl"] = (("apl", "ABPRMg"), ("btl", "ABPRMg"))
+        con["ABPRMg: ap - bt"] = (("ap", "ABPRMg"), ("bt", "ABPRMg"))
+        con["ABPRMg: bt - du"] = (("bt", "ABPRMg"), ("du", "ABPRMg"))
     res = dict(design="predictive-receiver-model.md s10", n_scenes=len(uniq), n_decisions=int(nd.sum()), outcomes=OUTC, qs=QS, beta=beta()[0],
                levels={f"{k[0]}:{k[1]}": {str(q): ci(mean(S[k][q]), boot(S[k][q])) for q in QS} for k in S},
                contrasts={n: {str(q): ci(mean(S[a][q] - S[b][q]), boot(S[a][q] - S[b][q])) for q in QS} for n, (a, b) in con.items()})
     res["beta_folds"] = [rep["splits"][f"cv{k}"]["beta"] for k in range(5)]
-    json.dump(res, open(RES / "align_offline93_fold.json", "w"), indent=1)
-    print("wrote", RES / "align_offline93_fold.json", flush=True)
+    name = "align_offline93_sop.json" if only_sop else "align_offline93_fold.json"
+    res["s_op_folds"], res["s_op_frozen"] = [rep["splits"][f"cv{k}"]["s_op"] for k in range(5)], rep["s_op_common"]
+    json.dump(res, open(RES / name, "w"), indent=1)
+    print("wrote", RES / name, flush=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["train", "offline"])
+    ap.add_argument("stage", choices=["train", "offline", "offline_sop"])
     ap.add_argument("sets", nargs="?", default="ap,bt,geo")
     ap.add_argument("--procs", type=int, default=2)
     a_ = ap.parse_args()
-    train(a_.sets.split(","), a_.procs) if a_.stage == "train" else offline(a_.procs)
+    train(a_.sets.split(","), a_.procs) if a_.stage == "train" else offline(a_.procs, only_sop=a_.stage == "offline_sop")

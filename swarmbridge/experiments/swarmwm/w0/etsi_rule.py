@@ -67,6 +67,8 @@ def action(scene, fc, sent_log, r, f, thr=0.0, q=None):
 
 # ----------------------------------------------------------------------------- threshold grid (training scenes only)
 CAL_T = (0, 3, 4.0, 4.3, 4.5, 4.6, 4.7, 4.75, 4.8, 4.85, 4.9, 4.92, 4.94, 4.95, 4.96, 4.97, 4.98, 4.985, 4.99, 4.995, 4.998)
+if __import__("os").environ.get("ETSI_GRID"):                      # finer grid near 5 for the low rates (existence probability saturates at 1)
+    CAL_T = tuple(float(x) for x in __import__("os").environ["ETSI_GRID"].split(","))
 
 
 def calib_job(args):

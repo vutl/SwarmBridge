@@ -8,6 +8,8 @@ prm_align.outcome_sums. Same estimator as the deployed rules. No predicted state
 Labels: du = dTP - dFP; apl = U_ap with the reference curve of the training scenes of the split only (prm_aplab.py splits; primary,
 review of 30/12); btl = dTP - beta dFP with beta fitted on the training rows of the split against apl (ABPRMg only); ap = U_ap with
 the reference pooled over all 639 scenes (first version, kept as a sensitivity analysis: held-out scenes enter the label there).
+du and btl count at the frozen operating score of the deployed labels (greedy trajectories of the 93 December scenes), which some splits hold
+out; dul and bts repeat them (ABPRMg only) with the operating score of the training scenes of the split (review of a5ff82e3, s10.11).
 The outcome 'Uap' always uses the pooled reference: one common yardstick, never seen by the fits of du, apl, btl.
 usage: python -I prm_v2off.py fit [--groups scale,rcv,geo,loro,loto] [--labs du,apl,btl,ap] [--procs 1]    (resumable, one file per fit)
        python -I prm_v2off.py eval [--nboot 1000]      -> runs/swarmwm/prm/v2n/offline_labels.json
@@ -31,9 +33,9 @@ import prm_scale as PS  # noqa: E402
 W = Path("/home/uservutl/work/swarmwm")
 PRED = PS.WORK / "pred_labels"
 GEOM = W / "prm/objective/geom_v2"
-UAP, UAPL = W / "prm/objective/Uap_v2.npy", W / "prm/objective/Uap_splits_v2"
+UAP, UAPL, CNTL = W / "prm/objective/Uap_v2.npy", W / "prm/objective/Uap_splits_v2", W / "prm/objective/dTPdFP_splits_v2.npy"
 OUT = PS.ROOT / "runs/swarmwm/prm/v2n"
-ARMS, GEO, LABS = ("S", "AB2", "ABPRMg", "SC"), ("ABGs", "ABGcv", "ABGo", "ABGu"), ("du", "apl", "btl", "ap")
+ARMS, GEO, LABS = ("S", "AB2", "ABPRMg", "SC"), ("ABGs", "ABGcv", "ABGo", "ABGu"), ("du", "apl", "btl", "dul", "bts", "ap")
 OUTC = ("dU", "Uap", "dTP", "dFP", "dFP_far", "dG4")
 QS = (0.1, 0.2, 0.3, 0.5)
 
@@ -47,10 +49,10 @@ def splits():
 
 
 def arms_of(lab, geo=False):
-    """arms fitted with a label: btl only for ABPRMg; the geometry blocks with du and apl."""
+    """arms fitted with a label: btl, dul, bts only for ABPRMg; the geometry blocks with du and apl."""
     if geo:
         return GEO if lab in ("du", "apl") else ()
-    return ("ABPRMg",) if lab == "btl" else ARMS
+    return ("ABPRMg",) if lab in ("btl", "dul", "bts") else ARMS
 
 
 def jobs(groups, labs=LABS):
@@ -59,7 +61,7 @@ def jobs(groups, labs=LABS):
 
 
 def target(D, split, lab, tr):
-    """training label of the cache rows tr, and beta for btl."""
+    """training label of the cache rows tr, and beta for btl / bts."""
     if lab == "du":
         return np.asarray(D["U"][tr], np.float64), None
     rows = np.load(PS.CACHE / "rows.npy")[tr]
@@ -69,9 +71,14 @@ def target(D, split, lab, tr):
     y = np.load(str(UAPL) + ".npy", mmap_mode="r")[k][rows].astype(np.float64)
     if lab == "apl":
         return y, None
-    L = np.load(PS.LABELS / "L.npy", mmap_mode="r")[rows]
-    names = json.load(open(PS.LABELS / "meta.json"))["labs"]
-    tp, fp = (np.asarray(L[:, names.index(c)], np.float64) for c in ("dTP", "dFP"))
+    if lab in ("dul", "bts"):                                       # counts at the operating score of the split
+        tp, fp = np.load(CNTL, mmap_mode="r")[k][rows].astype(np.float64).T
+        if lab == "dul":
+            return tp - fp, None
+    else:
+        L = np.load(PS.LABELS / "L.npy", mmap_mode="r")[rows]
+        names = json.load(open(PS.LABELS / "meta.json"))["labs"]
+        tp, fp = (np.asarray(L[:, names.index(c)], np.float64) for c in ("dTP", "dFP"))
     a, b = np.linalg.lstsq(np.c_[tp, -fp], y, rcond=None)[0]
     return tp - b / a * fp, float(b / a)
 
@@ -198,7 +205,7 @@ def run_eval(nboot):
         """within one family of fits: input steps, label contrasts."""
         al = lambda x: arms_of(x) + (GEO if geo and arms_of(x, True) else ())  # noqa: E731
         p = [(f"{pre}{x}:{a}", f"{pre}{x}:{b}") for x in labs for a, b in steps if a in al(x) and b in al(x)]
-        return p + [(f"{pre}{x}:{a}", f"{pre}{y}:{a}") for x, y in (("apl", "du"), ("apl", "btl"), ("btl", "du"), ("ap", "du"), ("apl", "ap"))
+        return p + [(f"{pre}{x}:{a}", f"{pre}{y}:{a}") for x, y in (("apl", "du"), ("apl", "btl"), ("btl", "du"), ("apl", "dul"), ("apl", "bts"), ("dul", "du"), ("bts", "btl"), ("ap", "du"), ("apl", "ap"))
                     if x in labs and y in labs for a in al(x) if a in al(y)]
     res = dict(design="predictive-receiver-model.md s10.8, s10.9", outcomes=OUTC, qs=QS, nboot=nboot, primary_label="apl", sets={})
     lv = {k: labs_of(v) for k, v in PS.SCALE_LEVELS.items()}
