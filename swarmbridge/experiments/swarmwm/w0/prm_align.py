@@ -6,11 +6,13 @@ estimator, stage-A models and threshold rule), so a rule differs from its frozen
   set bt   label dTP - beta dFP, beta = least squares fit of U_ap on (dTP, dFP) over the training rows:  ABPRMgBt
   set apx  label U_ap for the sender-only and the privileged rule: SAp, SCAp            vs S, SC (frozen, rxb_policy.py)
   set geo  label dU, nested geometry blocks (prm_geom.py):        ABGs, ABGcv, ABGo         vs SAB (none) and ABPRMg (full)
+  set geoap  label U_ap, OBJ-T positions or forecast std alone:   ABGoAp, ABGuAp            vs AB2Ap (none) and ABPRMgAp (full)
 Stages:
   train    models -> PRMA_WORK/models_<set>, thresholds -> runs/swarmwm/prm/objective/thr_<set>.json; control: ABPRMg with
            label dU through this code must reproduce the frozen model (exit 3 otherwise)
   offline  5-fold scene cross-validation on the same rows: S, AB2, ABGs, ABGcv, ABGo, ABPRMg, SC (privileged) x label {dU, U_ap};
            every scorer is judged by all outcomes (dU, U_ap, dTP, dFP, far dFP, dG4 per decision) at matched send fractions
+           (labels apl, btl: reference curve and beta of the training folds only, prm_aplab.py splits --src dec)
 usage: python -I prm_align.py train <set>[,<set>] | offline   [--procs 2]
 """
 import argparse
@@ -36,7 +38,7 @@ WORK = Path(os.environ.get("PRMA_WORK", str(W / "prm/objective")))
 RES = PS.ROOT / "runs/swarmwm/prm/objective"
 FROZEN, FROZEN_THR = W / "prm/v2/models", PS.ROOT / "runs/swarmwm/prm/v2/thresholds.json"
 RATES = (0.015,) + tuple(PP.RATES)
-SETS = {"apx": ("S", "SC"), "ap": ("AB2", "ABPRMg", "HYB2"), "bt": ("ABPRMg",), "geo": ("ABGs", "ABGcv", "ABGo")}
+SETS = {"apx": ("S", "SC"), "ap": ("AB2", "ABPRMg", "HYB2"), "bt": ("ABPRMg",), "geo": ("ABGs", "ABGcv", "ABGo"), "geoap": ("ABGo", "ABGu")}
 QS = (0.1, 0.2, 0.3, 0.5)
 OUTC = ("dU", "Uap", "dTP", "dFP", "dFP_far", "dG4")
 D = {}
@@ -69,7 +71,15 @@ def load(geo=True):
     if geo:
         st, cv = geometry(rows, d["scene"])
         D["ABGs"], D["ABGcv"] = PG.block("ABGs", static=st), PG.block("ABGcv", cv=cv)
-        D["ABGo"] = PG.block("ABGo", G=D["G"])
+    D["ABGo"], D["ABGu"] = PG.block("ABGo", G=D["G"]), PG.block("ABGu", G=D["G"])
+    D["lab_rows"] = rows
+
+
+def folds(n):
+    """fold of the n sorted training scenes (5-fold scene CV of the offline stage)."""
+    f = np.empty(n, int)
+    f[np.random.default_rng(1).permutation(n)] = np.arange(n) % 5
+    return f
 
 
 def design(rule):
@@ -90,7 +100,7 @@ def beta():
 def label(name):
     if name == "bt":
         return D["Y"]["dTP"] - beta()[0] * D["Y"]["dFP"]
-    return D["Y"]["Uap"] if name in ("ap", "apx") else D["Y"]["dU"]
+    return D["Y"]["Uap"] if name in ("ap", "apx", "geoap") else D["Y"]["dU"]
 
 
 # ----------------------------------------------------------------------------- deployment models
@@ -158,16 +168,25 @@ def train(sets, procs):
 
 
 # ----------------------------------------------------------------------------- offline
-ARMS = ("S", "AB2", "ABGs", "ABGcv", "ABGo", "ABPRMg", "SC")
-PAIRS = [("ABGs", "AB2"), ("ABGcv", "ABGs"), ("ABGcv", "AB2"), ("ABGo", "ABGcv"), ("ABPRMg", "ABGo"), ("ABPRMg", "ABGcv"), ("ABPRMg", "AB2"),
+ARMS = ("S", "AB2", "ABGs", "ABGcv", "ABGo", "ABGu", "ABPRMg", "SC")
+PAIRS = [("ABPRMg", "ABGu"), ("ABGu", "AB2"), ("ABGo", "AB2"), ("ABGs", "AB2"), ("ABGcv", "ABGs"), ("ABGcv", "AB2"), ("ABGo", "ABGcv"), ("ABPRMg", "ABGo"), ("ABPRMg", "ABGcv"), ("ABPRMg", "AB2"),
          ("AB2", "S"), ("SC", "ABPRMg")]
 
 
 def cv_job(a):
     lab, rule = a
-    X, y, s = design(rule), label(lab), np.zeros(len(D["gid"]))
+    X, s = design(rule), np.zeros(len(D["gid"]))
     for k in range(5):
         te = D["fold"] == k
+        if lab in ("apl", "btl"):                                   # reference and beta of the training folds only
+            y = D["UapCV"][k]
+            assert np.isfinite(y[~te]).all()
+            if lab == "btl":
+                tp, fp = D["Y"]["dTP"], D["Y"]["dFP"]
+                a_, b_ = np.linalg.lstsq(np.c_[tp[~te], -fp[~te]], y[~te], rcond=None)[0]
+                y = tp - b_ / a_ * fp
+        else:
+            y = label(lab)
         s[te] = PA.hgb_reg().fit(X[~te], y[~te]).predict(X[te])
     return a, s
 
@@ -187,10 +206,11 @@ def outcome_sums(score, uniq, si):
 def offline(procs, nboot=1000):
     load()
     uniq, si = np.unique(D["scene"], return_inverse=True)
-    f = np.empty(len(uniq), int)
-    f[np.random.default_rng(1).permutation(len(uniq))] = np.arange(len(uniq)) % 5
-    D["fold"] = f[si]
-    jobs = [(lab, r) for lab in ("du", "ap") for r in ARMS] + [("bt", "ABPRMg")]
+    D["fold"] = folds(len(uniq))[si]
+    rep = json.load(open(WORK / "Uap_splits_dec.json"))
+    D["UapCV"] = np.load(WORK / "Uap_splits_dec.npy", mmap_mode="r")[[rep["names"].index(f"cv{k}") for k in range(5)]][:, D["lab_rows"]].astype(np.float64)
+    labs = ("du", "apl", "ap")
+    jobs = [(lab, r) for lab in labs for r in ARMS] + [("bt", "ABPRMg"), ("btl", "ABPRMg")]
     with Pool(procs) as pool:
         sc = dict(pool.imap_unordered(cv_job, jobs))
     S, nd = {}, None
@@ -200,15 +220,17 @@ def offline(procs, nboot=1000):
     mean = lambda v: v.sum(0) / nd.sum()  # noqa: E731
     boot = lambda v: (Wb @ v) / (Wb @ nd)[:, None]  # noqa: E731
     ci = lambda e, b: {o: [float(e[j]), *map(float, np.quantile(b[:, j], [.025, .975]))] for j, o in enumerate(OUTC)}  # noqa: E731
-    con = {f"{lab}: {a} - {b}": ((lab, a), (lab, b)) for lab in ("du", "ap") for a, b in PAIRS}
-    con.update({f"{r}: ap - du": (("ap", r), ("du", r)) for r in ARMS})
+    con = {f"{lab}: {a} - {b}": ((lab, a), (lab, b)) for lab in labs for a, b in PAIRS}
+    con.update({f"{r}: {x} - {y}": ((x, r), (y, r)) for r in ARMS for x, y in (("ap", "du"), ("apl", "du"), ("apl", "ap"))})
+    con["ABPRMg: apl - btl"] = (("apl", "ABPRMg"), ("btl", "ABPRMg"))
     con["ABPRMg: ap - bt"] = (("ap", "ABPRMg"), ("bt", "ABPRMg"))
     con["ABPRMg: bt - du"] = (("bt", "ABPRMg"), ("du", "ABPRMg"))
     res = dict(design="predictive-receiver-model.md s10", n_scenes=len(uniq), n_decisions=int(nd.sum()), outcomes=OUTC, qs=QS, beta=beta()[0],
                levels={f"{k[0]}:{k[1]}": {str(q): ci(mean(S[k][q]), boot(S[k][q])) for q in QS} for k in S},
                contrasts={n: {str(q): ci(mean(S[a][q] - S[b][q]), boot(S[a][q] - S[b][q])) for q in QS} for n, (a, b) in con.items()})
-    json.dump(res, open(RES / "align_offline93.json", "w"), indent=1)
-    print("wrote", RES / "align_offline93.json", flush=True)
+    res["beta_folds"] = [rep["splits"][f"cv{k}"]["beta"] for k in range(5)]
+    json.dump(res, open(RES / "align_offline93_fold.json", "w"), indent=1)
+    print("wrote", RES / "align_offline93_fold.json", flush=True)
 
 
 if __name__ == "__main__":

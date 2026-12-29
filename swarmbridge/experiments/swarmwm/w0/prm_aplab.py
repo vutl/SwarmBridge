@@ -15,6 +15,11 @@ Stages: python -I prm_aplab.py ref | labels [--src dec|v2] [--procs 4]
   ref     -> OUT/ref_<src>.npz (score grid, h1, h0, precision)
   labels  -> OUT/Uap_<src>.npy, one value per row of the a5 scale label cache (same row order); dU, dTP, dFP are recomputed from the
              same arrays and must equal the cache (exit 3 otherwise)
+  splits  -> OUT/Uap_splits_<src>.npy (split, row) + .json: the same label with the reference curve of the TRAINING scenes of each
+             offline split only (review of 30/12: a reference pooled over all scenes puts the score distribution of held-out towns
+             and rows into the training label). src v2: splits of prm_v2off.py; src dec: the 5 folds of prm_align.py offline.
+             Row 0 ('all') repeats the pooled reference and must reproduce Uap_<src>.npy. The operating score of dU is recomputed
+             per split as well (same rule, training scenes only) and reported with the label it gives.
 """
 import argparse
 import glob
@@ -154,10 +159,130 @@ def run_labels(procs, src):
     sys.exit(0 if bad == 0 and rep["missing"] == 0 else 3)
 
 
+# ----------------------------------------------------------------------------- one reference per split
+def split_sets(src):
+    """{name: training scenes}; 'all' first."""
+    out = {"all": sorted(scenes_of(src))}
+    if src == "v2":
+        import prm_v2off as V
+        out.update({n: sorted(tr) for n, (tr, _) in V.splits()[0].items()})
+    else:
+        import prm_align as PL
+        u, f = np.array(out["all"]), PL.folds(len(out["all"]))
+        out.update({f"cv{k}": u[f != k].tolist() for k in range(5)})
+    assert all(set(v) <= set(out["all"]) for v in out.values())
+    return out
+
+
+def merge(refs):
+    """knots of all reference curves and their values there: linear interpolation on the union reproduces np.interp of each."""
+    s = np.unique(np.concatenate([r["s"] for r in refs]))
+    return s, np.stack([np.interp(s, r["s"], r["h1"]) for r in refs], 1), np.stack([np.interp(s, r["s"], r["h0"]) for r in refs], 1)
+
+
+def values(score, tp, group, n, knots, H1, H0):
+    """(n, references) sums of h over the estimates of every group."""
+    from scipy.sparse import csr_matrix
+    x = np.clip(score, knots[0], knots[-1])
+    j = np.clip(np.searchsorted(knots, x, side="right") - 1, 0, len(knots) - 2)
+    w = (x - knots[j]) / (knots[j + 1] - knots[j])
+    V = np.zeros((n, H1.shape[1]))
+    for m, H in ((tp, H1), (~tp, H0)):
+        k = int(m.sum())
+        A = csr_matrix((np.r_[1 - w[m], w[m]], (np.r_[group[m], group[m]], np.r_[j[m], j[m] + 1])), shape=(n, len(knots))) if k else None
+        V += A @ H if k else 0.0
+    return V
+
+
+_S = {}
+
+
+def splits_job(f):
+    d = pickle.load(gzip.open(f, "rb"))
+    s, y, g, rows, n = [], [], [], [], 0
+    for di, dec in enumerate(d["decisions"]):
+        for ci, ev in enumerate(dec["evals"]):
+            for e in ev:
+                if len(e):
+                    s.append(e[:, 0]), y.append(e[:, 1] >= 0), g.append(np.full(len(e), n + ci))
+            if dec["keys"][ci] is not None:
+                rows.append((di, ci, n + ci, n))
+        n += len(dec["evals"])
+    rows = np.asarray(rows, int).reshape(-1, 4)
+    s, y, g = (np.concatenate(v) if v else np.zeros(0, t) for v, t in ((s, float), (y, bool), (g, int)))
+    V = values(s.astype(float), y, g, n, *_S["curves"])
+    cnt = np.stack([np.bincount(g[(s >= so) & (y == t)], minlength=n) for so in _S["s_op"] for t in (True, False)], 1).reshape(n, -1, 2)
+    a, b = rows[:, 2], rows[:, 3]
+    return int(d["scene"].split("_")[1]), d["arm"], rows[:, :2], (V[a] - V[b]).astype(np.float32), (cnt[a] - cnt[b]).astype(np.int16)
+
+
+def run_splits(procs, src):
+    import a5_analyse as A
+    sets, names = split_sets(src), None
+    names = list(sets)
+    meta = json.load(open(LABELS / "meta.json"))
+    p_target = json.load(open(A.ROOT / "runs/swarmwm/planning3/p3a2.json"))["p_target"]
+    fs = [f for f in files(src) if int(f.split("_scene_")[1].split(".")[0]) in set(sets["all"])]
+    base = {}
+    with Pool(procs) as pool:
+        for f, (s, a, b) in zip(fs, pool.imap(base_job, fs, chunksize=8)):
+            base.setdefault(s, []).append((a, b, A.ARMS[0] in os.path.basename(f)))
+    assert set(base) == set(sets["all"])
+    refs, sop = [], []
+    for n in names:
+        S, T, B = (np.concatenate(v) for v in zip(*[(a, b, np.full(len(a), bg)) for s in sets[n] for a, b, bg in base[s]]))
+        refs.append(table(S, T))
+        S, T = S[B], T[B]                                           # operating score of a5_analyse.s_op_from_base on the same scenes
+        o = np.argsort(-S, kind="stable")
+        ok = np.nonzero(np.cumsum(T[o]) / np.arange(1, len(o) + 1) >= p_target)[0]
+        sop.append(float(S[o][ok.max()]))
+        print(f"{n}: {len(sets[n])} scenes, {refs[-1]['n']} estimates, s_op {sop[-1]:.3f}, h1/h0 at 0: "
+              f"{np.interp(0, refs[-1]['s'], refs[-1]['h1']):.3f} {np.interp(0, refs[-1]['s'], refs[-1]['h0']):.4f}", flush=True)
+    del base
+    _S.update(curves=merge(refs), s_op=np.r_[meta["s_op"], sop])
+    scene, arm = np.load(LABELS / "scene.npy"), np.load(LABELS / "arm.npy")
+    M, L = np.load(LABELS / "M.npy", mmap_mode="r"), np.load(LABELS / "L.npy", mmap_mode="r")
+    cols = [meta["labs"].index(c) for c in ("dTP", "dFP")]
+    b = np.r_[0, np.nonzero((np.diff(scene) != 0) | (np.diff(arm) != 0))[0] + 1, len(scene)]
+    where = {(int(scene[x]), int(arm[x])): (x, y) for x, y in zip(b[:-1], b[1:])}
+    U = np.full((len(names), len(scene)), np.nan, np.float32)
+    C = np.zeros((len(names), len(scene), 2), np.int16)
+    bad = 0
+    with Pool(procs) as pool:
+        for s, a, k, v, c in pool.imap_unordered(splits_job, fs, chunksize=4):
+            if not len(k):
+                continue
+            x, y = where[(s, A.ARMS.index(a) if a in A.ARMS else len(A.ARMS))]
+            ok = y - x == len(k) and np.array_equal(np.asarray(M[x:y][:, [0, 3]]), k) and np.array_equal(np.asarray(L[x:y][:, cols]), c[:, 0].astype(np.float32))
+            bad += not ok
+            if ok:
+                U[:, x:y], C[:, x:y] = v.T, c[:, 1:].transpose(1, 0, 2)
+    want = np.isin(scene, sets["all"])
+    old = np.load(OUT / f"Uap_{src}.npy")
+    dif = float(np.abs(U[0, want] - old[want]).max())
+    dU = np.asarray(L[:, meta["labs"].index("dU")])
+    rep = dict(src=src, names=names, n_scenes=[len(sets[n]) for n in names], s_op_common=meta["s_op"], p_target=p_target, blocks_with_mismatch=int(bad),
+               missing=int(np.isnan(U[:, want]).sum()), max_abs_diff_all_vs_pooled=dif, splits={})
+    for i, n in enumerate(names):
+        m = np.isin(scene, sets[n])
+        u, o, l = U[i, m].astype(float), old[m].astype(float), C[i, m].astype(float)
+        fit = np.linalg.lstsq(np.c_[l[:, 0], -l[:, 1]], u, rcond=None)[0]
+        com = np.linalg.lstsq(np.c_[L[m][:, cols[0]], -L[m][:, cols[1]]].astype(float), u, rcond=None)[0]
+        rep["splits"][n] = dict(s_op=sop[i], beta=float(com[1] / com[0]), beta_own_s_op=float(fit[1] / fit[0]),
+                                rmse_vs_pooled=float(np.sqrt(np.mean((u - o) ** 2))), sd_pooled=float(o.std()), corr_vs_pooled=float(np.corrcoef(u, o)[0, 1]),
+                                slope_on_pooled=float(np.polyfit(o, u, 1)[0]), sign_differs=float((np.sign(u) != np.sign(o)).mean()),
+                                dU_changed_by_own_s_op=float((l[:, 0] - l[:, 1] != dU[m]).mean()))
+    np.save(OUT / f"Uap_splits_{src}.npy", U)
+    np.save(OUT / f"dTPdFP_splits_{src}.npy", C)
+    json.dump(rep, open(OUT / f"Uap_splits_{src}.json", "w"), indent=1)
+    print(json.dumps(rep, indent=1))
+    sys.exit(0 if bad == 0 and rep["missing"] == 0 and dif < 1e-3 else 3)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["ref", "labels"])
+    ap.add_argument("stage", choices=["ref", "labels", "splits"])
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--src", choices=["dec", "v2"], default="dec")
     a_ = ap.parse_args()
-    (run_ref if a_.stage == "ref" else run_labels)(a_.procs, a_.src)
+    dict(ref=run_ref, labels=run_labels, splits=run_splits)[a_.stage](a_.procs, a_.src)

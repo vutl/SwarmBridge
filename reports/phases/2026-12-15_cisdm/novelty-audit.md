@@ -91,3 +91,12 @@ The combination the reports allow, in their words:
     together with proactive communication actions and robustness to lost messages. Until verified, the audit
     assumes this is correct, so no claim "first to model what a teammate knows for communication planning".
   - Ask-type multi-agent POMDP VoI (IEEE RA-L 2026, doc 11560930): not read.
+- 30/12: search for prior art on metric-derived labels for message selection (web and arXiv only; F = method text read, A = abstract only, S = search snippet only). It narrows the contributions of the UAV3D paper.
+  - **ORIC** (arXiv 2410.18919, F): exact difference of set mAP with and without offloading one image, used as a regression label for a send / do-not-send decision. The idea "marginal mAP as a supervised label for a communication decision" is taken. Whole images, one static link, no temporal consequence, no delay or loss.
+  - **DetGain** (arXiv 2511.14197, F): closed-form effect of inserting one true or false positive with score s on dataset AP, used to choose training images. Our h1, h0 are the large-sample version of the same quantity, evaluated on the empirical precision curve. The weights are not a contribution; we cite them.
+  - **MUTE** (arXiv 2607.03473, F): squared-loss regression of a counterfactual message value (value with and without the message) in multi-agent RL. No perception metric, no delay.
+  - Dehghani et al. (arXiv 2610.21504, A), Mirror-JEPA (arXiv 2611.36561, A), Aoki et al. (arXiv 2004.10927, F): sender-side models of the receiver from history exist. "Receiver-aware from sender-accessible information" is not novel as a concept.
+  - Hao et al. (arXiv 2611.06635, F): uncertainty-based selection of feature cells on the same dataset family; no selection rule is learned and no loss or delay is modelled. To be cited.
+  - Remaining space, to our knowledge and with this limited search: per-message labels for object-level cooperative tracking, equal to the first-order effect on pooled AP accumulated over a counterfactual rollout with the same channel realisation, and the measured consequence of the label choice for closed-loop AP. The wording "influence function" is not used.
+  - Not read yet, needed before submission: Ghnaya and Ahmed (CNSM 2022), Higuchi et al. (IV 2019), Delooz et al. (IEEE Access 2022), Lyu et al. (VNC 2025).
+  - Baseline gap found by the same check: no rule from a V2X standard was in our set. The ETSI TS 103 324 rule is added (predictive-receiver-model.md, 10.10).

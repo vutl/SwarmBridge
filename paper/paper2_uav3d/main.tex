@@ -1,0 +1,200 @@
+% Draft of Paper 2 (cooperative perception on UAV3D). Working title from the review of 30/12.
+% Numbers come from tables/*.tex (written by make_tables.py from the result JSON files) and from CLAIMS.md. Red TODO = not measured yet.
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,cite,url}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\SEND}{\textsc{send}}
+\newcommand{\SKIP}{\textsc{skip}}
+\newcommand{\Uap}{U_{\mathrm{AP}}}
+\newcommand{\dTP}{\Delta\mathrm{TP}}
+\newcommand{\dFP}{\Delta\mathrm{FP}}
+\begin{document}
+\title{Metric-Aligned Counterfactual Utility Learning for Bandwidth-Constrained Multi-UAV Cooperative Perception}
+\author{\todo{authors, affiliations, funding}}
+\maketitle
+
+\begin{abstract}
+UAVs that share object estimates over a narrow link must decide which single estimate is worth sending. A common training target is the number of true positives minus the number of false positives that a message causes at a fixed operating score. We show that this target ranks communication rules differently from average precision (AP), the metric by which the receiver is judged, because AP charges a false positive by its rank. We therefore label each message with its first-order effect on AP. Known score-dependent weights for an added true or false positive are taken from the precision curve of training trajectories and summed over all estimates and frames that the message changes. The changes come from counterfactual rollouts: the same logged episode is continued with and without the message under the same channel realisation. A boosted-tree scorer is then trained on inputs that a sender can access: its own track, its packet history to the receiver, a belief about what the receiver holds, broadcast poses, and the uncertainty of a trajectory forecast. On UAV3D with five UAVs, 96-bit messages and about 0.12~kbit/s per receiver, the aligned label raises AP over the same scorer trained with the count label, and the resulting rule is above a centralised planner that reads the receiver's private estimates in AP and F1, while it adds 0.20 instead of 1.01 far false positives per decision. \todo{replace by locked validation numbers; robustness and scale sentences}
+\end{abstract}
+\begin{IEEEkeywords}
+Cooperative perception, UAV networks, task-oriented communication, value of information, average precision, counterfactual learning.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{group} of UAVs observes a scene from different positions. One UAV may see a vehicle that another cannot see. Object-level messages can close this gap at a low rate, but only if the few messages that fit the link are the right ones. A message can help for several seconds, because the receiver keeps and extrapolates it. It can also harm for several seconds, because the object turns or stops and the extrapolated estimate becomes a false positive.
+
+The value of a message is therefore a long-term, receiver-dependent quantity. Three difficulties follow.
+\begin{enumerate}
+\item \emph{What to optimise.} Detection quality is reported as AP, which depends on the whole ranked list of estimates. It is not a sum of per-message rewards. A typical substitute counts true and false positives at an operating score. We find that this substitute and AP order communication rules differently (Section~\ref{sec:misalign}).
+\item \emph{What the sender knows.} The value depends on the receiver's current estimates, which are private to the receiver.
+\item \emph{What the channel does.} Packets arrive late or not at all, and acknowledgements can be late or lost.
+\end{enumerate}
+
+This paper makes the following contributions.
+\begin{enumerate}
+\item \emph{An AP-aligned label for object-level messages.} We label each send-or-skip decision with its first-order effect on the pooled AP, accumulated over the lifetime of the message in a paired rollout with a common channel realisation. The weights of true and false positives follow the marginal-AP form of \cite{sun2025}; the use of an exact AP gain as the label of a transmission decision follows \cite{qiu2024}, who offload single images. New here are the message lifetime (delay, fusion, extrapolation, expiry), the object-level message, and the comparison with a count label and a scalar penalty in closed loop.
+\item \emph{A scorer restricted to sender-accessible inputs.} The inputs are the sender's track, its packet and acknowledgement history with a belief about the receiver's memory, broadcast geometry and the forecast standard deviation at several horizons. We compare with a privileged scorer that reads the true receiver state, and isolate which inputs matter.
+\item \emph{Bit-level cost and robustness analysis.} We compare rules at matched realised rate for 96-bit messages, charge acknowledgements and pose telemetry separately, include planners with the same information access, and evaluate delay, independent and bursty loss, and impaired acknowledgements.
+\end{enumerate}
+\todo{wording checked against prior art on 30/12; unread: Ghnaya and Ahmed (CNSM 2022), to be read before submission}
+
+\section{Related Work}\label{sec:related}
+\emph{Perception under bandwidth limits.} Feature-level methods choose which cells of a feature map to share, by confidence \cite{hu2022}, by task loss through a differentiable scheduler \cite{wang2025jigsaw}, or by uncertainty maps, also on UAV data \cite{hao2026}. Their payloads are far larger than one object message. A deep Q-network that schedules one link per slot uses the reduction of the detection loss as reward and notes that AP is a costly reward \cite{liu2025sched}.
+
+\emph{Object-level sharing.} The collective perception service of ETSI selects an object when it is new, has moved or changed its velocity, or was not included for one second, and orders objects by a sum of quality, change and time terms \cite{etsi103324}. Redundancy rules based on recent messages have been surveyed in \cite{lyu2025}. Reinforcement learning has been used to send or drop objects with a reward that depends on whether the receiver has recently detected them \cite{aoki2020}. These works model the receiver from message history, as we do, but use hand-built rewards. \todo{Ghnaya and Ahmed, CNSM 2022; Higuchi et al., IV 2019; Delooz et al., Access 2022}
+
+\emph{Receiver replicas and message value.} A sender can keep a replica of the receiver's feature state \cite{yang2026} or share a world model with it \cite{gong2026}. The value of message parts for a given receiver has been estimated by randomised delivery with a shadow receiver \cite{dehghani2026}, and the value of a message in multi-agent reinforcement learning by regression on a masked-message difference \cite{zuo2026}. We do not claim counterfactual message value or receiver modelling as new.
+
+\emph{Learning from AP.} Pseudo-gradients of AP are used to train detectors \cite{henderson2016}. Closed-form effects of adding one true or false positive on the dataset AP have been derived for the selection of training images \cite{sun2025}. The exact gain in mean AP of offloading an image has been used as a regression target for edge offloading \cite{qiu2024}; there, one decision affects one image and has no later effect.
+
+\section{System Model and Problem}\label{sec:system}
+\subsection{UAVs, Tracks and Messages}
+Five UAVs observe a scene in frames about 0.5~s apart. Each UAV $s$ runs a camera-based 3-D detector and a causal Kalman tracker, and holds a set of tracks $\mathcal{T}_s(t)$. A learned forecaster gives, for each track, future positions and their standard deviation at several horizons.
+
+A message $c=(s,k)$ carries track $k$ of sender $s$: header (sender, time stamp, count; 27~bit), and one update with track identifier, position, velocity and standard deviations (66~bit). The 93~bit are padded to 12~bytes, so 96~bit are charged. The content is the serialized and decoded packet; the receiver uses decoded values only.
+
+\subsection{Channel}
+At each frame at most one message is sent to each receiver $r$. A packet is delayed by $d\in\{0,1,2\}$ frames, uniformly, and may be lost. The reference case R0 has no loss. The other regimes use independent loss, Gilbert--Elliott bursts, longer delay and impaired acknowledgements (Table~\ref{tab:regimes}). There is no automatic retransmission; a resent message is charged again. All random events are keyed by scene, frame and link, so every policy faces the same channel.
+
+\begin{table}[t]\centering\caption{Channel regimes. One frame is about 0.5 s.}\label{tab:regimes}
+\begin{tabular}{llll}\toprule
+Regime & Data delay & Data loss & ACK\\\midrule
+R0 & U\{0,1,2\} & none & arrival + 1\\
+D4 & U\{0,\dots,4\} & none & arrival + 1\\
+Li10, Li30 & U\{0,1,2\} & i.i.d. 10\%, 30\% & arrival + 1\\
+Lb10, Lb30 & U\{0,1,2\} & bursts, 10\%, 30\% & arrival + 1\\
+Li30A, Lb30A & as Li30, Lb30 & as Li30, Lb30 & late, 30\% lost\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Receiver}
+The receiver keeps received estimates for 5~s, extrapolates them with constant velocity, keeps the newest time stamp per track, associates them with its own estimates and fuses them by covariance intersection \cite{julier1997}. Each reported estimate has a score that combines the probability that it is within 2~m of its object with its variance. The same receiver is used for every policy.
+
+\subsection{Problem}
+At frame $f$ the scheduler for receiver $r$ chooses $a\in\{\SKIP\}\cup\mathcal{C}_r(f)$, where $\mathcal{C}_r(f)$ are the sendable tracks of the other UAVs. The goal is to maximise the AP of the estimates reported by the receivers, pooled over receivers, frames and scenes, at a given mean rate.
+
+\subsection{Information Access}\label{sec:access}
+We separate \emph{scoring} from \emph{selection}.
+\begin{itemize}
+\item \emph{Sender-local scoring.} The score of $c=(s,k)$ uses only information available at $s$: its tracks, its packets to $r$ and their acknowledgements, packets of others that it overhears, and broadcast poses.
+\item \emph{Fleet-wide selection.} The best-scored candidate over all senders is sent if its score exceeds a threshold. This step needs coordination. If every sender announces one 32-bit bid per decision, the announcements cost more than the messages themselves at the rates studied here. We report this overhead separately and do not claim a fully decentralised protocol. \todo{discuss contention-based selection, where the back-off time encodes the score and no bid is sent}
+\end{itemize}
+Planners that read the receiver's private estimates are \emph{centralised} and are marked as such in every table.
+
+\section{Method}\label{sec:method}
+\subsection{Counterfactual Outcome of a Message}
+Take a logged episode of a behaviour policy. At decision $(r,f)$ replace only the action: once by $\SKIP$ and once by $\SEND(c)$. All later logged actions, delays and memory rules are unchanged. The receiver is simulated to the end of the episode in both cases. Let $\mathcal{E}_a(f')$ be the estimates reported at frame $f'\ge f$ after action $a$, each with score $s_e$ and label $y_e\in\{0,1\}$ from matching to ground truth. The effect of the message is the difference between the two sequences of sets.
+
+The count label at operating score $s_0$ is
+\begin{equation}
+U_{\mathrm{cnt}}(c)=\dTP(c)-\dFP(c),\label{eq:count}
+\end{equation}
+with true and false positives of score at least $s_0$ summed over $f'\ge f$. It needs $s_0$, and it prices every false positive like a missed true positive.
+
+\subsection{First-Order Change of AP}
+Let the pooled list contain estimates with scores $s_i$ and labels $y_i$, and let $N$ be the number of objects. Let $n(s)$ and $T(s)$ be the numbers of estimates and of true positives with score at least $s$, and $p(s)=T(s)/n(s)$. Without the monotone envelope,
+\begin{equation}
+N\cdot\mathrm{AP}=\sum_{i:\,y_i=1}p(s_i).\label{eq:ap}
+\end{equation}
+Adding one estimate with score $s$ changes $p$ only at lower scores. To first order the change of \eqref{eq:ap} is
+\begin{align}
+h_1(s)&=p(s)+\sum_{i:\,y_i=1,\,s_i<s}\frac{n(s_i)-T(s_i)}{n(s_i)^2},\label{eq:h1}\\
+h_0(s)&=-\sum_{i:\,y_i=1,\,s_i<s}\frac{T(s_i)}{n(s_i)^2},\label{eq:h0}
+\end{align}
+for a true positive and a false positive, respectively. The finite-insertion form of these weights was derived in \cite{sun2025} for data selection; \eqref{eq:h1} and \eqref{eq:h0} are its large-sample version, evaluated on the empirical precision curve without a parametric score model. A removed estimate has the opposite sign; a change of score is a removal and an addition. The \emph{first-order AP-aligned counterfactual utility} of a message is
+\begin{equation}
+\Uap(c)=\sum_{f'\ge f}\Big[\sum_{e\in\mathcal{E}_{\SEND(c)}(f')}\!\!h_{y_e}(s_e)-\!\!\sum_{e\in\mathcal{E}_{\SKIP}(f')}\!\!h_{y_e}(s_e)\Big].\label{eq:uap}
+\end{equation}
+Its unit is one true positive at the top of the list. Three properties matter here.
+\begin{itemize}
+\item It is additive over frames and estimates, so it can be computed for each message although AP cannot.
+\item It has no operating score and no penalty to tune. The functions $h_1,h_0$ come from the training trajectories only.
+\item A false positive is charged by its rank: on our training data it costs 0.09 of a true positive at score 0 and 0.02 at score $-2$. \todo{re-read both values from the reference curve; add a figure of $h_1,h_0$}
+\end{itemize}
+$\Uap$ is not the change of AP. It neglects the envelope and second-order terms, and it assumes the logged later actions rather than those of the trained rule. Section~\ref{sec:misalign} measures how well it predicts the realised change.
+
+\subsection{Scalar Alternative}
+A least-squares fit $\Uap\approx a\,\dTP-b\,\dFP$ over the training rows gives the scalar label
+\begin{equation}
+U_\beta(c)=\dTP(c)-\beta\,\dFP(c),\qquad \beta=b/a.\label{eq:beta}
+\end{equation}
+Here $\beta=0.072$. It is derived automatically from the same training data. It still needs the operating score. We use it as a baseline to test whether the price of a false positive or the full score dependence matters.
+
+\subsection{Sender-Accessible Inputs}
+For candidate $c=(s,k)$ and receiver $r$ the inputs are
+\begin{itemize}
+\item $\mathbf{x}_S$: existence probability, track length, time since the last detection, speed, position uncertainty, time since the track was last sent, acknowledgement state, recent sends, remaining frames;
+\item $\mathbf{x}_B$: a belief about the receiver from packet history: probability that $r$ holds an estimate of the object, expected age and validity of the freshest copy, copies in flight, observed delay and unacknowledged share, and the current distance and altitude of $r$ with respect to the object;
+\item $\mathbf{x}_G$: for six horizons, distances of the forecast object position to $r$, $s$ and the nearest other UAV, displacement, and the standard deviation of the forecast.
+\end{itemize}
+The privileged reference replaces $\mathbf{x}_B,\mathbf{x}_G$ by the true receiver state $\mathbf{x}_C$ (what $r$ holds and fuses). It is a reference, not a bound.
+
+\subsection{Training and Deployment}
+A gradient-boosted regressor \cite{ke2017} (300 trees, learning rate 0.05, no tuning on evaluation scenes) maps the inputs to the label. At run time the candidate with the highest predicted utility is sent if the prediction exceeds a threshold. Thresholds are quantiles of the best score on the training decisions. They do not control the realised rate exactly, so all comparisons are made at matched realised rate. \todo{inference time per decision}
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Data}
+UAV3D \cite{ye2024} has 1000 simulated scenes in four towns, 20 frames each, with five UAVs. We use the official split. Twenty scenes used to fine-tune the detector heads are excluded everywhere.
+\begin{itemize}
+\item \emph{Training.} 93 training scenes of one formation row, and in the scale study 639 scenes of all five rows.
+\item \emph{Development.} 47 training-split scenes (12 for design, 35 out-of-fold), never used to fit a scorer.
+\item \emph{Validation.} \todo{locked protocol: 147 official validation scenes, of which 117 were never used by any policy in this project and 30 were used in early prototypes}
+\item \emph{Test.} \todo{only after the final configuration is locked}
+\end{itemize}
+The detector was trained on all official training scenes and the forecaster on 140 of them, so development scenes are not new to these two components. Validation scenes are.
+
+\subsection{Compared Rules}
+\begin{itemize}
+\item \emph{Discrepancy (centralised).} Send the track with the largest Mahalanobis distance to the receiver's projected estimates.
+\item \emph{Greedy planner (centralised).} Minimise the expected set risk (GOSPA form \cite{rahmathullah2017}) of the receiver's fused set over sampled delays.
+\item \emph{Access-matched planners.} The same two, with the receiver's private estimates replaced by the senders' tracks near its broadcast pose, or by nothing.
+\item \emph{Simple sender-local priorities.} Existence probability, age of the last transmission, position uncertainty and an analytic lifetime, each with a threshold.
+\item \emph{ETSI-style rule (sender-local).} The selection conditions and the priority order of the collective perception service \cite{etsi103324}, with one object per frame: an object is selected if it was never included or if, since its last inclusion, it moved more than 4~m, changed speed by more than 0.5~m/s or direction by at least $4^\circ$, or 1~s has passed. Selected objects are ordered by the standard's sum of quality, change and time terms; existence probability replaces the quality value, never-included objects come first, and a threshold on the sum sets the rate. \todo{results running}
+\item \emph{Learned rules.} All combinations of input set and label in Table~\ref{tab:main}; the scalar label \eqref{eq:beta} is a mandatory baseline.
+\end{itemize}
+
+\subsection{Metrics and Statistics}
+AP uses a 2~m centre distance, pooled over receivers, frames and scenes. F1, recall of objects that the receiver has never detected but a teammate has (G4), and false positives farther than 4~m from every object are secondary. Curves over the rate are interpolated and compared at the same realised rate. Intervals are 95\% scene-bootstrap intervals (1000 resamples, paired across rules). \todo{multiplicity rule of the locked protocol}
+
+\section{Results}\label{sec:results}
+\subsection{The Count Label Is Not Aligned With AP}\label{sec:misalign}
+At 0.12~kbit/s the greedy planner and the rule with inputs $(\mathbf{x}_S,\mathbf{x}_B)$ trained on \eqref{eq:count} have the same AP, while their realised count utilities differ by 0.93 per decision. Over all rules and thresholds the first-order change \eqref{eq:uap} correlates 0.99 with the measured AP gain; the count utility correlates 0.59. \todo{scatter plot from linear.json}
+
+\subsection{Effect of the Label}
+\input{tables/tab_main}
+\input{tables/tab_contrast}
+Table~\ref{tab:main} gives the development results and Table~\ref{tab:contrast} the paired differences. With all other parts equal, the aligned label raises AP, F1 and G4 recall. It buys true positives with false positives that AP hardly charges: relative to the count label, far false positives rise by 0.14 per decision. The rule adds 0.20 far false positives per decision, the greedy planner 1.01. This number refers to false positives added by communication, not to all false positives of the receiver. The G4 recall of the rule is below that of the greedy planner in the point estimate, and the difference is not resolved.
+
+The scalar label \eqref{eq:beta} is not distinguishable from \eqref{eq:uap}. Most of the gain comes from the price of a false positive. The remaining advantages of \eqref{eq:uap} are that it needs no operating score and that it is derived from the metric; we claim no better AP.
+
+\subsection{Which Inputs Matter}
+\todo{table: $\mathbf{x}_S+\mathbf{x}_B$; + positions; + forecast standard deviation; both; all with label \eqref{eq:uap} (running). With the count label, only the forecast standard deviation gives a resolved offline gain}
+Adding a learned prediction of the future receiver state to these inputs gives no further gain (HYB2Ap in Table~\ref{tab:main}).
+
+\subsection{Matched Information Access and Communication Cost}
+\input{tables/tab_access}
+
+\subsection{Channel Regimes}
+\todo{aligned rules in Li30 and Lb30 (running); rules with the count label in all eight regimes}
+
+\subsection{Training Size and Transfer}
+\todo{93 to 602 scenes, leave-one-town-out, leave-one-row-out, with the reference curve built from the training scenes of each split (running). Only the scorer is held out; detector and forecaster are fixed}
+
+\subsection{Validation}
+\todo{locked protocol}
+
+\section{Discussion and Limitations}
+\begin{itemize}
+\item The absolute gains are small: communication itself adds about 0.004 AP at these rates, because most missed objects are seen by nobody.
+\item The label assumes the logged later actions. \todo{paired replay with the actions of the rule}
+\item Fleet-wide selection needs coordination that is not included in the message rate (Section~\ref{sec:access}).
+\item One simulated dataset, one detector, one object class. The channel is a packet-level model, not a physical-layer simulation.
+\item \todo{pose accuracy and pose cost}
+\end{itemize}
+
+\section{Conclusion}
+\todo{after validation}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

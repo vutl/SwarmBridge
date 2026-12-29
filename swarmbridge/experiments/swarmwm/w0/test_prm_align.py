@@ -29,8 +29,10 @@ def main():
     names = [f"{v}_k{k}" for k in PD.K for v in PD.IN_K]
     keep = [i for i, n in enumerate(names) if n.split("_k")[0] in PG.CV5]
     assert np.array_equal(o, G[:, keep]) and PG.block("ABGcv", cv=np.full((1, 6, 5), np.nan)).tolist() == [[-1.0] * 30]
+    u = PG.block("ABGu", G=G)                                     # forecast std only; with the positions it is G without p_arr
+    assert np.array_equal(u, G[:, [i for i, n in enumerate(names) if n.startswith("fstd_k")]]) and u.shape == (2, 6)
     # rule names of the policy
-    for a, b in dict(ABPRMgAp="ABPRMg", AB2Ap="AB2", HYB2Ap="HYB2", ABPRMgBt="ABPRMg", ABGo="ABGo", ABPRMgFull="ABPRMg", ABPRMg="ABPRMg", SAB="SAB").items():
+    for a, b in dict(ABPRMgAp="ABPRMg", AB2Ap="AB2", HYB2Ap="HYB2", ABPRMgBt="ABPRMg", ABGo="ABGo", ABGoAp="ABGo", ABGuAp="ABGu", ABPRMgFull="ABPRMg", ABPRMg="ABPRMg", SAB="SAB").items():
         assert PP.base_rule(a) == b, a
     assert PP.design(np.zeros((2, 3)), np.ones((2, 4)), o, None, "ABGo").shape == (2, 37)
     # matched send fraction: per-scene sums of the outcomes of the sent messages
@@ -38,6 +40,10 @@ def main():
     AL.D.update(gid=np.array([0, 0, 1, 1, 2, 3]), Y={k: np.array([1., 5, 2, 0, 7, -3]) for k in AL.OUTC}, scene=np.array([4, 4, 4, 4, 9, 9]))
     s, nd = AL.outcome_sums(np.array([.9, .1, .8, .2, .3, .7]), np.array([4, 9]), np.array([0, 0, 0, 0, 1, 1]))
     assert nd.tolist() == [2, 2] and s[0.5][:, 0].tolist() == [3, 0]
+    f = AL.folds(93)
+    assert sorted(np.bincount(f)) == [18, 18, 19, 19, 19]
+    import prm_v2off as V
+    assert V.arms_of("btl") == ("ABPRMg",) and V.arms_of("ap", True) == () and V.arms_of("apl", True) == V.GEO and V.arms_of("ap") == V.ARMS
     print("tests passed")
 
 

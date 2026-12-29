@@ -5,7 +5,11 @@ Direct utility rules S, AB2 [S, AB], ABPRMg [S, AB, G] and the privileged SC [S,
 out, leave one town out, random 5-fold CV. Geometry blocks (ABGs static, ABGcv constant velocity, ABGo OBJ-T) in the random CV.
 Every scorer is judged by all outcomes (dU, U_ap, dTP, dFP, far dFP, dG4 per decision) at matched send fractions, as in
 prm_align.outcome_sums. Same estimator as the deployed rules. No predicted state z here.
-usage: python -I prm_v2off.py fit [--groups scale,rcv,geo,loro,loto] [--procs 1]    (resumable, one file per fit)
+Labels: du = dTP - dFP; apl = U_ap with the reference curve of the training scenes of the split only (prm_aplab.py splits; primary,
+review of 30/12); btl = dTP - beta dFP with beta fitted on the training rows of the split against apl (ABPRMg only); ap = U_ap with
+the reference pooled over all 639 scenes (first version, kept as a sensitivity analysis: held-out scenes enter the label there).
+The outcome 'Uap' always uses the pooled reference: one common yardstick, never seen by the fits of du, apl, btl.
+usage: python -I prm_v2off.py fit [--groups scale,rcv,geo,loro,loto] [--labs du,apl,btl,ap] [--procs 1]    (resumable, one file per fit)
        python -I prm_v2off.py eval [--nboot 1000]      -> runs/swarmwm/prm/v2n/offline_labels.json
 env: PRMS_WORK, PRMS_LABELS as prm_v2_data.sh
 """
@@ -27,9 +31,9 @@ import prm_scale as PS  # noqa: E402
 W = Path("/home/uservutl/work/swarmwm")
 PRED = PS.WORK / "pred_labels"
 GEOM = W / "prm/objective/geom_v2"
-UAP = W / "prm/objective/Uap_v2.npy"
+UAP, UAPL = W / "prm/objective/Uap_v2.npy", W / "prm/objective/Uap_splits_v2"
 OUT = PS.ROOT / "runs/swarmwm/prm/v2n"
-ARMS, GEO, LABS = ("S", "AB2", "ABPRMg", "SC"), ("ABGs", "ABGcv", "ABGo"), ("du", "ap")
+ARMS, GEO, LABS = ("S", "AB2", "ABPRMg", "SC"), ("ABGs", "ABGcv", "ABGo", "ABGu"), ("du", "apl", "btl", "ap")
 OUTC = ("dU", "Uap", "dTP", "dFP", "dFP_far", "dG4")
 QS = (0.1, 0.2, 0.3, 0.5)
 
@@ -42,13 +46,34 @@ def splits():
     return sp, g
 
 
-def jobs(groups):
+def arms_of(lab, geo=False):
+    """arms fitted with a label: btl only for ABPRMg; the geometry blocks with du and apl."""
+    if geo:
+        return GEO if lab in ("du", "apl") else ()
+    return ("ABPRMg",) if lab == "btl" else ARMS
+
+
+def jobs(groups, labs=LABS):
     _, g = splits()
-    out = []
-    for k in groups:
-        arms = GEO if k == "geo" else ARMS
-        out += [(s, lab, a) for s in g["rcv" if k == "geo" else k] for a in arms for lab in LABS]
-    return out
+    return [(s, lab, a) for k in groups for s in g["rcv" if k == "geo" else k] for lab in labs for a in arms_of(lab, k == "geo")]
+
+
+def target(D, split, lab, tr):
+    """training label of the cache rows tr, and beta for btl."""
+    if lab == "du":
+        return np.asarray(D["U"][tr], np.float64), None
+    rows = np.load(PS.CACHE / "rows.npy")[tr]
+    if lab == "ap":
+        return np.load(UAP, mmap_mode="r")[rows].astype(np.float64), None
+    k = json.load(open(str(UAPL) + ".json"))["names"].index(split)
+    y = np.load(str(UAPL) + ".npy", mmap_mode="r")[k][rows].astype(np.float64)
+    if lab == "apl":
+        return y, None
+    L = np.load(PS.LABELS / "L.npy", mmap_mode="r")[rows]
+    names = json.load(open(PS.LABELS / "meta.json"))["labs"]
+    tp, fp = (np.asarray(L[:, names.index(c)], np.float64) for c in ("dTP", "dFP"))
+    a, b = np.linalg.lstsq(np.c_[tp, -fp], y, rcond=None)[0]
+    return tp - b / a * fp, float(b / a)
 
 
 def path(j):
@@ -75,8 +100,8 @@ def design(D, idx, arm):
         parts.append(np.asarray(D["AB"][idx]))
         if arm == "ABPRMg":
             parts.append(np.asarray(D["G"][idx]))
-        elif arm == "ABGo":
-            parts.append(PG.block("ABGo", G=np.asarray(D["G"][idx])))
+        elif arm in ("ABGo", "ABGu"):
+            parts.append(PG.block(arm, G=np.asarray(D["G"][idx])))
         elif arm in GEO:
             rows, sc = np.load(PS.CACHE / "rows.npy")[idx], np.asarray(D["scene"][idx])
             parts.append(PG.block(arm, static=geometry(rows, sc, "static")) if arm == "ABGs" else PG.block(arm, cv=geometry(rows, sc, "cv")))
@@ -92,24 +117,24 @@ def fit_job(j):
     D, (sp, _) = PS.data(), splits()
     tr, te = PS.rows_of(D, sp[split][0]), PS.rows_of(D, sp[split][1])
     assert not set(sp[split][0]) & set(sp[split][1])
-    y = np.asarray(D["U"][tr], np.float64) if lab == "du" else np.load(UAP, mmap_mode="r")[np.load(PS.CACHE / "rows.npy")[tr]].astype(np.float64)
+    y, beta = target(D, split, lab, tr)
     assert np.isfinite(y).all(), (j, int((~np.isfinite(y)).sum()))
     g = PA.hgb_reg().fit(design(D, tr, arm), y)
     s = g.predict(design(D, te, arm))
     tmp = path(j).with_suffix(".tmp%d.npz" % os.getpid())
-    np.savez(tmp, idx=te.astype(np.int64), score=s, n_train=len(tr), n_scenes=len(sp[split][0]))
+    np.savez(tmp, idx=te.astype(np.int64), score=s, n_train=len(tr), n_scenes=len(sp[split][0]), beta=np.nan if beta is None else beta)
     os.replace(tmp, path(j))
     return j, "done"
 
 
-def fit(groups, procs):
+def fit(groups, labs, procs):
     PRED.mkdir(parents=True, exist_ok=True)
-    js = [j for j in jobs(groups) if not path(j).exists()]
+    js = [j for j in jobs(groups, labs) if not path(j).exists()]
     print(f"{len(js)} fits to do", flush=True)
     with Pool(procs, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(fit_job, js):
             print("fit", *r, flush=True)
-    assert all(path(j).exists() for j in jobs(groups))
+    assert all(path(j).exists() for j in jobs(groups, labs))
 
 
 def gather(names, lab, arm):
@@ -165,37 +190,47 @@ def evaluate(D, sets, pairs, nboot, keep=None):
 
 def run_eval(nboot):
     D, (sp, g) = PS.data(), splits()
-    have = lambda names, arms: all(path((n, lab, a)).exists() for n in names for lab in LABS for a in arms)  # noqa: E731
-    res = dict(design="predictive-receiver-model.md s10.7", outcomes=OUTC, qs=QS, nboot=nboot, sets={})
-    lv = {k: v for k, v in PS.SCALE_LEVELS.items() if have(v, ARMS)}
+    def labs_of(names, geo=False):
+        """labels whose fits are all there."""
+        return [x for x in LABS if arms_of(x, geo) and all(path((n, x, a)).exists() for n in names for a in arms_of(x, geo))]
+    STEP = (("AB2", "S"), ("ABPRMg", "AB2"), ("SC", "ABPRMg"))
+    def pairs(pre, labs, steps=STEP, geo=False):
+        """within one family of fits: input steps, label contrasts."""
+        al = lambda x: arms_of(x) + (GEO if geo and arms_of(x, True) else ())  # noqa: E731
+        p = [(f"{pre}{x}:{a}", f"{pre}{x}:{b}") for x in labs for a, b in steps if a in al(x) and b in al(x)]
+        return p + [(f"{pre}{x}:{a}", f"{pre}{y}:{a}") for x, y in (("apl", "du"), ("apl", "btl"), ("btl", "du"), ("ap", "du"), ("apl", "ap"))
+                    if x in labs and y in labs for a in al(x) if a in al(y)]
+    res = dict(design="predictive-receiver-model.md s10.8, s10.9", outcomes=OUTC, qs=QS, nboot=nboot, primary_label="apl", sets={})
+    lv = {k: labs_of(v) for k, v in PS.SCALE_LEVELS.items()}
+    lv = {k: v for k, v in lv.items() if v}
     if lv:
-        s = {f"{k}|{lab}:{a}": (v, lab, a) for k, v in lv.items() for lab in LABS for a in ARMS}
-        p = [(f"{x}|{lab}:{a}", f"{y}|{lab}:{a}") for x, y in (("s300", "n93"), ("s500", "s300"), ("686cv", "s500"), ("686cv", "n93"))
-             if x in lv and y in lv for lab in LABS for a in ARMS]
-        p += [(f"{k}|ap:{a}", f"{k}|du:{a}") for k in lv for a in ARMS]
-        p += [(f"{k}|{lab}:{x}", f"{k}|{lab}:{y}") for k in lv for lab in LABS for x, y in (("AB2", "S"), ("ABPRMg", "AB2"), ("SC", "ABPRMg"))]
-        res["sets"]["size"] = dict(evaluate(D, s, p, nboot), train_scenes={k: [len(sp[n][0]) for n in v] for k, v in lv.items()})
-        print("size done", flush=True)
-    rcv = g["rcv"]
-    if have(rcv, ARMS + GEO):
-        al = ARMS + GEO
-        s = {f"{lab}:{a}": (rcv, lab, a) for lab in LABS for a in al}
-        p = [(f"{lab}:{x}", f"{lab}:{y}") for lab in LABS for x, y in (("AB2", "S"), ("ABGs", "AB2"), ("ABGcv", "ABGs"), ("ABGo", "ABGcv"),
-             ("ABPRMg", "ABGo"), ("ABPRMg", "ABGcv"), ("ABGcv", "AB2"), ("ABPRMg", "AB2"), ("SC", "ABPRMg"))] + [(f"ap:{a}", f"du:{a}") for a in al]
-        res["sets"]["geometry_rcv"] = evaluate(D, s, p, nboot)
-        print("geometry done", flush=True)
+        s = {f"{k}|{x}:{a}": (PS.SCALE_LEVELS[k], x, a) for k in lv for x in lv[k] for a in arms_of(x)}
+        p = [(f"{b}|{x}:{a}", f"{c}|{x}:{a}") for b, c in (("s300", "n93"), ("s500", "s300"), ("686cv", "s500"), ("686cv", "n93"))
+             if b in lv and c in lv for x in lv[b] if x in lv[c] for a in arms_of(x)]
+        for k in lv:
+            p += pairs(k + "|", lv[k])
+        res["sets"]["size"] = dict(evaluate(D, s, p, nboot), train_scenes={k: [len(sp[n][0]) for n in PS.SCALE_LEVELS[k]] for k in lv})
+        print("size", lv, flush=True)
+    rcv, lr = g["rcv"], labs_of(g["rcv"])
+    lg = [x for x in labs_of(g["rcv"], True) if x in lr]
+    if lg:
+        s = {f"{x}:{a}": (rcv, x, a) for x in lr for a in arms_of(x) + (GEO if x in lg else ())}
+        st = STEP + (("ABGs", "AB2"), ("ABGcv", "ABGs"), ("ABGo", "ABGcv"), ("ABPRMg", "ABGo"), ("ABPRMg", "ABGcv"), ("ABGcv", "AB2"), ("ABGo", "AB2"),
+                     ("ABGu", "AB2"), ("ABPRMg", "ABGu"))
+        q = [x for x in pairs("", lr, st, True) if x[0] in s and x[1] in s]
+        res["sets"]["geometry_rcv"] = evaluate(D, s, q, nboot)
+        print("geometry", lr, lg, flush=True)
     for kind in ("loro", "loto"):
-        if not (have(g[kind], ARMS) and have(rcv, ARMS)):
+        lk = [x for x in labs_of(g[kind]) if x in lr]
+        if not lk:
             continue
         for n in ["pooled"] + g[kind]:
             names = g[kind] if n == "pooled" else [n]
             keep = np.array(sorted({x for m in names for x in sp[m][1]}))
-            s = {f"{w}|{lab}:{a}": (v, lab, a) for w, v in (("held", names), ("rcv", rcv)) for lab in LABS for a in ARMS}
-            p = [(f"held|{lab}:{a}", f"rcv|{lab}:{a}") for lab in LABS for a in ARMS]
-            p += [(f"held|ap:{a}", f"held|du:{a}") for a in ARMS]
-            p += [(f"held|{lab}:{x}", f"held|{lab}:{y}") for lab in LABS for x, y in (("AB2", "S"), ("ABPRMg", "AB2"), ("SC", "ABPRMg"))]
+            s = {f"{w}|{x}:{a}": (v, x, a) for w, v in (("held", names), ("rcv", rcv)) for x in lk for a in arms_of(x)}
+            p = [(f"held|{x}:{a}", f"rcv|{x}:{a}") for x in lk for a in arms_of(x)] + pairs("held|", lk)
             res["sets"][n if n != "pooled" else f"{kind}_pooled"] = evaluate(D, s, p, nboot, keep)
-        print(kind, "done", flush=True)
+        print(kind, lk, flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     json.dump(res, open(OUT / "offline_labels.json", "w"), indent=1)
     print("wrote", OUT / "offline_labels.json", list(res["sets"]), flush=True)
@@ -205,7 +240,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["fit", "eval"])
     ap.add_argument("--groups", default="scale,rcv,geo,loro,loto")
+    ap.add_argument("--labs", default=",".join(LABS))
     ap.add_argument("--procs", type=int, default=1)
     ap.add_argument("--nboot", type=int, default=1000)
     a_ = ap.parse_args()
-    fit(a_.groups.split(","), a_.procs) if a_.stage == "fit" else run_eval(a_.nboot)
+    fit(a_.groups.split(","), a_.labs.split(","), a_.procs) if a_.stage == "fit" else run_eval(a_.nboot)

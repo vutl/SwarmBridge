@@ -7,6 +7,7 @@ The belief block AB already holds the current geometry (geo_dr, geo_dz, geo_dsr)
   cv      object moved with the Kalman velocity of its last detection, poses extrapolated, six horizons            (30)
   objt    object moved with the OBJ-T forecast, same poses and horizons = G without fstd and p_arr                 (30)
   full    G as deployed (objt + forecast std + p_arr)                                                              (42)
+  std     forecast standard deviation at the six horizons only (ABGu)                                              (6)
 cvnow (cv with current poses held) is stored as well, to separate the UAV motion from the object motion.
 Columns per horizon: distance to the receiver, receiver altitude, distance to the sender, distance to the nearest other UAV,
 displacement of the object (prm_data.input_row, first five columns). Sender-causal inputs only; no target is read.
@@ -82,6 +83,8 @@ def block(rule, static=None, cv=None, G=None):
         out = cv.reshape(len(cv), -1)
     elif rule == "ABGo":
         out = np.asarray(G).reshape(len(G), len(K), len(PD.IN_K))[:, :, :NC].reshape(len(G), -1)
+    elif rule == "ABGu":
+        out = np.asarray(G).reshape(len(G), len(K), len(PD.IN_K))[:, :, PD.IN_K.index("fstd")]
     else:
         raise ValueError(rule)
     return np.nan_to_num(np.asarray(out, np.float32), nan=-1.0)
@@ -89,7 +92,7 @@ def block(rule, static=None, cv=None, G=None):
 
 def serve(scene, poses, s, tid, r, f, interval, rule, variant="pred"):
     """(1, columns) block of one candidate at decision time."""
-    if rule == "ABGo":
+    if rule in ("ABGo", "ABGu"):
         return block(rule, G=PD.input_row(scene, poses, s, tid, r, f, "R0", interval)[PD.VARIANTS.index(variant)][None])
     c = cv_row(scene, poses, s, tid, r, f, interval)
     return block(rule, static=c["static"][None], cv=c["cv"][None])

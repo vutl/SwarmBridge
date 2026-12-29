@@ -37,7 +37,7 @@ RATES = (0.03, 0.06, 0.09, 0.12, 0.15)
 RULES = ("PRM", "PRMg", "ABPRM")
 RULES2 = ("PRMg", "ABPRMg", "PRM2", "ABPRM2", "HYB2")
 Z_RULES = ("PRM", "ABPRM", "PRM2", "ABPRM2", "HYB2")
-RULES_G = ("ABGs", "ABGcv", "ABGo")   # geometry ablation (prm_geom.py): [FEAT_S, AB, static | cv | objt block]
+RULES_G = ("ABGs", "ABGcv", "ABGo", "ABGu")   # geometry ablation (prm_geom.py): [FEAT_S, AB, static | cv | objt block | forecast std]
 RULES_X = ("AB2", "S", "SC") + RULES_G  # AB2: [FEAT_S, AB] direct utility (no geometry, no z); S, SC: sender-only and privileged [FEAT_S, C] rules of prm_align.py (set apx)
 SET_SUFFIX = ("Full", "N93", "V2Ap", "V2", "Ap", "Bt")  # Ap, Bt: label sets of prm_align.py (s10); V2, V2Ap: 639 scenes with the regenerated labels, dU and U_ap; prm_deploy.py model sets: 'ABPRMgFull' = design and model file 'ABPRMg.pkl' of the chunk's PRM_MODELS
 TARGETS = ("obs", "cov", "gain")

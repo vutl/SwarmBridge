@@ -955,3 +955,39 @@ Reading.
 - **S and SC with the label U_ap** (SAp, SCAp): same 93 scenes, rows, inputs, estimator. Control passed: with label dU the code reproduces the frozen S and SC models exactly, and the new serving path reproduces their logged actions on one scene. Use: the gap SCAp - ABPRMgAp and the recovered share (X - SAp) / (SCAp - SAp) are the ones to report for U_ap rules. Descriptive, no pass mark.
 - **639 clean scenes** (labels regenerated with the right statistics, 0 missing rows, 0 mismatched blocks): AB2, ABPRMg, HYB2 with label dU (suffix V2) and U_ap (V2Ap), closed loop R0 design then OOF. Primary for the size question: ABPRMgV2Ap - ABPRMgAp, AP, OOF, 0.12 kbit/s. Secondary: ABPRMgV2 - ABPRMg, ABPRMgV2Ap - ABPRMgV2, HYB2V2Ap - ABPRMgV2Ap, and against greedy and q3u.
 - **Offline on the same data** (prm_v2off.py): size 93 / 300 / 500 / about 602, leave one row out, leave one town out, geometry blocks, both labels, every rule judged by all outcomes at matched send fractions. This replaces the withdrawn parts of 9.8 for the rules without predicted state.
+
+### 10.9 Correction and declaration: reference curve per split, matched U_ap ablation (review of 30/12; written before any of these results)
+
+**The problem.** In the offline comparison on the 639 clean scenes (prm_v2off.py, 10.8) all splits used one label file, whose reference curve was pooled over all 639 scenes. The score distribution of held-out towns and rows therefore entered the training label, and the small training sizes used a reference from the larger pool. Same in the 5-fold CV of 10.7 (reference and beta from all 93 scenes). Not affected: every closed loop (93 or 639 training scenes, 47 evaluation scenes outside both), and every fit with the label dU.
+
+**The correction.**
+- `prm_aplab.py splits` computes the label with the reference curve of the training scenes of each split only, from the stored PAIR5 evaluations. Checks: the pooled reference repeated in the same pass must reproduce the old labels, dTP and dFP must equal the label cache.
+- New labels in prm_v2off.py: `apl` = U_ap with the reference of the split (primary), `btl` = dTP - beta dFP with beta fitted on the training rows of the split (ABPRMg only). The pooled version (`ap`) is kept as a sensitivity analysis. The 5-fold CV of the 93 scenes is repeated with apl and btl.
+- Outcome yardstick: dU, dTP, dFP, far dFP, dG4 do not depend on a reference. The outcome U_ap keeps the pooled reference for every arm, so that sizes and splits are compared in the same unit; no fit of du, apl or btl sees it.
+- The operating score of dU (precision target on the logged greedy trajectories of the 93 scenes) is also a pooled constant. It is recomputed per split and its effect on dU is reported; the rules are not refitted with it.
+- Scope of the transfer splits: only the utility model is held out. The detector (all official training scenes) and OBJ-T (row-1 training tracks) are fixed and have seen the held-out towns and rows. The splits test transfer of the utility model, not of the whole pipeline.
+
+**Matched ablation with the label U_ap, closed loop R0, design then OOF, 93 training scenes.** On [S, AB]: nothing (AB2Ap), OBJ-T positions (ABGoAp), forecast standard deviation alone (ABGuAp, six columns), positions and standard deviation (ABPRMgAp; G also contains p_arr, which no tree uses). Same rows, estimator and threshold rule. Primary: ABPRMgAp - ABGoAp, AP, OOF, 0.12 kbit/s (does the forecast uncertainty add value under the AP label). Secondary: ABGuAp - AB2Ap, ABPRMgAp - ABGuAp, ABGoAp - AB2Ap; F1, G4, far false positives. No pass mark. If ABGuAp is level with ABPRMgAp, the simpler input is described as sufficient; the primary method stays ABPRMgAp until the validation lock.
+
+**Terms.** U_ap is called the *first-order AP-aligned counterfactual utility*: it is the first-order change of N x AP under the logged later actions, not the AP change. beta of ABPRMgBt is derived automatically from the training rows (least squares of U_ap on dTP and dFP), as is U_ap; neither is tuned on evaluation scenes. The 80% fewer far false positives of ABPRMgAp against greedy in 10.6 are *additional* far false positives relative to no communication, not all false positives of the system.
+
+### 10.10 Audit of the split references, and declaration of the ETSI-style baseline (30/12)
+
+**Audit** (`Uap_splits_dec.json`, `Uap_splits_v2.json`; no missing or mismatched block; the pooled reference repeated in the same pass agrees with the old labels to 1.5e-5). Label of a split against the pooled label, on the training rows of the split:
+
+| splits | training scenes | correlation | rmse / sd | sign differs | beta |
+|---|---|---|---|---|---|
+| 5-fold CV of the 93 scenes | 74-75 | >= 0.9999 | <= 1.6% | <= 0.5% | 0.070-0.073 |
+| sizes n93, s300, s500 (639 pool) | 93-453 | >= 0.9995 | 3.5%, 2.4%, 1.2% | <= 0.6% | 0.072-0.089 |
+| 5-fold CV of the 639 scenes | 509-515 | >= 0.9999 | <= 0.7% | <= 0.2% | 0.087-0.088 |
+| one row out | 499-546 | >= 0.9998 | <= 2.4% | <= 0.3% | 0.085-0.089 |
+| one town out | 475-490 | >= 0.9968 | 2.5%-8.5% | <= 2.9% | 0.068-0.098 |
+
+The shared reference was a real leak of the score distribution, but a small one; the largest change is without Town10. The affected fits are repeated with the split references all the same, and those are the reported ones.
+
+The count label depends more on the scene set than U_ap does: its operating score is -4.72 on the 93 scenes and -2.77 on the 639 scenes, and between -2.0 and -10.1 without one town. Recomputing it per split changes dU on 14-16% of the rows for s300 and s500 and on 6-25% for one town out (n93: none, its value is the operating score in use). U_ap has no operating score. This is a property of the labels; whether it changes the learned rules is measured by the fits.
+
+**ETSI-style baseline** (`etsi_rule.py`, tests in `test_etsi_rule.py`). The literature check of 30/12 found no baseline of the kind used in V2X standards in our set. ETSI TS 103 324 V2.1.1 (2023-06), clause 6.1.2, selects an object if it was never included, or since its last inclusion moved more than 4 m, changed speed by more than 0.5 m/s or direction by at least 4 deg, or 1 s has passed; clause 6.1.3.2 orders the selected objects by the sum of quality, position change (0-8 m), speed change (0-1 m/s), direction change (0-8 deg) and time since inclusion (0.1-1 s), each scaled to [0, 1].
+- Adaptation: one packet per receiver and frame goes to the first object of this order over all senders. Quality is the existence probability of the track. Objects never included get 1 for the four change terms (the standard leaves this open), so they come first. "Included" is taken from the packet log of the sender; no acknowledgement and no receiver data are used.
+- Rate control: threshold on the sum, as for all other rules. Thresholds are chosen on nine A5 training scenes for the seven nominal rates, before any evaluation scene is run. Random thinning at threshold 0 is a sensitivity arm.
+- Runs: R0, design and OOF, same receiver and codec. Contrast: ABPRMgAp - ETSI, AP, F1, G4, far false positives at 0.12 kbit/s. No pass mark. The rule goes into the validation lock whatever the outcome.

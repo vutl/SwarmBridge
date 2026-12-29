@@ -39,7 +39,17 @@ def main():
     # 3. signs, limits, empty frame
     assert (ref["h1"] > 0).all() and (ref["h0"] <= 0).all() and (np.diff(ref["h0"]) <= 1e-12).all()
     assert A.value(np.zeros((0, 5)), ref) == 0.0
-    print("3 checks passed")
+    # 4. several references in one pass: equal to one np.interp sum per reference, scores outside the knots included, empty group kept
+    h = g.random(n) < 0.3
+    refs = [ref, A.table(s[h], y[h]), A.table(s[~h] + 0.4, y[~h])]
+    q, t, k = np.r_[g.normal(size=500) * 3, -50.0, 50.0], g.random(502) < 0.4, g.integers(0, 40, 502)
+    k[k == 7] = 8
+    V = A.values(q, t, k, 40, *A.merge(refs))
+    for j, r in enumerate(refs):
+        want = [A.value(ev(q[k == i], t[k == i]), r) for i in range(40)]
+        assert np.allclose(V[:, j], want, atol=1e-9), j
+    assert (V[7] == 0).all() and (A.values(q[:0], t[:0], k[:0], 3, *A.merge(refs)) == 0).all()
+    print("4 checks passed")
 
 
 if __name__ == "__main__":
