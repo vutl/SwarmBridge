@@ -1068,3 +1068,34 @@ Only the standard deviation lowers the far false positives (-0.098 [-0.126, -0.0
 | SCAp - ABPRMgAp | +0.0015 [+0.0007, +0.0023]* | +0.045 [+0.028, +0.065]* |
 
 With the aligned label the true receiver state is again worth something on the design scenes. The earlier statement that ABPRMgAp reaches the privileged rule compared it with SC trained on the count label; that comparison mixes label and information. The matched reference is SCAp, and the paper will use it. The label helps when the inputs describe the receiver, and does little for the sender track alone.
+
+### 10.13 Rehearsal of the lock statistics on the out-of-fold scenes (30/12)
+
+`lock_stats.py` with 10,000 replicates on the 35 out-of-fold scenes (`prm/lock/lock_dev_oof.json`). No new simulation. AP and rate are recomputed in every replicate.
+
+**A defect of the protocol, found before the lock.** No rate was common to the three tests. A rule counts as covered at 0.12 kbit/s only if 0.12 lies inside its range of realised rates in 99% of the replicates, and the ranges move with the resampled scenes. Two rules had too few thresholds: ABPRMg starts at 0.085 kbit/s (its nominal rate of 0.015 was never run), and q3uc with 110 m ends at 0.155. By the written rule all three tests would have been descriptive.
+- Repair: more thresholds, not a weaker rule. ABPRMg and S get the training-set quantiles for nominal 0.0075 and 0.015 (`lock_lowthr.py`; the stored thresholds are reproduced exactly), q3uc gets T = 0 and 4 (`lock_rates.sh`, queued). The rules with 75 m or no receiver set, which start above 0.13 kbit/s, get T = 250 and 1000.
+- The learned rules on 639 scenes already include nominal 0.015.
+
+**Contrasts that are covered** (AP, 95%):
+
+| contrast | rate | this tool | earlier reports (rates of the full sample, 1000 replicates) |
+|---|---|---|---|
+| ABPRMgAp - greedy | 0.12 | +0.0011 [+0.0005, +0.0018] | +0.0011 [+0.0004, +0.0019] |
+| ABPRMgAp - ABPRMg | 0.15 | +0.0008 [+0.0004, +0.0013] | - |
+| ABPRMgAp - ABPRMgBt | 0.12 | +0.0002 [-0.0001, +0.0004] | +0.0002 [-0.0001, +0.0004] |
+| ABPRMgAp - AB2Ap | 0.12 | +0.0006 [+0.0003, +0.0009] | +0.0006 [+0.0003, +0.0009] |
+| ABPRMgAp - q3u | 0.12 | +0.0024 [+0.0016, +0.0032] | +0.0024 [+0.0014, +0.0036] |
+| ABPRMgAp - q3u, 110 m | 0.12 | +0.0022 [+0.0015, +0.0028] | +0.0022 [+0.0014, +0.0031] |
+| ABPRMgAp - position uncertainty | 0.12 | +0.0038 [+0.0029, +0.0047] | - |
+| ABPRMgAp - existence | 0.15 | +0.0039 [+0.0029, +0.0049] | - |
+| ABPRMgAp - age | 0.15 | +0.0040 [+0.0029, +0.0050] | - |
+| ABPRMgAp - analytic lifetime | 0.12 | +0.0052 [+0.0039, +0.0063] | - |
+
+Interpolating the rate again changes no conclusion. The intervals against the planners become narrower.
+
+**Scalar label.** Exploratory TOST at 0.12: 90% interval [-0.0001, +0.0004]. It is inside a margin of 0.0005 AP and not inside 0.00025. No equivalence is claimed.
+
+**Comparator of the second test.** Highest AP at 0.12 among the rules without private receiver data that reach this rate: q3uc with 110 m (0.2421), then q3u with 110 m (0.2419), greedy with 75 m (0.2413), greedy without a receiver set (0.2409), the simple priorities (0.2389-0.2402). The choice is repeated when the extra thresholds and the ETSI-style rule are there.
+
+**Driver.** `lock_val.sh repro` runs two thresholds of every rule on one out-of-fold scene with arms, models and environment taken from the manifest. The records (scores, matches, errors, bits) must equal the stored ones bit by bit. Result: see `prm/lock/repro_93.txt`. The first output said "different" for six rules; the comparison treated empty position errors (nan) as unequal. The records were identical, the function is corrected and tested.

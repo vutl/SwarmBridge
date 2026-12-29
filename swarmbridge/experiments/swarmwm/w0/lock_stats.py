@@ -97,8 +97,12 @@ def curve_at(v, r):
     return np.where((r < x[0] - 1e-9) | (r > x[-1] + 1e-9), np.nan, y0 + np.clip(t, 0, 1) * (y1 - y0))
 
 
+def share(z):
+    return float(np.isfinite(z[1:]).mean())
+
+
 def supported(z):
-    return bool(np.isfinite(z[0]) and np.isfinite(z[1:]).mean() >= 0.99)
+    return bool(np.isfinite(z[0]) and share(z) >= 0.99)
 
 
 def contrast(a, b):
@@ -147,7 +151,7 @@ def analyse(names, arms, fam, tests, pairs, tost, margins, rates, nboot, procs, 
     Z = {k: {r: curve_at(np.stack([V[a] for a in fams[v]]), r) for r in rates} for k, v in fam.items()}
     res = dict(scenes=len(names), nboot=nboot, seed=seed, rates=list(rates), families=fam, chosen={}, sequence=[], pairs={}, tost={},
                points={k: [dict(arm=a, kbit_s=float(V[a][0, 0]), AP=float(V[a][0, 1])) for a in fams[v]] for k, v in fam.items()},
-               levels={k: {str(r): dict(AP=float(z[0]), supported=supported(z)) for r, z in Z[k].items()} for k in fam})
+               levels={k: {str(r): dict(AP=float(z[0]), supported=supported(z), share=share(z)) for r, z in Z[k].items()} for k in fam})
     for name, members in choose:
         ap = {m: float(Z[m][rates[0]][0]) for m in members}
         best = max((m for m in ap if np.isfinite(ap[m])), key=lambda m: (ap[m], m))

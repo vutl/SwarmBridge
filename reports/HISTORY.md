@@ -348,6 +348,8 @@ force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 - Roles fixed: ABPRMgAp provisional primary, ABPRMg conservative alternative, ABPRMgBt mandatory baseline, HYB2Ap development ablation. Fixed test sequence on 117 fresh validation scenes; no equivalence claim against the scalar label (validation-lock.md, draft 2).
 - Audit: the operating score of the count and scalar labels came from all 93 training scenes and one precision value of the 12 design scenes. Closed loops are not affected. Offline cross-validation repeated with a score per split: order of the labels unchanged (predictive-receiver-model.md, 10.11).
 - Tools: lock_stats.py (rate interpolated again in every bootstrap replicate), lock_manifest.py (hashes of models, inputs, code), lock_val.sh (refuses to run on validation without the lock line; bit-exact reproduction test on development scenes).
+- Rehearsal of the statistics on development scenes: the written protocol had no common rate, so nothing would have been confirmatory. Thresholds are added (lock_rates.sh); the rule stays (10.13).
+- Matched information access, out-of-fold: every learned rule is above every planner without private receiver data (10.12). With the same label, the privileged rule is above the primary rule on the design scenes.
 - Missing models found: scalar, sender-only and privileged rules on the 639 training scenes (prm_v2extra.py, queued).
 
 **30/12: the AP-aligned label raises AP; forecast uncertainty is the useful part of the geometry block**

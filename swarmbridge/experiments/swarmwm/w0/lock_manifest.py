@@ -53,6 +53,9 @@ FIXED = {
     "greedy": ("greedy planner (centralised)", True, "greedy-objt", "a5/gen_oof"),
     "nocomm": ("no communication", False, "O-OBJT", "a5/gen_oof"),
 }
+LOW = "prm/lock/low1_R0_oof"                      # extra thresholds for the rate coverage of the tests (lock_rates.sh)
+LOW_RULES = {"93": ("ABPRMg", "S", "q3ucSLG110"), "639": ("q3ucSLG110",)}
+LOSSY = {"q3u": "chan/closed_{reg}_oof_q3u", "q3uSLG110": "chan/ctl/runs/ctl_{reg}_oof_q3uSLG110", "q3ucSLG110": "chan/ctl/runs/ctl_{reg}_oof_q3ucSLG110"}   # secondary regimes
 INPUTS = {
     "timebase": R / "data_audit/timebase_trainval_full.json", "ground truth tracks": W / "gt_full/gt_tracks_val.npz", "forecaster": W / "w0/run1/objt_s0.pt",
     "forecaster input statistics": W / "w0/run1/objt_s0_norm.npz", "validity model": R / "planning3/validity.json", "existence model": R / "planning/exist_lr.json",
@@ -111,13 +114,21 @@ def dev_arms(path, fam):
 
 def rules(train, partial=False):
     out, miss = {}, []
+
+    def low(n, fam):
+        if n not in LOW_RULES[train]:
+            return []
+        if (R / (LOW + ".json")).exists():
+            return dev_arms(R / (LOW + ".json"), fam)
+        miss.append(f"{n}: {LOW}")
+        return []
     for n, (role, private, src) in LEARNED.items():
         fam, res, mod = src[train]
         arms = {}
         for reg in ("R0", "Li30", "Lb30"):
             p = R / (res.format(reg=reg) + ".json")
             if p.exists() and (reg == "R0" or "{reg}" in res):
-                arms[reg] = dev_arms(p, fam)
+                arms[reg] = dev_arms(p, fam) + (low(n, fam) if reg == "R0" else [])
         if not arms.get("R0"):
             miss.append(f"{n}: {res.format(reg='R0')}")
             continue
@@ -128,7 +139,8 @@ def rules(train, partial=False):
         if not p.exists():
             miss.append(f"{n}: {res}")
             continue
-        out[n] = dict(role=role, private=private, family=fam, arms=dict(R0=dev_arms(p, fam)), models=None, model_files={}, arms_from=res)
+        arms = dict(R0=dev_arms(p, fam) + low(n, fam), **{g: dev_arms(R / (LOSSY[n].format(reg=g) + ".json"), fam) for g in ("Li30", "Lb30") if n in LOSSY})
+        out[n] = dict(role=role, private=private, family=fam, arms=arms, models=None, model_files={}, arms_from=res)
     if miss and not partial:
         sys.exit("development runs missing: " + "; ".join(miss))
     return out, miss
@@ -140,6 +152,7 @@ def build(out, train, partial, inputs=True):
     ru, miss = rules(train, partial)
     dev = R / "prm/lock/lock_dev_oof.json"
     ch = json.load(open(dev))["chosen"]["access"] if dev.exists() else None
+    assert ch is None or ch["rule"] in FIXED, f"comparator {ch} is not in the set of rules to run: add it to FIXED"
     code = code_files()
     m = dict(
         status="DRAFT, not locked", created=datetime.datetime.now().isoformat(timespec="seconds"), training_scenes=train, missing=miss,

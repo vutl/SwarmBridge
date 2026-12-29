@@ -59,6 +59,8 @@ Fixed sequence at the common rate, two-sided 95% intervals, each in the positive
 
 **Common rate.** 0.12 kbit/s if every rule of H1-H3 covers it (inside its range of realised rates in the full sample and in at least 99% of the replicates); otherwise 0.10, then 0.15, for all three together. If no rate is common, each contrast is reported at its own first covered rate and none is confirmatory. Contrasts that are not covered are listed as such.
 
+The rehearsal on the out-of-fold scenes found no common rate, because two rules had too few thresholds (10.13 of predictive-receiver-model.md). Every rule of H1-H3 therefore gets thresholds from about 0.03 kbit/s to its maximum before the lock. The added thresholds are quantiles on training scenes or fixed grid values, and the 99% rule stays. The manifest is built only when the rehearsal reports a common rate.
+
 **Precision.** Half-widths on the 35 out-of-fold scenes: 0.0004 (H1), 0.0008 (H3). With 117 scenes of the same variance: about 0.0002 and 0.0004, against development estimates of +0.0008 and +0.0011. Validation scenes come from four more formation rows, so the variance may differ.
 
 ## 4. Accounting of overhead
@@ -88,6 +90,7 @@ The rate used for matching counts the 96-bit messages. Reported separately for e
 | training scenes 93 / 639 | closed loops ABPRMgV2Ap, out-of-fold | running |
 | models of ABPRMgBt, S, SCAp on 639 scenes | `prm_v2extra.py` (added 30/12, was missing in the plan) | queued |
 | geometry block of the primary rule | matched U_ap ablation ABGoAp, ABGuAp; the block stays complete unless a smaller one is level, then this is stated in the text. The primary rule does not change | running |
-| comparator of H2 | `lock_dev.sh oof`, repeated when the ETSI-style rule has finished | running |
+| comparator of H2 | `lock_dev.sh oof`: q3uc with 110 m so far; repeated with the extra thresholds and the ETSI-style rule | provisional |
+| common rate of H1-H3 | extra thresholds (`lock_rates.sh`), then the rehearsal again | queued |
 | Li30, Lb30 arms | lossy closed loops | running |
 | reproduction test of the driver | `lock_val.sh repro` | running |

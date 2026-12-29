@@ -15,6 +15,7 @@ for x in q3u:SLG110 q3uc:SLG110 q3u:SLG q3uc:SLG q3u:SL0 q3uc:SL0; do u=${x%%:*}
 for v in SL0 SLG; do D="$D,$CD/ctl_R0_${tag}_greedy$v.pkl.gz"; FAM="$FAM,greedy$v=greedy-objt-Rc0.1-Osn7-CHR0-$v"; done
 for x in r_only:exist age_only:age cov_only:cov analytic_lifetime:life; do FAM="$FAM,${x##*:}=a5-${x%%:*}_ts-Rc0.1"; done
 [ -f $R/runs/swarmwm/etsi/flags/closed_R0_$tag.done ] && { D="$D,$W/etsi/dumps/closed_R0_$tag.pkl.gz"; FAM="$FAM,etsi=a5-etsi-Rc0.1"; C="$C,etsi"; }
+for x in 1 2; do [ -f $R/runs/swarmwm/prm/lock/flags/low${x}_R0_$tag.done ] && D="$D,$W/prm/lock/dumps/low${x}_R0_$tag.pkl.gz"; done      # extra thresholds (lock_rates.sh)
 PR=""; for b in ABPRMgBt AB2Ap S q3u ${C//,/ }; do PR="$PR,ABPRMgAp:$b"; done
 $PY -I lock_stats.py $O/lock_dev_$tag.json $D --fam "$FAM" --choose "access=$C" --tests ABPRMgAp:ABPRMg,ABPRMgAp:access,ABPRMgAp:greedy \
   --pairs "${PR#,},ABPRMgBt:ABPRMg" --tost ABPRMgAp:ABPRMgBt --procs $P --nboot 10000 > $O/logs/lock_dev_$tag.log 2>&1
