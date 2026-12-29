@@ -344,6 +344,12 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**30/12 (later): review of a5ff82e3; protocol for the validation run**
+- Roles fixed: ABPRMgAp provisional primary, ABPRMg conservative alternative, ABPRMgBt mandatory baseline, HYB2Ap development ablation. Fixed test sequence on 117 fresh validation scenes; no equivalence claim against the scalar label (validation-lock.md, draft 2).
+- Audit: the operating score of the count and scalar labels came from all 93 training scenes and one precision value of the 12 design scenes. Closed loops are not affected. Offline cross-validation repeated with a score per split: order of the labels unchanged (predictive-receiver-model.md, 10.11).
+- Tools: lock_stats.py (rate interpolated again in every bootstrap replicate), lock_manifest.py (hashes of models, inputs, code), lock_val.sh (refuses to run on validation without the lock line; bit-exact reproduction test on development scenes).
+- Missing models found: scalar, sender-only and privileged rules on the 639 training scenes (prm_v2extra.py, queued).
+
 **30/12: the AP-aligned label raises AP; forecast uncertainty is the useful part of the geometry block**
 (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s10.6-10.8, `channel-regimes-results.md`).
 - Declared contrast, R0, 0.12 kbit/s, same 93 scenes and inputs, only the label differs: ABPRMgAp - ABPRMg +0.0008 [+0.0004, +0.0012]

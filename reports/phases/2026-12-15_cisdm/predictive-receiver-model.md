@@ -991,3 +991,50 @@ The count label depends more on the scene set than U_ap does: its operating scor
 - Adaptation: one packet per receiver and frame goes to the first object of this order over all senders. Quality is the existence probability of the track. Objects never included get 1 for the four change terms (the standard leaves this open), so they come first. "Included" is taken from the packet log of the sender; no acknowledgement and no receiver data are used.
 - Rate control: threshold on the sum, as for all other rules. Thresholds are chosen on nine A5 training scenes for the seven nominal rates, before any evaluation scene is run. Random thinning at threshold 0 is a sensitivity arm.
 - Runs: R0, design and OOF, same receiver and codec. Contrast: ABPRMgAp - ETSI, AP, F1, G4, far false positives at 0.12 kbit/s. No pass mark. The rule goes into the validation lock whatever the outcome.
+
+### 10.11 Audit of the operating score of the count and scalar labels; fold-local results (30/12)
+
+**Question of the review.** Does the operating score of the labels dU (`du`) and dTP - beta dFP (`btl`) use held-out scenes?
+
+**Source.** One constant, s_op = -4.71917 (`a5_analyse.s_op_from_base`): the lowest score at which the pooled precision of the logged greedy trajectories of the 93 December training scenes is at least p_target. p_target = 0.61420 is the precision of the greedy arm on the 12 design scenes (`planning3/p3a2.json`).
+
+| use | held-out scenes involved? | consequence |
+|---|---|---|
+| closed loops, 93 and 639 training scenes | the 93 scenes are training scenes in both cases. The 12 design scenes enter through one number, p_target. Out-of-fold and validation scenes: no | valid; stated in the paper. The design-scene results of count-label and scalar-label rules are not fully independent of that number; the out-of-fold results are |
+| U_ap | never used | none |
+| 5-fold CV of the 93 scenes | yes: the score was set on all 93 | corrected below |
+| sizes, one row out, one town out (639 pool) | size n93: no. Others: the 93 scenes are partly held out | corrected in the running fits |
+
+**Correction.** Two more labels, each with the score at the same precision level on the greedy trajectories of the training scenes of the split only: `dul` (count) and `bts` (scalar; beta also of the split). dTP and dFP at these scores come from the stored PAIR5 evaluations (`prm_aplab.py splits`). Split scores: -3.88 to -5.54 in the CV of the 93 scenes.
+
+**Result, 93 scenes, 5-fold CV, inputs S + B + G, 30% of the decisions sent** (`align_offline93_sop.json`; true positives per decision, 95% scene bootstrap; * interval excludes 0):
+
+| contrast | outcome U_ap | far false positives | G4 |
+|---|---|---|---|
+| count, split score - count, common score | +0.014 [+0.003, +0.027]* | -0.007 [-0.013, -0.002]* | +0.006 [-0.003, +0.015] |
+| scalar, split score - scalar, common score | -0.006 [-0.017, +0.004] | +0.001 [-0.012, +0.014] | -0.003 [-0.012, +0.006] |
+| U_ap - count, common score | +0.126 [+0.084, +0.169]* | +0.162 [+0.125, +0.203]* | +0.143 [+0.106, +0.182]* |
+| U_ap - count, split score | +0.112 [+0.071, +0.152]* | +0.169 [+0.133, +0.211]* | +0.137 [+0.101, +0.180]* |
+| U_ap - scalar, common score | +0.010 [-0.008, +0.029] | -0.023 [-0.041, -0.005]* | -0.002 [-0.016, +0.011] |
+| U_ap - scalar, split score | +0.016 [-0.000, +0.034] | -0.024 [-0.042, -0.007]* | +0.001 [-0.011, +0.013] |
+
+The common score did not favour the count label: with the split score the count label is slightly better, and the distance to U_ap is about a tenth smaller. The order of the labels does not change. In the tables on the 639-scene pool, `dul` and `bts` are the reported versions; `du` and `btl` stay as sensitivity.
+
+**Which geometry input matters, U_ap label, fold-local references** (`align_offline93_fold.json`, same unit and send share; replaces the pooled-reference values of 10.7 for this label):
+
+| contrast | outcome U_ap |
+|---|---|
+| forecast standard deviation alone - nothing | +0.056 [+0.032, +0.081]* |
+| forecast positions alone - nothing | +0.049 [+0.026, +0.072]* |
+| both - nothing | +0.084 [+0.053, +0.115]* |
+| both - standard deviation alone | +0.028 [+0.005, +0.051]* |
+| both - positions alone | +0.036 [+0.017, +0.054]* |
+| OBJ-T positions - constant velocity | +0.007 [-0.008, +0.021] |
+| belief B - sender track only | +0.190 [+0.150, +0.233]* |
+| privileged state - S + B + G | -0.004 [-0.037, +0.035] |
+
+Only the standard deviation lowers the far false positives (-0.098 [-0.126, -0.072] per decision against nothing). Offline and 93 scenes; the closed loops of 10.9 are the primary evidence.
+
+**ETSI-style rule, thresholds.** The existence probability saturates near 1, so the sum of the rule is close to 5 for all new objects and the first grid stopped at 4.998, which still sends 0.097 kbit/s. The threshold for 0.12 kbit/s is inside the grid. A finer grid (up to 4.99999) and extra low-rate thresholds are queued (`etsi_low.sh`); they do not affect the comparison at 0.12.
+
+**Added to the plan.** The rule of the review ("same training scenes for all label variants") needs the scalar, sender-only and privileged rules on the 639 scenes. They were missing and are now queued (`prm_v2extra.py`, arms ABPRMgV2Bt, SV2, SCV2Ap; control: the count-label rule through this code must equal the one of `prm_deploy.py`).

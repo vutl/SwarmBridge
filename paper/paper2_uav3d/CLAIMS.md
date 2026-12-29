@@ -11,11 +11,15 @@ Sources: `obj` = runs/swarmwm/prm/objective, `v2n` = runs/swarmwm/prm/v2n, `rep`
 | 5 | price of a false positive, training reference | 0.081 at score 0, 0.015 at score -2 | make_figures.py output (ref_dec.npz) | done |
 | 6 | additional far false positives per decision | aligned 0.20, count 0.06, greedy 1.01 | obj/calib_oof.json; rep 10.5, 10.6 | development; added by communication, not the total |
 | 7 | scalar penalty | beta = 0.0717, derived from the training rows | rep 10.6, 10.9 | done |
-| 8 | predicted receiver state adds nothing | HYB2Ap - ABPRMgAp 0.0000 [-0.0003, +0.0002] | obj/align_R0_oof.json | development |
+| 7b | operating score s_0 = -4.72 of the count and scalar labels | greedy trajectories of the 93 training scenes at pooled precision 0.614; the precision level comes from the 12 design scenes | rep 10.11; a5_analyse.s_op_from_base, planning3/p3a2.json | checked |
+| 7c | s_0 between training sets with one town left out: -10.1 to -2.0; share of changed count labels 6-25% | - | rep 10.10 | done |
+| 8 | no incremental AP benefit of the predicted receiver state was detected in the development comparison | HYB2Ap - ABPRMgAp 0.0000 [-0.0003, +0.0002] | obj/align_R0_oof.json | development |
 | 9 | bits per message | 27 + 66 = 93 bit, padded to 96 | planning.decoded_packet | checked in code |
 | 10 | matched access, ACK and pose cost | - | v2n/loc_*.json, pose_*.json | running |
 | 11 | which geometry input matters (aligned label) | - | v2n/geoap_R0_*.json | running |
 | 12 | lossy regimes, training size, transfer | - | rep 10.8, 10.9 | running |
 | 13 | ETSI-style rule | - | runs/swarmwm/etsi | running |
 
-Not claimed: a fully decentralised protocol (selection over senders needs coordination); a new form of the AP weights (Sun et al., 2025); marginal AP as a label in general (Qiu et al., 2024); counterfactual message value or receiver models from history as such; better AP than the scalar label; G4 recall at the level of the greedy planner; a reduction of all false positives by 80%.
+Framing (review of 30/12): object-level counterfactual message valuation, first-order AP-aligned supervision over downstream effects, closed-loop evaluation under constrained communication.
+
+Not claimed: a fully decentralised protocol (selection over senders needs coordination); a new form of the AP weights (Sun et al., 2025); marginal AP as a label in general (Qiu et al., 2024); counterfactual message value or receiver models from history as such; better AP than the scalar label, or equivalence with it; an advantage of neural models; G4 recall at the level of the greedy planner; a reduction of all false positives by 80%.
