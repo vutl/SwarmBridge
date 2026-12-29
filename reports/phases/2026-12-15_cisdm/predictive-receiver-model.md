@@ -1038,3 +1038,33 @@ Only the standard deviation lowers the far false positives (-0.098 [-0.126, -0.0
 **ETSI-style rule, thresholds.** The existence probability saturates near 1, so the sum of the rule is close to 5 for all new objects and the first grid stopped at 4.998, which still sends 0.097 kbit/s. The threshold for 0.12 kbit/s is inside the grid. A finer grid (up to 4.99999) and extra low-rate thresholds are queued (`etsi_low.sh`); they do not affect the comparison at 0.12.
 
 **Added to the plan.** The rule of the review ("same training scenes for all label variants") needs the scalar, sender-only and privileged rules on the 639 scenes. They were missing and are now queued (`prm_v2extra.py`, arms ABPRMgV2Bt, SV2, SCV2Ap; control: the count-label rule through this code must equal the one of `prm_deploy.py`).
+
+### 10.12 Matched information access, out-of-fold; privileged and sender-only rules with the U_ap label, design (30/12)
+
+**Matched access** (`v2n/loc_R0_oof.json`; R0, 0.12 kbit/s, 35 scenes). The planners keep their objective but lose the receiver's private estimates. These are replaced by the senders' tracks within 110 m or 75 m of the receiver's broadcast pose, or by nothing. q3uc is q3u restricted to tracks with an existence probability of at least 0.5.
+
+| rule | receiver set | AP | F1 | G4 | ABPRMgAp - rule, AP | ABPRMg - rule, AP |
+|---|---|---|---|---|---|---|
+| ABPRMgAp | - | 0.2440 | 0.3622 | 0.224 | - | - |
+| ABPRMgBt | - | 0.2439 | 0.3622 | 0.229 | +0.0002 [-0.0001, +0.0004] | - |
+| q3uc | 110 m | 0.2421 | 0.3597 | 0.212 | +0.0020 [+0.0013, +0.0028]* | +0.0012 [+0.0006, +0.0019]* |
+| q3u | 110 m | 0.2419 | 0.3591 | 0.207 | +0.0022 [+0.0014, +0.0031]* | +0.0014 [+0.0008, +0.0022]* |
+| greedy | 75 m | 0.2413 | 0.3586 | 0.177 | +0.0027 [+0.0017, +0.0038]* | +0.0019 [+0.0011, +0.0029]* |
+| greedy | nothing | 0.2409 | 0.3580 | 0.166 | +0.0031 [+0.0021, +0.0043]* | +0.0024 [+0.0015, +0.0035]* |
+| greedy, centralised | true | 0.2429 | 0.3607 | 0.240 | +0.0011 [+0.0004, +0.0019]* | - |
+
+- With the same information, every learned rule, also the one with the count label, is above every planner in AP and F1. The advantage of ABPRMgAp over the best of these planners is about twice its advantage over the centralised greedy planner.
+- Greedy loses 0.0016-0.0020 AP and 0.06-0.07 G4 without the receiver's estimates. The discrepancy rule loses no AP (+0.0003 [-0.0002, +0.0007]) and gains F1, but loses G4 (-0.021 [-0.035, -0.008]).
+- q3u with 75 m covers only the higher rates and is not compared at 0.12.
+- Not included here: acknowledgement and pose bits (`loccost_*`, `pose_*`, running), simple priorities and the ETSI-style rule (rehearsal of the lock statistics, running).
+
+**Labels for the privileged and the sender-only rule** (`v2n/apx_R0_design.json`; 12 design scenes; the out-of-fold run is queued)
+
+| contrast, 0.12 kbit/s | AP | G4 |
+|---|---|---|
+| SCAp - SC (privileged, label only) | +0.0008 [+0.0004, +0.0013]* | +0.030 [+0.022, +0.045]* |
+| SAp - S (sender track, label only) | +0.0001 [-0.0004, +0.0006] | +0.011 [+0.004, +0.023]* |
+| ABPRMgAp - SAp | +0.0026 [+0.0017, +0.0035]* | +0.042 [+0.034, +0.056]* |
+| SCAp - ABPRMgAp | +0.0015 [+0.0007, +0.0023]* | +0.045 [+0.028, +0.065]* |
+
+With the aligned label the true receiver state is again worth something on the design scenes. The earlier statement that ABPRMgAp reaches the privileged rule compared it with SC trained on the count label; that comparison mixes label and information. The matched reference is SCAp, and the paper will use it. The label helps when the inputs describe the receiver, and does little for the sender track alone.

@@ -178,6 +178,7 @@ When a learned prediction of the future receiver state was added to these inputs
 
 \subsection{Matched Information Access and Communication Cost}
 \input{tables/tab_access}
+Table~\ref{tab:access} removes the information advantage of the planners. When they no longer read the receiver's private estimates, all four are below the learned rules in AP and F1. The greedy planner loses 0.0016 to 0.0020 AP by this change. The discrepancy rule loses no AP but 0.02 of G4 recall. The rule trained with the count label is also above all four planners in AP, so this result does not depend on the choice of the label. \todo{simple priorities, ETSI-style rule; acknowledgement and pose bits charged}
 
 \subsection{Channel Regimes}
 \todo{aligned rules in Li30 and Lb30 (running); rules with the count label in all eight regimes}

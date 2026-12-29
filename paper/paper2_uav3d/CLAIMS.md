@@ -15,7 +15,9 @@ Sources: `obj` = runs/swarmwm/prm/objective, `v2n` = runs/swarmwm/prm/v2n, `rep`
 | 7c | s_0 between training sets with one town left out: -10.1 to -2.0; share of changed count labels 6-25% | - | rep 10.10 | done |
 | 8 | no incremental AP benefit of the predicted receiver state was detected in the development comparison | HYB2Ap - ABPRMgAp 0.0000 [-0.0003, +0.0002] | obj/align_R0_oof.json | development |
 | 9 | bits per message | 27 + 66 = 93 bit, padded to 96 | planning.decoded_packet | checked in code |
-| 10 | matched access, ACK and pose cost | - | v2n/loc_*.json, pose_*.json | running |
+| 10 | matched access: learned rules above every planner without private receiver data, AP | against the best of them (discrepancy among tracks with existence probability >= 0.5, 110 m) +0.0020 [+0.0013, +0.0028]; count label +0.0012 [+0.0006, +0.0019] | v2n/loc_R0_oof.json; rep 10.12 | development |
+| 10b | ACK and pose cost | - | v2n/loccost_*.json, pose_*.json | running |
+| 10c | privileged reference with the same label (SCAp) above the primary rule, design scenes | +0.0015 [+0.0007, +0.0023] | v2n/apx_R0_design.json; rep 10.12 | development; out-of-fold run queued. Replaces the comparison with SC (count label) |
 | 11 | which geometry input matters (aligned label) | - | v2n/geoap_R0_*.json | running |
 | 12 | lossy regimes, training size, transfer | - | rep 10.8, 10.9 | running |
 | 13 | ETSI-style rule | - | runs/swarmwm/etsi | running |

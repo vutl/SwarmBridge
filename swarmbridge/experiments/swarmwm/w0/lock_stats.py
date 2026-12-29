@@ -14,10 +14,15 @@ usage: python -I lock_stats.py <out.json> <dump1,dump2,...> --fam key=family,...
 """
 import argparse
 import collections
+import ctypes
 import gzip
+import hashlib
 import json
+import os
 import pickle
+import subprocess
 import sys
+import tempfile
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -39,12 +44,45 @@ def ap_weighted(tp, si, w, n_gt):
     return float((k * tp * env).sum() / max((w * n_gt).sum(), 1))
 
 
+# The same number in C (about 50 times faster): the envelope is attained at true positives of nonzero weight, so one forward pass keeps the precision
+# there and one backward pass takes the running maximum. Equality with ap_weighted is tested; without a compiler ap_weighted is used.
+_C = b"""
+double ap(const int *tp, const int *si, long n, const int *w, double *p, int *k) {
+  long c = 0, m = 0, j = 0; double s = 0, e = 0;
+  for (long i = 0; i < n; i++) { int v = w[si[i]]; if (!v) continue; m += v; if (tp[i]) { c += v; p[j] = (double)c / (double)m; k[j++] = v; } }
+  while (j-- > 0) { if (p[j] > e) e = p[j]; s += k[j] * e; }
+  return s;
+}
+"""
+
+
+def kernel():
+    so = Path(tempfile.gettempdir()) / f"lock_ap_{os.getuid() if hasattr(os, 'getuid') else 0}_{hashlib.sha256(_C).hexdigest()[:12]}.so"
+    try:
+        if not so.exists():
+            tmp = so.with_suffix(f".{os.getpid()}")
+            subprocess.run(["gcc", "-O2", "-shared", "-fPIC", "-x", "c", "-", "-o", str(tmp)], input=_C, check=True, capture_output=True)
+            os.replace(tmp, so)
+        f = ctypes.CDLL(str(so)).ap
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    i32, f64 = np.ctypeslib.ndpointer(np.int32, flags="C"), np.ctypeslib.ndpointer(np.float64, flags="C")
+    f.argtypes, f.restype = [i32, i32, ctypes.c_long, i32, f64, i32], ctypes.c_double
+    return f
+
+
+def ap_fast(tp, si, w, n_gt, f, buf):
+    return f(tp, si, len(tp), w, *buf) / max(float((w * n_gt).sum()), 1.0)
+
+
 def arm_job(arm):
     """(rate, AP) of one threshold: full sample first, then every replicate."""
     recs, si, n_gt, bits, sec = _G["arms"][arm]
     out = np.empty((len(_G["W"]) + 1, 2))
+    f, buf = kernel(), (np.empty(len(recs)), np.empty(len(recs), np.int32))
     for i, w in enumerate([np.ones(len(n_gt), np.int32), *_G["W"]]):
-        out[i] = (w @ bits) / (w @ sec) / 1000.0, ap_weighted(recs, si, w, n_gt)
+        out[i] = (w @ bits) / (w @ sec) / 1000.0, ap_fast(recs, si, w, n_gt, f, buf) if f else ap_weighted(recs, si, w, n_gt)
+    assert abs(out[0, 1] - ap_weighted(recs, si, np.ones(len(n_gt), np.int32), n_gt)) < 1e-12
     return arm, out
 
 

@@ -42,7 +42,7 @@ LEARNED = {
 }
 FIXED = {
     "q3uSLG110": ("discrepancy, receiver set replaced by sender tracks near its pose", False, "q3u", "chan/ctl/runs/ctl_R0_oof_q3uSLG110"),
-    "q3ucSLG110": ("discrepancy with coverage gate, same access", False, "q3uc", "chan/ctl/runs/ctl_R0_oof_q3ucSLG110"),
+    "q3ucSLG110": ("discrepancy among tracks with existence probability of at least 0.5, same access", False, "q3uc", "chan/ctl/runs/ctl_R0_oof_q3ucSLG110"),
     "greedySLG": ("greedy planner, same access", False, "greedy-objt", "chan/ctl/runs/ctl_R0_oof_greedySLG"),
     "exist": ("existence probability", False, "a5-r_only_ts", "a5/gen_oof"),
     "age": ("time since last transmission", False, "a5-age_only_ts", "a5/gen_oof"),
@@ -176,7 +176,7 @@ def repro(m, dump, rule, scene, refs):
         old.update(pickle.load(gzip.open(p, "rb"))[scene])
     ok = True
     for a in new:
-        same = a in old and np.array_equal(new[a]["recs"], old[a]["recs"]) and new[a]["bits"] == old[a]["bits"] and new[a]["n_gt"] == old[a]["n_gt"]
+        same = a in old and np.array_equal(new[a]["recs"], old[a]["recs"], equal_nan=True) and new[a]["bits"] == old[a]["bits"] and new[a]["n_gt"] == old[a]["n_gt"]
         ok &= bool(same)
         print("REPRO", rule, a, "identical" if same else "DIFFERENT", new[a]["bits"])
     return ok

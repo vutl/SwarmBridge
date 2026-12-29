@@ -77,3 +77,18 @@ def test_sequence_stops_and_fallback_rate():
     assert r["common_rate"] == .022 and not r["levels"]["a"]["0.9"]["supported"]
     r = L.analyse(names, A, fam, [("a", "b")], [], [], [.0005], [.9], 50, 1)
     assert r["common_rate"] is None and r["sequence"][0]["rate"] is None and not r["sequence"][0]["confirmatory"]
+
+
+def test_kernel_equals_numpy():
+    f = L.kernel()
+    if f is None:
+        import pytest
+        pytest.skip("no C compiler")
+    rng = np.random.default_rng(3)
+    for n, S in ((1, 1), (50, 3), (5000, 12), (20000, 40)):
+        tp, si = (rng.random(n) < 0.4).astype(np.int32), rng.integers(0, S, n).astype(np.int32)
+        n_gt = rng.integers(1, 50, S).astype(float)
+        buf = (np.empty(n), np.empty(n, np.int32))
+        for _ in range(20):
+            w = np.bincount(rng.integers(0, S, S), minlength=S).astype(np.int32)            # scenes with weight 0 included
+            assert abs(L.ap_fast(tp, si, w, n_gt, f, buf) - L.ap_weighted(tp, si, w, n_gt)) < 1e-12
