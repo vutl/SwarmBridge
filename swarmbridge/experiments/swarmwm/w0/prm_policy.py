@@ -38,8 +38,8 @@ RULES = ("PRM", "PRMg", "ABPRM")
 RULES2 = ("PRMg", "ABPRMg", "PRM2", "ABPRM2", "HYB2")
 Z_RULES = ("PRM", "ABPRM", "PRM2", "ABPRM2", "HYB2")
 RULES_G = ("ABGs", "ABGcv", "ABGo")   # geometry ablation (prm_geom.py): [FEAT_S, AB, static | cv | objt block]
-RULES_X = ("AB2",) + RULES_G  # AB2: [FEAT_S, AB] direct utility (no geometry, no z)
-SET_SUFFIX = ("Full", "N93", "Ap", "Bt")  # Ap, Bt: label sets of prm_align.py (s10); prm_deploy.py model sets: 'ABPRMgFull' = design and model file 'ABPRMg.pkl' of the chunk's PRM_MODELS
+RULES_X = ("AB2", "S", "SC") + RULES_G  # AB2: [FEAT_S, AB] direct utility (no geometry, no z); S, SC: sender-only and privileged [FEAT_S, C] rules of prm_align.py (set apx)
+SET_SUFFIX = ("Full", "N93", "V2Ap", "V2", "Ap", "Bt")  # Ap, Bt: label sets of prm_align.py (s10); V2, V2Ap: 639 scenes with the regenerated labels, dU and U_ap; prm_deploy.py model sets: 'ABPRMgFull' = design and model file 'ABPRMg.pkl' of the chunk's PRM_MODELS
 TARGETS = ("obs", "cov", "gain")
 VARIANT = "pred"
 _M = {}
@@ -71,6 +71,10 @@ def design(S, AB, G, Z, rule):
         return np.c_[S, AB, G, Z]
     if rule == "AB2":
         return np.c_[S, AB]
+    if rule == "S":
+        return np.c_[S]
+    if rule == "SC":                         # privileged: G carries the true receiver columns FEAT_C
+        return np.c_[S, G]
     if rule in RULES_G:                      # G = the block of the rule (prm_geom.block)
         return np.c_[S, AB, G]
     raise ValueError(rule)
@@ -232,7 +236,11 @@ def action(scene, fc, vtab, vinfl, vlog, r, f, rule, thr, seed, reg):
     if not cands:
         return None
     A, g = _load(rule)
-    S, _ = CP._features(scene, fc, vtab, vinfl, vlog, r, f)
+    S, C = CP._features(scene, fc, vtab, vinfl, vlog, r, f)
+    if rule in ("S", "SC"):
+        sc = g.predict(design(S, None, C, None, rule))
+        k = int(np.argmax(sc))
+        return cands[k] if sc[k] > thr else None
     AB = CP._belief(scene, fc, vlog, r, f, seed, reg, "online")[:, CP.B_COLS]
     poses = RP._poses(scene.name)
     interval = float(np.median(np.diff(scene.T[:f + 1]))) if f else 0.5

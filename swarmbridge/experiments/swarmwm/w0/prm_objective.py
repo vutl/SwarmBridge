@@ -33,7 +33,8 @@ NOCOMM = "O-OBJT-Rc0.1"
 V = "-CHR0-Vack"
 FAM = dict(S="a5-rxb_S-Rc0.1", SAB="a5-rxb_SAB-Rc0.1", SC="a5-rxb_SC-Rc0.1", greedy="greedy-objt-Rc0.1-Osn7", q3u="q3u-Rc0.1",
            AB2_full=f"a5-prm_AB2Full-Rc0.1{V}", ABPRMg_full=f"a5-prm_ABPRMgFull-Rc0.1{V}", HYB2_full=f"a5-prm_HYB2Full-Rc0.1{V}",
-           ABPRMg_frozen=f"a5-prm_ABPRMg-Rc0.1{V}", HYB2_frozen=f"a5-prm_HYB2-Rc0.1{V}")
+           ABPRMg_frozen=f"a5-prm_ABPRMg-Rc0.1{V}", HYB2_frozen=f"a5-prm_HYB2-Rc0.1{V}",
+           **{k: f"a5-prm_{k}-Rc0.1{V}" for k in ("AB2Ap", "ABPRMgAp", "HYB2Ap", "ABPRMgBt")})
 PAIRS = [("ABPRMg_full", "ABPRMg_frozen"), ("HYB2_full", "HYB2_frozen"), ("AB2_full", "SAB"), ("HYB2_full", "ABPRMg_full"),
          ("HYB2_frozen", "ABPRMg_frozen"), ("ABPRMg_full", "AB2_full"), ("ABPRMg_frozen", "SAB"), ("SAB", "S"), ("SC", "ABPRMg_full"),
          ("SC", "ABPRMg_frozen"), ("SC", "SAB"), ("ABPRMg_frozen", "q3u"), ("ABPRMg_frozen", "greedy"), ("SC", "greedy"), ("SC", "q3u"),
@@ -44,7 +45,8 @@ def dumps(tag):
     cd = [W / "w0/planning3_p3base.pkl.gz", W / "w0/planning3_p3a2.pkl.gz", W / "rxb/closed_design.pkl.gz"] if tag == "design" \
         else [W / "a5/gen_oof.pkl.gz", W / "rxb/closed_oof.pkl.gz"]
     return cd + [W / f"prm/v2_scale_closed/dumps/closed_R0_{tag}_full_{r}.pkl.gz" for r in ("AB2", "ABPRMg", "HYB2")] \
-        + [W / f"prm/v2/dumps/closed_R0_{tag}_{r}.pkl.gz" for r in ("ABPRMg", "HYB2")]
+        + [W / f"prm/v2/dumps/closed_R0_{tag}_{r}.pkl.gz" for r in ("ABPRMg", "HYB2")] \
+        + [W / f"prm/objective/dumps/closed_R0_{tag}_{r}.pkl.gz" for r in ("ap_AB2", "ap_ABPRMg", "ap_HYB2", "bt_ABPRMg")]
 
 
 def counts(recs, s_op):
@@ -138,16 +140,17 @@ def realised(procs, nboot):
     json.dump(res, open(OUT / "realised.json", "w"), indent=1)
 
 
-CAL = ("S", "SAB", "ABPRMg_frozen", "HYB2_frozen", "SC", "greedy", "q3u")            # rules not touched by the correction of s9.11
+CAL = ("S", "SAB", "ABPRMg_frozen", "HYB2_frozen", "AB2Ap", "ABPRMgBt", "ABPRMgAp", "HYB2Ap", "SC", "greedy", "q3u")            # rules not touched by the correction of s9.11
 CALM = ("dU", "dTP", "dFP", "dFP_far", "dFP_near", "AP", "F1", "G4_at_p")
 CALP = [("SAB", "S"), ("ABPRMg_frozen", "SAB"), ("HYB2_frozen", "ABPRMg_frozen"), ("SC", "ABPRMg_frozen"), ("greedy", "S"), ("SAB", "greedy"),
-        ("ABPRMg_frozen", "greedy"), ("ABPRMg_frozen", "q3u"), ("greedy", "q3u")]
+        ("ABPRMg_frozen", "greedy"), ("ABPRMg_frozen", "q3u"), ("greedy", "q3u"), ("ABPRMgAp", "ABPRMg_frozen"), ("AB2Ap", "SAB"),
+        ("HYB2Ap", "HYB2_frozen"), ("ABPRMgAp", "ABPRMgBt"), ("ABPRMgAp", "greedy"), ("ABPRMgAp", "q3u"), ("SC", "ABPRMgAp")]
 
 
 def act_dirs(tag):
     R = ROOT / "runs/swarmwm"
     base = [R / "planning3/p3base_actions", R / "planning3/p3a2_actions"] if tag == "design" else [R / "a5/gen_actions_oof"]
-    return base + [R / f"rxb/actions_{tag}", W / f"prm/v2/actions/R0_{tag}"]
+    return base + [R / f"rxb/actions_{tag}", W / f"prm/objective/actions/R0_{tag}", W / f"prm/v2/actions/R0_{tag}"]
 
 
 class Boot:
@@ -180,7 +183,7 @@ def cal_job(a):
     return arm, np.array([b(w, p_target) for w in weights])
 
 
-def calib(procs, nboot):
+def calib(procs, nboot, tags=("oof", "design")):
     """rankings of the frozen rules under (i) the threshold fitted to one nominal rate and (ii) matched realised rate, with false
     positives split into far (no object within 4 m) and near; all quantities per decision against no communication. Every packet
     has 96 bits, so matched send fraction and matched rate are the same comparison (checked) -> calib.json."""
@@ -192,8 +195,11 @@ def calib(procs, nboot):
                     ("ABPRMg_frozen", "prm/v2/thresholds.json", "ABPRMg"), ("HYB2_frozen", "prm/v2/thresholds.json", "HYB2")):
         J = json.load(open(ROOT / "runs/swarmwm" / p))
         nom[f] = {("%.5g" % t).replace("-", "n"): x for t, x in zip(J["thresholds"][r], J["rates_kbit_s"])}
+    for f, st in (("AB2Ap", "ap"), ("ABPRMgAp", "ap"), ("HYB2Ap", "ap"), ("ABPRMgBt", "bt")):
+        J = json.load(open(OUT / f"thr_{st}.json"))
+        nom[f] = {("%.5g" % t).replace("-", "n"): x for t, x in zip(J["thresholds"][f[:-2]], J["rates_kbit_s"])}
     out = dict(s_op=s_op, nboot=nboot, rates=RATES, metrics=CALM, sets={})
-    for tag in ("oof", "design"):
+    for tag in tags:
         PER = load(tag)
         order = sorted(PER)
         fam = {f: sorted(k for k in set.intersection(*[set(PER[s]) for s in order]) if family(k) == FAM[f]) for f in CAL}
@@ -259,7 +265,7 @@ def calib(procs, nboot):
                     res["contrasts"][f"{a} - {b} @ nominal {r:.2f}"] = {m: [float(d[0, j])] + q(d[:, j]) for j, m in enumerate(CALM)}
         out["sets"][tag] = res
         print(tag, "bits match", bits_ok, "fast bootstrap max error", chk, "rate/send", min(ratio), max(ratio), flush=True)
-    json.dump(out, open(OUT / "calib.json", "w"), indent=1)
+    json.dump(out, open(OUT / ("calib.json" if len(tags) == 2 else f"calib_{tags[0]}.json"), "w"), indent=1)
 
 
 PER = None
@@ -307,5 +313,6 @@ if __name__ == "__main__":
     ap_.add_argument("stage", choices=["realised", "linear", "calib"])
     ap_.add_argument("--procs", type=int, default=3)
     ap_.add_argument("--nboot", type=int, default=1000)
+    ap_.add_argument("--tags", default="oof,design")
     a_ = ap_.parse_args()
-    dict(realised=lambda: realised(a_.procs, a_.nboot), calib=lambda: calib(a_.procs, a_.nboot), linear=linear)[a_.stage]()
+    dict(realised=lambda: realised(a_.procs, a_.nboot), calib=lambda: calib(a_.procs, a_.nboot, tuple(a_.tags.split(","))), linear=linear)[a_.stage]()

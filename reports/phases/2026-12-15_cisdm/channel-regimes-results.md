@@ -220,3 +220,22 @@ Generated from report_{Li10_design,Li10_oof,Lb30A_oof}.json, 0.12 kbit/s, ACK bi
 Recovered share of the S to SC gap, OOF: SAB 0.56 [0.43, 0.71] in Li10 and 0.56 [0.42, 0.71] in Lb30A; SG 0.48 [0.37, 0.58] and 0.50 [0.40, 0.60]; SLB 0.45 and 0.44; SLBr intervals include 0. With ACK bits charged, SAB - q3u is +0.0011 [+0.0004, +0.0020]* and +0.0009 [+0.0003, +0.0018]*.
 
 Reading: the pattern of the other regimes holds on both. Belief and geometry inputs raise AP over the sender-only rule and recover about half of the gap to the privileged rule. Real ACKs instead of assumed delivery (Sack - S) and true channel parameters instead of the online estimate (SABp - SAB) have no detectable AP effect. The learned per-regime receiver estimate (SLBr) is below the analytical one on OOF. SAB beats q3u in AP and loses to it in G4 recall. On OOF, SAB - SG is not resolved, so the gain over S cannot be attributed to packet history rather than current geometry.
+
+## Lb10 (30/12)
+
+Generated from report_Lb10_{design,oof}.json, 0.12 kbit/s, same conventions as above. Seven of eight regimes are finished; D4 OOF is running.
+
+| contrast | AP design | AP OOF | G4 design | G4 OOF |
+|---|---|---|---|---|
+| SAB - S | +0.0011 [+0.0003, +0.0021]* | +0.0014 [+0.0008, +0.0023]* | +0.018 [+0.010, +0.029]* | +0.019 [+0.012, +0.027]* |
+| SAB - SG | +0.0007 [+0.0001, +0.0014]* | +0.0001 [-0.0001, +0.0003] | +0.007 [-0.002, +0.018] | +0.002 [-0.000, +0.005] |
+| SG - S | +0.0004 [-0.0002, +0.0010] | +0.0013 [+0.0007, +0.0021]* | +0.011 [-0.001, +0.023] | +0.017 [+0.009, +0.025]* |
+| SLB - S | +0.0010 [+0.0001, +0.0018]* | +0.0012 [+0.0006, +0.0018]* | +0.026 [+0.013, +0.044]* | +0.019 [+0.011, +0.028]* |
+| Sack - S | +0.0000 [-0.0000, +0.0000] | -0.0000 [-0.0001, +0.0000] | +0.000 [+0.000, +0.000]* | -0.000 [-0.000, +0.000] |
+| SABp - SAB | +0.0001 [+0.0000, +0.0002]* | +0.0000 [-0.0000, +0.0000] | +0.000 [-0.000, +0.002] | +0.000 [+0.000, +0.001]* |
+| SLBr - SLB | -0.0011 [-0.0025, -0.0002]* | -0.0005 [-0.0011, -0.0000]* | -0.022 [-0.040, -0.009]* | -0.009 [-0.017, -0.002]* |
+| SC - SAB | +0.0018 [+0.0011, +0.0025]* | +0.0012 [+0.0007, +0.0017]* | +0.045 [+0.026, +0.064]* | +0.034 [+0.027, +0.042]* |
+| SAB - q3u | +0.0010 [+0.0004, +0.0019]* | +0.0011 [+0.0003, +0.0022]* | -0.036 [-0.046, -0.021]* | -0.025 [-0.040, -0.009]* |
+| SC - q3u | +0.0028 [+0.0017, +0.0041]* | +0.0024 [+0.0014, +0.0035]* | +0.009 [-0.005, +0.025] | +0.009 [-0.007, +0.025] |
+
+Reading: same pattern as the other regimes.

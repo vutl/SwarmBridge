@@ -4,6 +4,7 @@ Everything is trained on the 93 December scenes in the row order of the frozen r
 estimator, stage-A models and threshold rule), so a rule differs from its frozen counterpart in exactly one thing:
   set ap   label U_ap (prm_aplab.py) instead of dU:               AB2Ap, ABPRMgAp, HYB2Ap   vs SAB, ABPRMg, HYB2 (frozen)
   set bt   label dTP - beta dFP, beta = least squares fit of U_ap on (dTP, dFP) over the training rows:  ABPRMgBt
+  set apx  label U_ap for the sender-only and the privileged rule: SAp, SCAp            vs S, SC (frozen, rxb_policy.py)
   set geo  label dU, nested geometry blocks (prm_geom.py):        ABGs, ABGcv, ABGo         vs SAB (none) and ABPRMg (full)
 Stages:
   train    models -> PRMA_WORK/models_<set>, thresholds -> runs/swarmwm/prm/objective/thr_<set>.json; control: ABPRMg with
@@ -35,7 +36,7 @@ WORK = Path(os.environ.get("PRMA_WORK", str(W / "prm/objective")))
 RES = PS.ROOT / "runs/swarmwm/prm/objective"
 FROZEN, FROZEN_THR = W / "prm/v2/models", PS.ROOT / "runs/swarmwm/prm/v2/thresholds.json"
 RATES = (0.015,) + tuple(PP.RATES)
-SETS = {"ap": ("AB2", "ABPRMg", "HYB2"), "bt": ("ABPRMg",), "geo": ("ABGs", "ABGcv", "ABGo")}
+SETS = {"apx": ("S", "SC"), "ap": ("AB2", "ABPRMg", "HYB2"), "bt": ("ABPRMg",), "geo": ("ABGs", "ABGcv", "ABGo")}
 QS = (0.1, 0.2, 0.3, 0.5)
 OUTC = ("dU", "Uap", "dTP", "dFP", "dFP_far", "dG4")
 D = {}
@@ -89,7 +90,7 @@ def beta():
 def label(name):
     if name == "bt":
         return D["Y"]["dTP"] - beta()[0] * D["Y"]["dFP"]
-    return D["Y"]["Uap"] if name == "ap" else D["Y"]["dU"]
+    return D["Y"]["Uap"] if name in ("ap", "apx") else D["Y"]["dU"]
 
 
 # ----------------------------------------------------------------------------- deployment models
@@ -133,6 +134,13 @@ def train(sets, procs):
         print(f"control: HYB2 on dU vs frozen, threshold difference {dt:.3g}", flush=True)
         if dt > 1e-9:
             sys.exit(3)
+    if "apx" in sets:                                                   # control: S and SC on dU vs the frozen rxb models
+        for r in SETS["apx"]:
+            g, t2 = fit_rule(("du", r))
+            old = pickle.load(open(W / f"rxb/models/{r}.pkl", "rb"))["model"]
+            ot = json.load(open(PS.ROOT / "runs/swarmwm/rxb/thresholds.json"))["thresholds"][r]
+            print(f"control: {r} on dU vs frozen, max score difference {np.abs(g.predict(design(r)) - old.predict(design(r))).max():.3g}, "
+                  f"threshold difference {np.abs(np.array(t2[1:]) - np.array(ot)).max():.3g}", flush=True)
     for st in sets:
         out = WORK / f"models_{st}"
         out.mkdir(parents=True, exist_ok=True)

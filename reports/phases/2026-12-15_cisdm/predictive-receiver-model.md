@@ -887,3 +887,71 @@ Reading.
 - The order does change when greedy and q3u are included: they are last in dU, but greedy is level with SAB in AP and first in G4 recall. The dU gap is mostly far false positives (+1.0 and +2.1 per decision against about +0.1), which AP hardly charges.
 - The geometry gain over SAB (ABPRMg - SAB) is seen on the 35 OOF scenes and not on the 12 design scenes. The gain of HYB2 over ABPRMg is resolved in AP on the design scenes only; on OOF it is resolved in G4 but not in AP.
 - Not covered here: how much is lost because the label assumes the logged later actions rather than those of the rule itself. That needs a paired replay on closed-loop trajectories.
+
+### 10.6 Result: the AP-aligned label (R0, 29/12)
+
+Closed loop as declared in 10.3; align_R0_{design,oof}.json, scene bootstrap 1000, `*` = the 95% interval excludes 0, no multiplicity correction. dU and far false positives per decision from calib_{oof,design}.json (300 resamples).
+
+**Levels at 0.12 kbit/s, OOF**
+
+| rule | label | AP | F1 | G4 | dTP | far FP | dU |
+|---|---|---|---|---|---|---|---|
+| q3u | - | 0.2416 | 0.3576 | 0.228 | +0.46 | +2.10 | -2.00 |
+| greedy | - | 0.2429 | 0.3607 | 0.240 | +0.64 | +1.01 | -0.59 |
+| S | dU | 0.2413 | 0.3598 | 0.178 | +0.26 | +0.14 | +0.12 |
+| SAB | dU | 0.2429 | 0.3611 | 0.197 | +0.45 | +0.12 | +0.34 |
+| ABPRMg | dU | 0.2433 | 0.3616 | 0.205 | +0.52 | +0.06 | +0.46 |
+| HYB2 | dU | 0.2436 | 0.3621 | 0.213 | +0.60 | +0.09 | +0.48 |
+| AB2Ap | U_ap | 0.2435 | 0.3618 | 0.222 | +0.63 | +0.31 | +0.18 |
+| ABPRMgBt | dTP - 0.072 dFP | 0.2439 | 0.3622 | 0.229 | +0.69 | +0.24 | +0.28 |
+| ABPRMgAp | U_ap | 0.2440 | 0.3622 | 0.224 | +0.67 | +0.20 | +0.33 |
+| HYB2Ap | U_ap | 0.2440 | 0.3622 | 0.226 | +0.67 | +0.24 | +0.30 |
+| SC | dU | 0.2441 | 0.3633 | 0.236 | +0.78 | +0.20 | +0.62 |
+
+**Contrasts at 0.12 kbit/s**
+
+| contrast | AP OOF | AP design | F1 OOF | G4 OOF |
+|---|---|---|---|---|
+| **ABPRMgAp - ABPRMg (primary)** | +0.0008 [+0.0004, +0.0012]* | +0.0014 [+0.0007, +0.0021]* | +0.0006 [+0.0002, +0.0010]* | +0.019 [+0.010, +0.031]* |
+| AB2Ap - SAB | +0.0006 [+0.0002, +0.0010]* | +0.0005 [-0.0002, +0.0012] | +0.0007 [+0.0003, +0.0011]* | +0.025 [+0.015, +0.037]* |
+| HYB2Ap - HYB2 | +0.0005 [+0.0002, +0.0007]* | +0.0004 [-0.0004, +0.0011] | +0.0001 [-0.0002, +0.0004] | +0.013 [+0.006, +0.023]* |
+| HYB2Ap - ABPRMgAp | +0.0000 [-0.0003, +0.0002] | -0.0003 [-0.0008, +0.0002] | -0.0001 [-0.0003, +0.0002] | +0.002 [-0.003, +0.008] |
+| ABPRMgAp - AB2Ap | +0.0006 [+0.0003, +0.0009]* | +0.0008 [+0.0004, +0.0014]* | +0.0004 [+0.0002, +0.0007]* | +0.002 [-0.003, +0.007] |
+| ABPRMgBt - ABPRMg | +0.0006 [+0.0001, +0.0011]* | +0.0011 [+0.0004, +0.0019]* | +0.0006 [+0.0003, +0.0011]* | +0.024 [+0.016, +0.036]* |
+| ABPRMgAp - ABPRMgBt | +0.0002 [-0.0001, +0.0004] | +0.0003 [-0.0002, +0.0008] | -0.0000 [-0.0003, +0.0003] | -0.005 [-0.011, +0.000] |
+| ABPRMgAp - greedy | +0.0011 [+0.0004, +0.0019]* | +0.0010 [-0.0002, +0.0028] | +0.0015 [+0.0007, +0.0023]* | -0.016 [-0.039, +0.004] |
+| AB2Ap - greedy | +0.0005 [-0.0002, +0.0014] | +0.0002 [-0.0010, +0.0016] | +0.0011 [+0.0003, +0.0019]* | -0.018 [-0.040, +0.002] |
+| ABPRMgAp - q3u | +0.0024 [+0.0014, +0.0036]* | +0.0026 [+0.0014, +0.0041]* | +0.0046 [+0.0032, +0.0060]* | -0.005 [-0.023, +0.013] |
+| SC - ABPRMgAp | +0.0001 [-0.0003, +0.0005] | +0.0007 [-0.0002, +0.0015] | +0.0011 [+0.0005, +0.0015]* | +0.013 [+0.002, +0.022]* |
+
+Reading.
+- The primary contrast is positive on both sets. F1 and G4 recall also rise. The label does what it was built for: more true positives are bought with false positives that AP hardly charges. Against ABPRMg: dTP +0.15 [+0.08, +0.21], far false positives +0.14 [+0.09, +0.18], dU -0.12 [-0.20, -0.06] per decision.
+- ABPRMgAp, HYB2Ap and ABPRMgBt are the first rules without receiver state above greedy (which fuses the true receiver set) in AP and F1 with intervals that exclude 0 on OOF. On the 12 design scenes the AP difference of ABPRMgAp has the same size but its interval includes 0. ABPRMgAp produces -0.81 [-0.99, -0.64] far false positives per decision relative to greedy. G4 recall is below greedy in the point estimate; the interval includes 0.
+- Most of the gain comes from the price of a false positive, not from the exact AP shape: the scalar label with beta = 0.072 is not distinguishable from U_ap.
+- The predicted receiver state adds nothing under the new label (HYB2Ap - ABPRMgAp). Its earlier point advantage over ABPRMg (+0.0003 AP, n.s.) is gone.
+- SC - ABPRMgAp is +0.0001 n.s. on OOF, but SC was trained on dU. It is not a ceiling for rules trained on U_ap. SC and S with the new label are declared in 10.8.
+- The reference curve, the label and beta use training scenes only. The choice to try this label was motivated by the OOF diagnostic in 10.2, so the 47 scenes are not a fresh test of that choice. A fresh test needs scenes that were not used so far.
+
+### 10.7 Result: what in the geometry block adds value (29/12)
+
+Offline: 5-fold scene CV on the 93 scenes, 20% of decisions sent, value per decision in the units of each label. Closed loop: AP at 0.12 kbit/s, label dU.
+
+| step | offline dU (label dU) | offline U_ap (label U_ap) | closed loop AP OOF | closed loop AP design |
+|---|---|---|---|---|
+| static - none | +0.014 [-0.011, +0.037] | +0.027 [+0.014, +0.041]* | -0.0002 [-0.0006, +0.0001] | -0.0004 [-0.0012, +0.0003] |
+| constant velocity - static (prediction) | +0.006 [-0.029, +0.039] | -0.001 [-0.020, +0.020] | +0.0002 [-0.0000, +0.0005] | +0.0004 [-0.0004, +0.0013] |
+| OBJ-T - constant velocity (learned forecast) | -0.001 [-0.028, +0.029] | +0.012 [-0.007, +0.031] | +0.0001 [-0.0001, +0.0004] | -0.0002 [-0.0007, +0.0002] |
+| full - OBJ-T positions (forecast uncertainty) | +0.062 [+0.032, +0.091]* | +0.023 [+0.005, +0.041]* | +0.0003 [-0.0000, +0.0006] | +0.0002 [-0.0006, +0.0011] |
+| full - none | +0.081 [+0.050, +0.112]* | +0.061 [+0.035, +0.088]* | +0.0004 [+0.0001, +0.0007]* | -0.0001 [-0.0006, +0.0005] |
+
+Reading.
+- The only step that is resolved offline with both labels is the last one: adding the standard deviation of the OBJ-T forecast at the six horizons. Its closed-loop AP is +0.0003 on OOF with an interval that touches 0, and not resolved on design.
+- Future positions add no detectable value over the current geometry, and OBJ-T positions add none over constant velocity. The block should be described as forecast uncertainty (how fast this message goes stale), not as future geometry.
+- 93 scenes limit the resolution. The same blocks are being fitted on the 639 clean scenes (10.8).
+
+### 10.8 Declaration: follow-ups (written 30/12 before any of their closed loops finished)
+
+- **Li30 and Lb30** (announced in 10.3): the four new rules, same models and thresholds; prm_align_lossy.sh.
+- **S and SC with the label U_ap** (SAp, SCAp): same 93 scenes, rows, inputs, estimator. Control passed: with label dU the code reproduces the frozen S and SC models exactly, and the new serving path reproduces their logged actions on one scene. Use: the gap SCAp - ABPRMgAp and the recovered share (X - SAp) / (SCAp - SAp) are the ones to report for U_ap rules. Descriptive, no pass mark.
+- **639 clean scenes** (labels regenerated with the right statistics, 0 missing rows, 0 mismatched blocks): AB2, ABPRMg, HYB2 with label dU (suffix V2) and U_ap (V2Ap), closed loop R0 design then OOF. Primary for the size question: ABPRMgV2Ap - ABPRMgAp, AP, OOF, 0.12 kbit/s. Secondary: ABPRMgV2 - ABPRMg, ABPRMgV2Ap - ABPRMgV2, HYB2V2Ap - ABPRMgV2Ap, and against greedy and q3u.
+- **Offline on the same data** (prm_v2off.py): size 93 / 300 / 500 / about 602, leave one row out, leave one town out, geometry blocks, both labels, every rule judged by all outcomes at matched send fractions. This replaces the withdrawn parts of 9.8 for the rules without predicted state.

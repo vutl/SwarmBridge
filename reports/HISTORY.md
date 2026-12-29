@@ -344,6 +344,20 @@ Format: **dates (review numbers)** | question | what was done | key numbers | co
 **1/12: commit history cleaned.** The Co-Authored-By trailers were removed from both repositories (history rewritten,
 force-pushed). The Figure 1 PNG had C2PA provenance metadata, which was removed.
 
+**30/12: the AP-aligned label raises AP; forecast uncertainty is the useful part of the geometry block**
+(`phases/2026-12-15_cisdm/predictive-receiver-model.md` s10.6-10.8, `channel-regimes-results.md`).
+- Declared contrast, R0, 0.12 kbit/s, same 93 scenes and inputs, only the label differs: ABPRMgAp - ABPRMg +0.0008 [+0.0004, +0.0012]
+  AP on 35 OOF scenes and +0.0014 [+0.0007, +0.0021] on 12 design scenes; F1 and G4 recall also rise. Price: +0.14 far false
+  positives per decision.
+- ABPRMgAp - greedy +0.0011 [+0.0004, +0.0019] AP on OOF with 0.81 fewer far false positives per decision (design +0.0010, interval
+  includes 0). First rules without receiver state above greedy in AP.
+- A single price for false positives (0.072 of a true positive) does as well as the exact AP label within the resolution.
+- The predicted receiver state adds nothing under the new label.
+- Geometry block: future positions add no detectable value over current geometry; the forecast standard deviation does.
+- Regenerated labels complete (639 scenes, no missing rows). Lb10 finished: same pattern as the other regimes.
+- Running: the new rules in Li30 / Lb30, sender-only and privileged rules with the new label, rules trained on 639 clean scenes,
+  offline size / transfer / geometry on the clean pool.
+
 **28/12: correction of the full-pool labels; objective alignment and geometry ablation started**
 (`phases/2026-12-15_cisdm/predictive-receiver-model.md` s9.11 and s10, `channel-regimes-results.md`).
 - Error found while preparing the geometry ablation: every run on the full training pool computed the OBJ-T input normalisation
